@@ -1,0 +1,17 @@
+<%-- Thẻ 1 sản phẩm trên trang khách (biến ${p}). Chưa có ảnh thì dùng hình minh họa ghế. Ảnh "/..." là ảnh nội bộ nên thêm context path. --%>
+<a class="product" href="${ctx}/products/${p.slug}">
+    <div class="pic">
+        <c:choose>
+            <c:when test="${not empty p.primaryImageUrl}"><img src="${fn:startsWith(p.primaryImageUrl, '/') ? ctx : ''}<c:out value='${p.primaryImageUrl}'/>" alt="<c:out value='${p.name}'/>" loading="lazy"></c:when>
+            <c:otherwise><svg aria-hidden="true"><use href="#chair" style="--c1:#c9c3b6;--c2:#a89f8d"/></svg></c:otherwise>
+        </c:choose>
+        <c:if test="${p.totalStock == 0}"><span class="tag"><fmt:message key="shop.outOfStock"/></span></c:if>
+    </div>
+    <div class="name"><c:out value="${p.name}"/></div>
+    <div class="meta"><c:out value="${p.category.name}"/><c:if test="${not empty p.style}"> · <c:out value="${p.style}"/></c:if></div>
+    <div class="row">
+        <span class="price">
+            <c:if test="${p.minPrice != p.maxPrice}"><fmt:message key="shop.from"/>&#32;</c:if><fmt:formatNumber value="${p.minPrice}" maxFractionDigits="0"/> ₫
+        </span>
+    </div>
+</a>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE resources PUBLIC "-//GlassFish.org//DTD GlassFish Application Server 3.1 Resource Definitions//EN" "http://glassfish.org/dtds/glassfish-resources_1_5.dtd">
+<!--
+  MẪU cấu hình kết nối SQL Server cho GlassFish (NetBeans tự đăng ký khi Run project).
+  Cách dùng: chép file này thành glassfish-resources.xml (cùng thư mục) rồi sửa User / Password.
+  glassfish-resources.xml đã nằm trong .gitignore -> mật khẩu thật không bị đẩy lên Git.
+  Tên JNDI phải khớp <jta-data-source> trong furniture-ejb/src/main/resources/META-INF/persistence.xml
+  Lưu ý: res-type giữ nguyên javax.sql.DataSource (JDBC không đổi sang jakarta.*).
+-->
+<resources>
+  <jdbc-resource enabled="true" jndi-name="jdbc/FurnitureShop" object-type="user" pool-name="FurnitureShopPool">
+    <description>CSDL FurnitureShop</description>
+  </jdbc-resource>
+  <jdbc-connection-pool name="FurnitureShopPool"
+                        datasource-classname="com.microsoft.sqlserver.jdbc.SQLServerDataSource"
+                        res-type="javax.sql.DataSource"
+                        steady-pool-size="8" max-pool-size="32" pool-resize-quantity="2"
+                        idle-timeout-in-seconds="300" max-wait-time-in-millis="60000"
+                        is-connection-validation-required="true" connection-validation-method="auto-commit"
+                        fail-all-connections="false" statement-timeout-in-seconds="-1"
+                        is-isolation-level-guaranteed="true" non-transactional-connections="false">
+    <property name="URL" value="jdbc:sqlserver://localhost:1433;databaseName=FurnitureShop;trustServerCertificate=true"/>
+    <property name="User" value="sa"/>
+    <property name="Password" value="DOI_MAT_KHAU_O_DAY"/>
+  </jdbc-connection-pool>
+</resources>

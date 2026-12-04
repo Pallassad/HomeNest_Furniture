@@ -1,0 +1,72 @@
+<%-- Đầu trang khách. Mục có class js-coming-soon là nút mẫu, bấm sẽ báo "đang phát triển".
+     03/12 (Đăng): Sản phẩm, Tìm kiếm trỏ về trang /products.
+     04/12 (Claude): thêm mục Thiết kế phòng 3D (/room-planner). --%>
+<div class="notice"><fmt:message key="header.notice"/>&#32;<b><fmt:message key="header.7DayReturns"/></b></div>
+
+<header class="header">
+    <div class="wrap header-row">
+        <nav class="nav" aria-label="<fmt:message key='header.mainCategories'/>">
+            <a href="${ctx}/products"><fmt:message key="common.products"/></a>
+            <button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.spaces'/>"><fmt:message key="common.spaces"/></button>
+            <a href="${ctx}/posts"><fmt:message key="common.inspiration"/></a>
+            <button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.businessQuotes'/>"><fmt:message key="header.business"/></button>
+            <a href="${ctx}/showrooms"><fmt:message key="showroom.nav"/></a>
+            <a href="${ctx}/room-planner"><fmt:message key="planner.nav"/></a>
+        </nav>
+        <button class="menu-btn" type="button" aria-controls="mobileNav" aria-expanded="false" data-nav-toggle><fmt:message key="header.menu"/></button>
+
+        <a class="logo" href="${ctx}/" aria-label="<fmt:message key='header.logoLabel'/>">Homenest<span></span></a>
+
+        <div class="tools">
+            <%@ include file="/WEB-INF/views/common/lang-switch.jspf" %>
+            <a href="${ctx}/products#q" class="hide-m"><fmt:message key="header.search"/></a>
+            <c:choose>
+                <c:when test="${empty sessionScope.currentUser}">
+                    <a href="${ctx}/login" class="hide-m"><fmt:message key="common.signIn"/></a>
+                </c:when>
+                <c:otherwise>
+                    <div class="dd" data-dd>
+                        <button type="button" class="dd-name" aria-haspopup="true" aria-expanded="false" data-dd-toggle
+                                title="<c:out value='${sessionScope.currentUser.fullName}'/>">
+                            <span><c:out value="${sessionScope.currentUser.fullName}" /></span> ▾
+                        </button>
+                        <div class="dd-menu">
+                            <c:if test="${sessionScope.currentUser.canAccessAdmin}">
+                                <a href="${ctx}/admin"><fmt:message key="header.adminArea"/></a>
+                                <hr>
+                            </c:if>
+                            <a href="${ctx}/account"><fmt:message key="header.myProfile"/></a>
+                            <a href="${ctx}/account/addresses"><fmt:message key="header.addressBook"/></a>
+                            <a href="${ctx}/account/appointments"><fmt:message key="account.nav.appointments"/></a>
+                            <button type="button" class="js-coming-soon" data-feature="<fmt:message key='header.myOrders'/>"><fmt:message key="header.myOrders"/></button>
+                            <button type="button" class="js-coming-soon" data-feature="<fmt:message key='header.consultationHistory'/>"><fmt:message key="header.consultationHistory"/></button>
+                            <hr>
+                            <form action="${ctx}/logout" method="post">
+                                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+                                <button type="submit"><fmt:message key="common.signOut"/></button>
+                            </form>
+                        </div>
+                    </div>
+                </c:otherwise>
+            </c:choose>
+            <button type="button" class="js-coming-soon" data-feature="<fmt:message key='header.cart'/>"><fmt:message key="header.cart0"/></button>
+        </div>
+    </div>
+
+    <%-- Menu trên điện thoại --%>
+    <nav class="mnav" id="mobileNav" aria-label="<fmt:message key='header.mobileMenu'/>">
+        <a href="${ctx}/products"><fmt:message key="common.products"/></a>
+        <button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.spaces'/>"><fmt:message key="common.spaces"/></button>
+        <a href="${ctx}/posts"><fmt:message key="common.inspiration"/></a>
+        <button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.businessQuotes'/>"><fmt:message key="header.business"/></button>
+        <a href="${ctx}/showrooms"><fmt:message key="showroom.nav"/></a>
+        <a href="${ctx}/room-planner"><fmt:message key="planner.nav"/></a>
+        <a href="${ctx}/appointments/new"><fmt:message key="appt.nav.book"/></a>
+        <a href="${ctx}/products#q"><fmt:message key="header.search"/></a>
+        <c:if test="${empty sessionScope.currentUser}">
+            <a href="${ctx}/login"><fmt:message key="common.signIn"/></a>
+            <a href="${ctx}/register"><fmt:message key="common.signUp"/></a>
+        </c:if>
+        <div class="mnav-lang"><%@ include file="/WEB-INF/views/common/lang-switch.jspf" %></div>
+    </nav>
+</header>

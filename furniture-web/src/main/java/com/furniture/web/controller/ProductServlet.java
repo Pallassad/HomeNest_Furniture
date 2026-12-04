@@ -1,0 +1,106 @@
+//---------------------------- MAIN ----------------------------//
+//  Filename		:	ProductServlet.java
+//  Purpose			:	Trang san pham cua khach: danh sach co loc va
+//						trang chi tiet (F2, UC04)
+//  Create date		:	03/12/2026
+//  Author			:	Nguyen Van Dang
+//  Version			:	1.0
+//  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+
+package com.furniture.web.controller;
+
+import com.furniture.dto.ProductFilter;
+import com.furniture.entity.Product;
+import com.furniture.service.CategoryServiceLocal;
+import com.furniture.service.ProductServiceLocal;
+import com.furniture.util.TextUtil;
+import com.furniture.web.util.WebUtils;
+
+import jakarta.ejb.EJB;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
+
+
+/**
+ * Trang sản phẩm cho khách, không cần đăng nhập. Chỉ hiện sản phẩm
+ * đang bán (ProductService.browse / findPublic tự lọc).
+ *
+ *  GET /products          danh sách: q, categoryId, spaceId, style,
+ *                         minPrice, maxPrice, sort, page
+ *  GET /products/{slug}   chi tiết sản phẩm
+ * @author Nguyen Van Dang
+ */
+@WebServlet(name = "ProductServlet", urlPatterns = {"/products",
+	"/products/*"})
+public class ProductServlet extends HttpServlet {
+
+	private static final long serialVersionUID = 1L;
+	private static final String DIR = "/WEB-INF/views/product/";
+	private static final int PAGE_SIZE = 12;
+	private static final int RELATED = 4;
+
+	@EJB
+	private ProductServiceLocal productService;
+
+	@EJB
+	private CategoryServiceLocal categoryService;
+
+	/**
+	 * Danh sách hoặc chi tiết theo đường dẫn.
+	 * @author Nguyen Van Dang
+	 * @param req request hiện tại
+	 * @param resp response
+	 */
+	@Override
+	protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+			throws ServletException, IOException {
+		String path = req.getPathInfo();
+		Product p;
+
+		if (path == null || "/".equals(path)) {
+			list(req, resp);
+			return;
+		}
+		p = productService.findPublic(path.substring(1));
+		if (p == null) {
+			resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+			return;
+		}
+		req.setAttribute("product", p);
+		req.setAttribute("related", productService.related(p, RELATED));
+		req.getRequestDispatcher(DIR + "detail.jsp").forward(req, resp);
+	}
+
+	/**
+	 * Danh sách có lọc và phân trang.
+	 * @author Nguyen Van Dang
+	 * @param req request hiện tại
+	 * @param resp response
+	 */
+	private void list(HttpServletRequest req, HttpServletResponse resp)
+			throws ServletException, IOException {
+		ProductFilter f = new ProductFilter();
+
+		f.setKeyword(TextUtil.trimToNull(req.getParameter("q")));
+		f.setCategoryId(WebUtils.parseLong(req.getParameter("categoryId")));
+		f.setSpaceId(WebUtils.parseLong(req.getParameter("spaceId")));
+		f.setStyle(TextUtil.trimToNull(req.getParameter("style")));
+		f.setMinPrice(TextUtil.trimToNull(req.getParameter("minPrice")));
+		f.setMaxPrice(TextUtil.trimToNull(req.getParameter("maxPrice")));
+		if (ProductFilter.SORT_NAME.equals(req.getParameter("sort"))) {
+			f.setSort(ProductFilter.SORT_NAME);
+		}
+		req.setAttribute("filter", f);
+		req.setAttribute("result", productService.browse(f,
+				WebUtils.parseInt(req.getParameter("page"), 1), PAGE_SIZE));
+		req.setAttribute("categories", categoryService.listRoots());
+		req.setAttribute("spaces", categoryService.listSpaces());
+		req.setAttribute("styles", productService.listStyles());
+		req.getRequestDispatcher(DIR + "list.jsp").forward(req, resp);
+	}
+}

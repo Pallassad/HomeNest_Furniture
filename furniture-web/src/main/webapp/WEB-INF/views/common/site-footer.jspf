@@ -1,0 +1,45 @@
+<footer class="footer">
+    <div class="wrap">
+        <div class="foot-grid">
+            <div>
+                <h4><fmt:message key="footer.getNewArrivalNews"/></h4>
+                <p class="small grey" style="margin:0;max-width:340px"><fmt:message key="footer.oneEmailMonthNew"/></p>
+                <form class="news" onsubmit="return false;">
+                    <label for="newsEmail" class="sr-only"><fmt:message key="footer.yourEmail"/></label>
+                    <input id="newsEmail" type="email" placeholder="<fmt:message key='footer.yourEmail'/>">
+                    <button type="submit" class="small js-coming-soon" data-feature="<fmt:message key='footer.emailNewsletter'/>"><fmt:message key="common.signUp"/></button>
+                </form>
+            </div>
+            <div>
+                <h4><fmt:message key="footer.shop"/></h4>
+                <ul>
+                    <li><button type="button" class="js-coming-soon" data-feature="Sofa">Sofa</button></li>
+                    <li><button type="button" class="js-coming-soon" data-feature="<fmt:message key='footer.chairs'/>"><fmt:message key="footer.chairsLoungeChairs"/></button></li>
+                    <li><button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.tables'/>"><fmt:message key="common.tables"/></button></li>
+                    <li><button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.lighting'/>"><fmt:message key="common.lighting"/></button></li>
+                    <li><button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.accessories'/>"><fmt:message key="common.accessories"/></button></li>
+                </ul>
+            </div>
+            <div>
+                <h4><fmt:message key="footer.support"/></h4>
+                <ul>
+                    <li><button type="button" class="js-coming-soon" data-feature="<fmt:message key='footer.deliveryAssembly'/>"><fmt:message key="footer.deliveryAssembly"/></button></li>
+                    <li><button type="button" class="js-coming-soon" data-feature="<fmt:message key='footer.returns'/>"><fmt:message key="footer.returns"/></button></li>
+                    <li><button type="button" class="js-coming-soon" data-feature="<fmt:message key='footer.warranty'/>"><fmt:message key="footer.warranty"/></button></li>
+                    <li><button type="button" class="js-coming-soon" data-feature="<fmt:message key='footer.contact'/>"><fmt:message key="footer.contact"/></button></li>
+                </ul>
+            </div>
+            <div>
+                <h4><a href="${ctx}/showrooms"><fmt:message key="showroom.nav"/></a></h4>
+                <ul>
+                    <li><fmt:message key="footer.addressHanoi"/></li>
+                    <li><fmt:message key="footer.addressHcm"/></li>
+                    <li class="grey"><fmt:message key="footer.hours"/></li>
+                    <li>1900 0000</li>
+                </ul>
+            </div>
+        </div>
+        <div class="big-logo" aria-hidden="true">Homenest<span></span></div>
+        <div class="legal"><span><fmt:message key="footer.copyright"/></span><span><fmt:message key="footer.privacyPolicyTerms"/></span></div>
+    </div>
+</footer>

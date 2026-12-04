@@ -1,0 +1,10 @@
+<%-- Nút chuyển ngôn ngữ VI | EN – dùng chung cho trang khách và trang quản trị (CSS .lang-sw có ở cả home.css và admin.css).
+     Bấm -> /lang?l=en&back=<trang đang xem> -> LanguageServlet lưu cookie rồi quay lại.
+     langBack do LocaleFilter đặt; trang hiện ra sau POST trong khu quản trị thì quay về crumbHref (VD /admin/users). --%>
+<c:set var="langBackPath" value="${not empty langBack ? langBack : (not empty crumbHref ? crumbHref : '/')}"/>
+<span class="lang-sw" role="group" aria-label="<fmt:message key='lang.label'/>">
+    <c:forEach var="langCode" items="vi,en">
+        <c:url var="langUrl" value="/lang"><c:param name="l" value="${langCode}"/><c:param name="back" value="${langBackPath}"/></c:url>
+        <a href="${langUrl}" hreflang="${langCode}" lang="${langCode}" class="${lang == langCode ? 'on' : ''}" title="<fmt:message key='lang.${langCode}'/>"${lang == langCode ? ' aria-current="true"' : ''}>${fn:toUpperCase(langCode)}</a>
+    </c:forEach>
+</span>

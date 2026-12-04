@@ -1,0 +1,85 @@
+<%-- Hình minh họa nội thất (vẽ phẳng), dùng lại bằng <svg><use href="#sofa"/></svg>.
+     Đổi màu bằng biến CSS --c1 (màu chính) và --c2 (màu phụ) trên thẻ <use>.
+     Khi có ảnh sản phẩm thật, thay <svg><use .../></svg> bằng <img src="..."> là xong. --%>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="sofa" viewBox="0 0 220 140">
+      <ellipse cx="110" cy="132" rx="96" ry="5" fill="#000" opacity=".12"/>
+      <rect x="38" y="30" width="144" height="56" rx="18" fill="var(--c1,#e9b949)"/>
+      <rect x="22" y="72" width="176" height="40" rx="12" fill="var(--c2,#d9a63a)"/>
+      <rect x="44" y="62" width="64" height="24" rx="10" fill="var(--c1,#e9b949)"/>
+      <rect x="112" y="62" width="64" height="24" rx="10" fill="var(--c1,#e9b949)"/>
+      <rect x="10" y="54" width="32" height="58" rx="14" fill="var(--c1,#e9b949)"/>
+      <rect x="178" y="54" width="32" height="58" rx="14" fill="var(--c1,#e9b949)"/>
+      <rect x="30" y="112" width="6" height="18" rx="2" fill="#6b4a2e"/>
+      <rect x="184" y="112" width="6" height="18" rx="2" fill="#6b4a2e"/>
+      </symbol>
+    <symbol id="lounge" viewBox="0 0 160 170">
+      <ellipse cx="80" cy="162" rx="58" ry="5" fill="#000" opacity=".12"/>
+      <path d="M22 70 Q20 18 80 14 Q140 18 138 70 L132 112 H28 Z" fill="var(--c1,#d9573b)"/>
+      <path d="M30 96 Q80 84 130 96 L134 118 Q80 128 26 118 Z" fill="var(--c2,#bf4a30)"/>
+      <path d="M44 120 L34 160 M116 120 L126 160 M62 124 L58 156 M98 124 L102 156" stroke="#7a5233" stroke-width="5" stroke-linecap="round"/>
+      </symbol>
+    <symbol id="chair" viewBox="0 0 140 190">
+      <ellipse cx="70" cy="182" rx="48" ry="5" fill="#000" opacity=".12"/>
+      <rect x="34" y="22" width="72" height="26" rx="12" fill="var(--c1,#2f5a4b)"/>
+      <path d="M40 48 L44 104 M100 48 L96 104" stroke="var(--c1,#2f5a4b)" stroke-width="6" stroke-linecap="round"/>
+      <rect x="24" y="100" width="92" height="14" rx="6" fill="var(--c2,#c79a62)"/>
+      <path d="M32 114 L26 180 M108 114 L114 180 M44 114 L48 172 M96 114 L92 172" stroke="var(--c1,#2f5a4b)" stroke-width="6" stroke-linecap="round"/>
+      </symbol>
+    <symbol id="table" viewBox="0 0 200 160">
+      <ellipse cx="100" cy="152" rx="60" ry="5" fill="#000" opacity=".12"/>
+      <ellipse cx="100" cy="46" rx="86" ry="20" fill="var(--c2,#b98552)"/>
+      <ellipse cx="100" cy="40" rx="86" ry="20" fill="var(--c1,#d4a373)"/>
+      <rect x="92" y="58" width="16" height="80" fill="var(--c2,#b98552)"/>
+      <ellipse cx="100" cy="142" rx="38" ry="8" fill="var(--c2,#b98552)"/>
+      </symbol>
+    <symbol id="pendant" viewBox="0 0 140 170">
+      <line x1="70" y1="0" x2="70" y2="62" stroke="#222" stroke-width="2"/>
+      <path d="M18 128 Q18 62 70 60 Q122 62 122 128 Z" fill="var(--c1,#a9c8e3)"/>
+      <ellipse cx="70" cy="128" rx="52" ry="7" fill="var(--c2,#7fa7cb)"/>
+      <ellipse cx="70" cy="134" rx="16" ry="6" fill="#fff3c4"/>
+      </symbol>
+    <symbol id="floorlamp" viewBox="0 0 120 240">
+      <ellipse cx="56" cy="233" rx="34" ry="5" fill="#000" opacity=".12"/>
+      <path d="M30 20 Q60 0 90 20 L98 62 H22 Z" fill="var(--c1,#f1cfc4)"/>
+      <rect x="57" y="62" width="5" height="160" fill="#222"/>
+      <ellipse cx="59" cy="226" rx="28" ry="7" fill="#222"/>
+      </symbol>
+    <symbol id="shelf" viewBox="0 0 180 200">
+      <ellipse cx="90" cy="194" rx="76" ry="5" fill="#000" opacity=".12"/>
+      <rect x="18" y="10" width="6" height="182" fill="#333"/><rect x="156" y="10" width="6" height="182" fill="#333"/>
+      <rect x="14" y="40" width="152" height="8" fill="var(--c1,#d4a373)"/>
+      <rect x="14" y="100" width="152" height="8" fill="var(--c1,#d4a373)"/>
+      <rect x="14" y="160" width="152" height="8" fill="var(--c1,#d4a373)"/>
+      <rect x="34" y="14" width="10" height="26" fill="#d9573b"/><rect x="46" y="18" width="8" height="22" fill="#2f5a4b"/><rect x="56" y="12" width="10" height="28" fill="#e9b949"/>
+      <circle cx="128" cy="28" r="12" fill="#a9c8e3"/>
+      <path d="M44 100 Q44 74 60 74 Q76 74 76 100 Z" fill="#f1cfc4"/>
+      <rect x="110" y="70" width="34" height="30" rx="4" fill="#5b3a4a"/>
+      <rect x="40" y="136" width="40" height="24" rx="3" fill="#e8e1d3"/><rect x="96" y="128" width="12" height="32" fill="#d9573b"/>
+      </symbol>
+    <symbol id="vase" viewBox="0 0 120 200">
+      <ellipse cx="60" cy="194" rx="34" ry="4" fill="#000" opacity=".12"/>
+      <path d="M60 120 Q50 70 30 40 M60 120 Q62 60 72 20 M60 120 Q72 80 96 56" stroke="#3d5f45" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="30" cy="40" r="7" fill="#e9b949"/><circle cx="72" cy="20" r="7" fill="#d9573b"/><circle cx="96" cy="56" r="7" fill="#f1cfc4"/>
+      <path d="M44 118 H76 Q92 150 80 192 H40 Q28 150 44 118 Z" fill="var(--c1,#5b3a4a)"/>
+      </symbol>
+    <symbol id="stool" viewBox="0 0 120 170">
+      <ellipse cx="60" cy="163" rx="40" ry="5" fill="#000" opacity=".12"/>
+      <ellipse cx="60" cy="40" rx="44" ry="13" fill="var(--c2,#7fa7cb)"/>
+      <ellipse cx="60" cy="34" rx="44" ry="13" fill="var(--c1,#a9c8e3)"/>
+      <path d="M28 46 L18 160 M92 46 L102 160 M60 48 V156" stroke="#7a5233" stroke-width="6" stroke-linecap="round"/>
+      <path d="M24 112 H96" stroke="#7a5233" stroke-width="4"/>
+      </symbol>
+    <symbol id="desk" viewBox="0 0 220 160">
+      <ellipse cx="110" cy="154" rx="96" ry="5" fill="#000" opacity=".12"/>
+      <rect x="10" y="66" width="200" height="12" rx="2" fill="var(--c1,#d4a373)"/>
+      <path d="M24 78 V150 M196 78 V150" stroke="#222" stroke-width="6"/>
+      <rect x="130" y="78" width="60" height="50" fill="var(--c2,#e8e1d3)"/>
+      <rect x="130" y="102" width="60" height="2" fill="#bbb"/>
+      <rect x="62" y="22" width="56" height="38" rx="3" fill="#222"/><rect x="66" y="26" width="48" height="30" fill="#a9c8e3"/>
+      <rect x="86" y="60" width="8" height="6" fill="#222"/>
+      <path d="M170 66 V40 Q170 30 182 30" stroke="#222" stroke-width="3" fill="none"/><path d="M174 26 Q186 14 198 26 L200 34 H172 Z" fill="#e9b949"/>
+      </symbol>
+  </defs>
+</svg>

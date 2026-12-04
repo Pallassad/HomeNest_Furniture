@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="3.0"
+             xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd">
+
+    <persistence-unit name="FurniturePU" transaction-type="JTA">
+        <!-- JDBC Resource trên GlassFish: jdbc/FurnitureShop -> pool FurnitureShopPool
+             (tạo bằng scripts/setup-glassfish.* hoặc furniture-ejb/src/main/setup/glassfish-resources.xml) -->
+        <jta-data-source>jdbc/FurnitureShop</jta-data-source>
+        <!-- Danh sách Entity (exclude-unlisted-classes = true nên phải khai báo đủ) -->
+        <class>com.furniture.entity.Address</class>
+        <class>com.furniture.entity.AiMessage</class>
+        <class>com.furniture.entity.AiSession</class>
+        <class>com.furniture.entity.Appointment</class>
+        <class>com.furniture.entity.Banner</class>
+        <class>com.furniture.entity.Brand</class>
+        <class>com.furniture.entity.CartItem</class>
+        <class>com.furniture.entity.Category</class>
+        <class>com.furniture.entity.Combo</class>
+        <class>com.furniture.entity.ComboItem</class>
+        <class>com.furniture.entity.Coupon</class>
+        <class>com.furniture.entity.CouponUsage</class>
+        <class>com.furniture.entity.Order</class>
+        <class>com.furniture.entity.OrderItem</class>
+        <class>com.furniture.entity.PasswordResetToken</class>
+        <class>com.furniture.entity.Payment</class>
+        <class>com.furniture.entity.Post</class>
+        <class>com.furniture.entity.Product</class>
+        <class>com.furniture.entity.ProductImage</class>
+        <class>com.furniture.entity.ProductVariant</class>
+        <class>com.furniture.entity.QuoteItem</class>
+        <class>com.furniture.entity.QuoteRequest</class>
+        <class>com.furniture.entity.Review</class>
+        <class>com.furniture.entity.ShippingZone</class>
+        <class>com.furniture.entity.ShippingZoneProvince</class>
+        <class>com.furniture.entity.Showroom</class>
+        <class>com.furniture.entity.Space</class>
+        <class>com.furniture.entity.StockReceipt</class>
+        <class>com.furniture.entity.StockReceiptItem</class>
+        <class>com.furniture.entity.Supplier</class>
+        <class>com.furniture.entity.User</class>
+        <class>com.furniture.entity.WarrantyClaim</class>
+        <class>com.furniture.entity.Wishlist</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <properties>
+            <!-- Bảng do script furniture_db.sql tạo, JPA KHÔNG tự tạo/xóa bảng -->
+            <property name="jakarta.persistence.schema-generation.database.action" value="none"/>
+            <property name="eclipselink.target-database" value="SQLServer"/>
+            <property name="eclipselink.logging.level" value="INFO"/>
+            <!-- Đổi thành FINE để xem câu SQL khi debug -->
+            <property name="eclipselink.logging.level.sql" value="INFO"/>
+        </properties>
+    </persistence-unit>
+</persistence>

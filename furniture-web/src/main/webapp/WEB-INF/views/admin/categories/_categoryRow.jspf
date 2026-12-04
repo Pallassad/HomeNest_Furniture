@@ -1,0 +1,8 @@
+<%-- 1 dòng danh mục trong bảng cây (biến ${c}). Danh mục con thụt vào bằng class child. --%>
+<tr class="${c.active ? '' : 'locked'}">
+    <td class="${empty c.parent ? '' : 'child'}"><b><c:out value="${c.name}"/></b></td>
+    <td class="mono muted"><c:out value="${c.slug}"/></td>
+    <td class="right num">${c.sortOrder}</td>
+    <td><span class="st ${c.active ? 'good' : 'warning'}"><fmt:message key="catalog.status.${c.status}"/></span></td>
+    <td class="act"><c:set var="rowType" value="category"/><c:set var="rowId" value="${c.id}"/><c:set var="rowName" value="${c.name}"/><%@ include file="_rowActions.jspf" %></td>
+</tr>

@@ -1,0 +1,91 @@
+<%-- Menu trái khu quản trị.
+     <a href>                         = chức năng ĐÃ LÀM
+     <button class="js-coming-soon">  = nút mẫu; thành viên làm xong module thì đổi thành <a href="${ctx}/admin/...">
+     Servlet đặt activeMenu (VD: "users") để tô đậm mục đang xem.
+     Ô tìm nhanh Ctrl+K tự đọc danh sách mục từ menu này.
+     Thứ tự mục theo chức năng F1 -> F12 (HomeNest_Spec.md mục 4).
+     02/12: bỏ ô chọn chi nhánh, Báo cáo, Nhật ký hoạt động, Cài đặt (không thuộc 12 chức năng);
+     thêm Nhà cung cấp (F3) và Bảo hành & lắp đặt (F12). --%>
+<aside class="side" id="side">
+    <div class="side-top">
+        <div class="brand-mark">H</div>
+        <div class="brand-txt"><b>Homenest</b><span><fmt:message key="nav.adminPanel"/></span></div>
+    </div>
+    <nav class="side-nav" aria-label="<fmt:message key='common.admin'/>">
+        <a class="nav-a ${activeMenu == 'dashboard' ? 'on' : ''}" href="${ctx}/admin" title="<fmt:message key='common.overview'/>"><svg class="ic"><use href="#i-layout-dashboard"/></svg><span><fmt:message key="common.overview"/></span></a>
+
+        <%-- F1 Người dùng (Huy) --%>
+        <div class="grp"><fmt:message key="common.customers"/></div>
+        <c:choose>
+            <c:when test="${sessionScope.currentUser.admin}">
+                <a class="nav-a ${activeMenu == 'users' ? 'on' : ''}" href="${ctx}/admin/users" title="<fmt:message key='common.users'/>"><svg class="ic"><use href="#i-users"/></svg><span><fmt:message key="common.users"/></span></a>
+            </c:when>
+            <c:otherwise>
+                <span class="nav-a" style="opacity:.45;cursor:not-allowed" title="<fmt:message key='nav.administratorsOnly'/>"><svg class="ic"><use href="#i-users"/></svg><span><fmt:message key="common.users"/></span><svg class="ic sm" style="margin-left:auto"><use href="#i-lock"/></svg></span>
+            </c:otherwise>
+        </c:choose>
+
+        <%-- F2 Sản phẩm, combo · F3 Nhà cung cấp · F4 Nhập kho (Đăng). 03/12: Sản phẩm, Danh mục, Nhà cung cấp, Phiếu nhập đã có trang thật; Combo vẫn là nút mẫu. --%>
+        <div class="grp"><fmt:message key="nav.catalog"/></div>
+        <a class="nav-a ${activeMenu == 'products' ? 'on' : ''}" href="${ctx}/admin/products" title="<fmt:message key='common.products'/>"><svg class="ic"><use href="#i-package"/></svg><span><fmt:message key="common.products"/></span></a>
+        <%-- 04/12 (Claude): tách Danh mục & không gian thành 3 mục riêng --%>
+        <a class="nav-a ${activeMenu == 'categories' ? 'on' : ''}" href="${ctx}/admin/categories" title="<fmt:message key='catalog.categories'/>"><svg class="ic"><use href="#i-folder-tree"/></svg><span><fmt:message key="catalog.categories"/></span></a>
+        <a class="nav-a ${activeMenu == 'brands' ? 'on' : ''}" href="${ctx}/admin/brands" title="<fmt:message key='catalog.brands'/>"><svg class="ic"><use href="#i-tag"/></svg><span><fmt:message key="catalog.brands"/></span></a>
+        <a class="nav-a ${activeMenu == 'spaces' ? 'on' : ''}" href="${ctx}/admin/spaces" title="<fmt:message key='catalog.spaces'/>"><svg class="ic"><use href="#i-sofa"/></svg><span><fmt:message key="catalog.spaces"/></span></a>
+        <button type="button" class="nav-a js-coming-soon" data-feature="<fmt:message key='nav.roomBundles'/>" title="<fmt:message key='nav.roomBundles'/>"><svg class="ic"><use href="#i-layers"/></svg><span><fmt:message key="nav.roomBundles"/></span></button>
+        <a class="nav-a ${activeMenu == 'suppliers' ? 'on' : ''}" href="${ctx}/admin/suppliers" title="<fmt:message key='nav.suppliers'/>"><svg class="ic"><use href="#i-factory"/></svg><span><fmt:message key="nav.suppliers"/></span></a>
+        <a class="nav-a ${activeMenu == 'receipts' ? 'on' : ''}" href="${ctx}/admin/stock-receipts" title="<fmt:message key='nav.stockReceipts'/>"><svg class="ic"><use href="#i-warehouse"/></svg><span><fmt:message key="nav.stockReceipts"/></span></a>
+
+        <%-- F5 Mã giảm giá · F6 Đơn hàng, thanh toán · F7 Vận chuyển (Nhật) --%>
+        <div class="grp"><fmt:message key="nav.sales"/></div>
+        <button type="button" class="nav-a js-coming-soon" data-feature="<fmt:message key='common.coupons'/>" title="<fmt:message key='common.coupons'/>"><svg class="ic"><use href="#i-ticket-percent"/></svg><span><fmt:message key="common.coupons"/></span></button>
+        <button type="button" class="nav-a js-coming-soon" data-feature="<fmt:message key='common.orders'/>" title="<fmt:message key='common.orders'/>"><svg class="ic"><use href="#i-shopping-bag"/></svg><span><fmt:message key="common.orders"/></span></button>
+        <button type="button" class="nav-a js-coming-soon" data-feature="<fmt:message key='nav.payments'/>" title="<fmt:message key='nav.payments'/>"><svg class="ic"><use href="#i-credit-card"/></svg><span><fmt:message key="nav.payments"/></span></button>
+        <button type="button" class="nav-a js-coming-soon" data-feature="<fmt:message key='nav.shipping'/>" title="<fmt:message key='nav.shipping'/>"><svg class="ic"><use href="#i-truck"/></svg><span><fmt:message key="nav.shipping"/></span></button>
+
+        <%-- F8 Tư vấn AI (Huy) · F9 Báo giá doanh nghiệp (Vy) --%>
+        <div class="grp"><fmt:message key="nav.consulting"/></div>
+        <button type="button" class="nav-a js-coming-soon" data-feature="<fmt:message key='nav.aiConsultations'/>" title="<fmt:message key='nav.aiConsultations'/>"><svg class="ic"><use href="#i-sparkles"/></svg><span><fmt:message key="nav.aiConsultations"/></span></button>
+        <button type="button" class="nav-a js-coming-soon" data-feature="<fmt:message key='common.businessQuotes'/>" title="<fmt:message key='common.businessQuotes'/>"><svg class="ic"><use href="#i-briefcase-business"/></svg><span><fmt:message key="common.businessQuotes"/></span></button>
+
+        <%-- F10 Bài viết, banner, đánh giá (Vy) --%>
+        <div class="grp"><fmt:message key="nav.content"/></div>
+        <a class="nav-a ${activeMenu == 'posts' ? 'on' : ''}" href="${ctx}/admin/posts" title="<fmt:message key='common.articles'/>"><svg class="ic"><use href="#i-newspaper"/></svg><span><fmt:message key="common.articles"/></span></a>
+        <c:choose>
+            <c:when test="${sessionScope.currentUser.admin}">
+                <a class="nav-a ${activeMenu == 'banners' ? 'on' : ''}" href="${ctx}/admin/banners" title="<fmt:message key='nav.homeBanners'/>"><svg class="ic"><use href="#i-image"/></svg><span><fmt:message key="nav.homeBanners"/></span></a>
+            </c:when>
+            <c:otherwise>
+                <span class="nav-a" style="opacity:.45;cursor:not-allowed" title="<fmt:message key='nav.administratorsOnly'/>"><svg class="ic"><use href="#i-image"/></svg><span><fmt:message key="nav.homeBanners"/></span><svg class="ic sm" style="margin-left:auto"><use href="#i-lock"/></svg></span>
+            </c:otherwise>
+        </c:choose>
+        <button type="button" class="nav-a js-coming-soon" data-feature="<fmt:message key='nav.reviews'/>" title="<fmt:message key='nav.reviews'/>"><svg class="ic"><use href="#i-star"/></svg><span><fmt:message key="nav.reviews"/></span></button>
+
+        <%-- F11 Showroom, lịch hẹn (Huy) · F12 Bảo hành & lắp đặt (Vy) --%>
+        <div class="grp"><fmt:message key="nav.services"/></div>
+        <c:choose>
+            <c:when test="${sessionScope.currentUser.admin}">
+                <a class="nav-a ${activeMenu == 'showrooms' ? 'on' : ''}" href="${ctx}/admin/showrooms" title="<fmt:message key='showroom.admin.crumb'/>"><svg class="ic"><use href="#i-store"/></svg><span><fmt:message key="showroom.admin.crumb"/></span></a>
+            </c:when>
+            <c:otherwise>
+                <span class="nav-a" style="opacity:.45;cursor:not-allowed" title="<fmt:message key='nav.administratorsOnly'/>"><svg class="ic"><use href="#i-store"/></svg><span><fmt:message key="showroom.admin.crumb"/></span><svg class="ic sm" style="margin-left:auto"><use href="#i-lock"/></svg></span>
+            </c:otherwise>
+        </c:choose>
+        <a class="nav-a ${activeMenu == 'appointments' ? 'on' : ''}" href="${ctx}/admin/appointments" title="<fmt:message key='appt.nav.admin'/>"><svg class="ic"><use href="#i-calendar"/></svg><span><fmt:message key="appt.nav.admin"/></span></a>
+        <button type="button" class="nav-a js-coming-soon" data-feature="<fmt:message key='nav.warranty'/>" title="<fmt:message key='nav.warranty'/>"><svg class="ic"><use href="#i-shield-check"/></svg><span><fmt:message key="nav.warranty"/></span></button>
+
+        <div class="grp" aria-hidden="true"></div>
+        <a class="nav-a" href="${ctx}/" title="<fmt:message key='nav.viewStore'/>"><svg class="ic"><use href="#i-arrow-up-right"/></svg><span><fmt:message key="nav.viewStore"/></span></a>
+    </nav>
+
+    <div class="side-foot">
+        <div class="av avc${sessionScope.currentUser.id % 7}"><c:out value="${sessionScope.currentUser.initials}"/></div>
+        <%-- Bấm vào tên để mở trang cá nhân (/account) --%>
+        <a class="who" href="${ctx}/account" title="<fmt:message key='header.myProfile'/>"><b><c:out value="${sessionScope.currentUser.fullName}"/></b><span>@<c:out value="${sessionScope.currentUser.username}"/> · <fmt:message key="role.${sessionScope.currentUser.role}"/></span></a>
+        <form action="${ctx}/logout" method="post" style="margin:0">
+            <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+            <button type="submit" class="icon-btn-d" title="<fmt:message key='common.signOut'/>" aria-label="<fmt:message key='common.signOut'/>"
+                    data-confirm="<fmt:message key='nav.signOutAdminArea'/>" data-confirm-ok="<fmt:message key='common.signOut'/>"><svg class="ic"><use href="#i-log-out"/></svg></button>
+        </form>
+    </div>
+</aside>

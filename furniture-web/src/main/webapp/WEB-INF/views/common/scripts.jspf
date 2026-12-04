@@ -1,0 +1,12 @@
+<%-- Cuối <body> của TRANG KHÁCH: hộp thông báo nhỏ + script --%>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<%-- Chữ cho home.js theo ngôn ngữ đang chọn (JS đọc qua dataset, VD L.showPw). Giá trị không được chứa dấu " --%>
+<div id="i18n" hidden
+     data-soon="<fmt:message key='js.comingSoon'/>"
+     data-show="<fmt:message key='common.show'/>" data-hide="<fmt:message key='common.hide'/>"
+     data-show-pw="<fmt:message key='common.showPassword'/>" data-hide-pw="<fmt:message key='common.hidePassword'/>"
+     data-menu="<fmt:message key='header.menu'/>" data-close="<fmt:message key='common.close'/>"
+     data-pick-ward="<fmt:message key='account.address.pickWard'/>"
+     data-map-exact="<fmt:message key='js.map.exact'/>" data-map-ward="<fmt:message key='js.map.approxWard'/>"
+     data-map-province="<fmt:message key='js.map.approxProvince'/>" data-map-searching="<fmt:message key='js.map.searching'/>"></div>
+<script src="${ctx}/assets/js/home.js"></script>

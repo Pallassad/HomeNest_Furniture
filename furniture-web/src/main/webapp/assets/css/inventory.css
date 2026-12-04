@@ -1,0 +1,22 @@
+/* Bổ sung cho trang Sản phẩm, Danh mục, Nhà cung cấp, Phiếu nhập
+   (F2, F3, F4 – Nguyễn Văn Đăng). Chỉ nạp ở các trang này. */
+.thumb.img{object-fit:cover;background:var(--bg);border:1px solid var(--line)}
+.inv-sub{display:block;color:var(--muted);font-size:12px}
+.inv-tree td.child b{font-weight:400}
+.inv-tree td.child b::before{content:"└ ";color:var(--muted)}
+.inv-checks{display:flex;flex-wrap:wrap;gap:6px 16px}
+.inv-checks label{display:flex;align-items:center;gap:6px;font-weight:400}
+.inv-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-bottom:14px}
+.inv-gallery figure{margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.inv-gallery img{display:block;width:100%;height:96px;object-fit:cover;background:var(--bg)}
+.inv-gallery figcaption{display:flex;gap:4px;padding:6px;flex-wrap:wrap;align-items:center}
+.inv-gallery form{margin:0}
+.inv-lines .inp{height:34px}
+.inv-lines td{vertical-align:top}
+.inv-lines .qty{width:90px}
+.inv-lines .cost{width:140px}
+.inv-lines .line-err{color:#b42f2f;font-size:12px;margin-top:4px}
+.inv-total{display:flex;justify-content:flex-end;gap:24px;padding:12px 16px;border-top:1px solid var(--line);font-weight:600}
+.inv-actions{display:flex;gap:8px;flex-wrap:wrap}
+.inv-actions form{margin:0}
+@media (max-width:1000px){.inv-lines .cost{width:110px}}

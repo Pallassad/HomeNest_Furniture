@@ -1,0 +1,146 @@
+//---------------------------- MAIN ----------------------------//
+//  Filename		:	OrderItem.java
+//  Purpose			:	Entity anh xa bang dbo.order_items
+//  Create date		:	09/11/2026
+//  Author			:	Nhom 6
+//  Version			:	1.0
+//  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+
+package com.furniture.entity;
+
+import jakarta.persistence.*;
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Objects;
+
+
+/**
+ * Bảng dbo.order_items: Dòng đơn hàng – chụp lại tên, giá lúc mua (TV4).
+ * @author Nhom 6
+ */
+@Entity
+@Table(name = "order_items")
+@NamedQuery(name = "OrderItem.findAll", query = "SELECT x FROM OrderItem x")
+public class OrderItem implements Serializable {
+
+	private static final long serialVersionUID = 1L;
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "id", nullable = false)
+	private Long id;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "order_id", nullable = false)
+	private Order order;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "variant_id", nullable = false)
+	private ProductVariant variant;
+
+	@Column(name = "product_name", nullable = false, length = 200)
+	private String productName;
+
+	@Column(name = "variant_desc", length = 200)
+	private String variantDesc;
+
+	@Column(name = "sku", nullable = false, length = 50)
+	private String sku;
+
+	@Column(name = "unit_price", nullable = false, precision = 18, scale = 0)
+	private BigDecimal unitPrice;
+
+	@Column(name = "qty", nullable = false)
+	private Integer qty;
+
+	@Column(name = "line_total", precision = 18, scale = 0, insertable = false,
+			updatable = false)
+	private BigDecimal lineTotal;
+
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) {
+			return true;
+		}
+		if (!(o instanceof OrderItem)) {
+			return false;
+		}
+		return id != null && id.equals(((OrderItem) o).id);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hashCode(id);
+	}
+
+	@Override
+	public String toString() {
+		return "OrderItem[id=" + id + "]";
+	}
+
+	// ---- Getter / Setter ----
+	public Long getId() {
+		return id;
+	}
+
+	public Order getOrder() {
+		return order;
+	}
+
+	public void setOrder(Order order) {
+		this.order = order;
+	}
+
+	public ProductVariant getVariant() {
+		return variant;
+	}
+
+	public void setVariant(ProductVariant variant) {
+		this.variant = variant;
+	}
+
+	public String getProductName() {
+		return productName;
+	}
+
+	public void setProductName(String productName) {
+		this.productName = productName;
+	}
+
+	public String getVariantDesc() {
+		return variantDesc;
+	}
+
+	public void setVariantDesc(String variantDesc) {
+		this.variantDesc = variantDesc;
+	}
+
+	public String getSku() {
+		return sku;
+	}
+
+	public void setSku(String sku) {
+		this.sku = sku;
+	}
+
+	public BigDecimal getUnitPrice() {
+		return unitPrice;
+	}
+
+	public void setUnitPrice(BigDecimal unitPrice) {
+		this.unitPrice = unitPrice;
+	}
+
+	public Integer getQty() {
+		return qty;
+	}
+
+	public void setQty(Integer qty) {
+		this.qty = qty;
+	}
+
+	/** Do SQL Server tự tính (unit_price * qty), chỉ đọc. */
+	public BigDecimal getLineTotal() {
+		return lineTotal;
+	}
+}

@@ -1,0 +1,33 @@
+{
+    // Antigravity / VS Code: Ctrl+Shift+P -> "Tasks: Run Task"
+    // Cần đặt biến môi trường GLASSFISH_HOME (VD: C:\glassfish7)
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "1. Build (mvn clean package)",
+            "type": "shell",
+            "command": "mvn clean package",
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": []
+        },
+        {
+            "label": "2. Deploy lên GlassFish",
+            "type": "shell",
+            "windows": {
+                "command": "& \"$env:GLASSFISH_HOME\\bin\\asadmin.bat\" deploy --force=true --name furniture furniture-ear\\target\\furniture-ear.ear"
+            },
+            "command": "\"$GLASSFISH_HOME/bin/asadmin\" deploy --force=true --name furniture furniture-ear/target/furniture-ear.ear",
+            "dependsOn": "1. Build (mvn clean package)",
+            "problemMatcher": []
+        },
+        {
+            "label": "3. Xem log GlassFish",
+            "type": "shell",
+            "windows": {
+                "command": "Get-Content \"$env:GLASSFISH_HOME\\glassfish\\domains\\domain1\\logs\\server.log\" -Tail 80 -Wait"
+            },
+            "command": "tail -n 80 -f \"$GLASSFISH_HOME/glassfish/domains/domain1/logs/server.log\"",
+            "problemMatcher": []
+        }
+    ]
+}

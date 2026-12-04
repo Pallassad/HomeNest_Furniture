@@ -1,0 +1,46 @@
+<%-- Cuối <body> khu quản trị: menu bật lên, hộp xác nhận, tìm nhanh Ctrl+K, thông báo nhỏ, script. --%>
+<div class="pop" id="createPop">
+    <div class="ph2"><fmt:message key="admin.quickCreate"/></div>
+    <c:if test="${sessionScope.currentUser.admin}">
+        <a href="${ctx}/admin/users/new"><svg class="ic"><use href="#i-user-plus"/></svg><fmt:message key="common.users"/></a>
+    </c:if>
+    <button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.createStoreOrder'/>"><svg class="ic"><use href="#i-shopping-bag"/></svg><fmt:message key="common.orders"/></button>
+    <a href="${ctx}/admin/products/new"><svg class="ic"><use href="#i-package"/></svg><fmt:message key="common.products"/></a>
+    <a href="${ctx}/admin/stock-receipts/new"><svg class="ic"><use href="#i-warehouse"/></svg><fmt:message key="admin.stockReceipt"/></a>
+    <button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.createCoupon'/>"><svg class="ic"><use href="#i-ticket-percent"/></svg><fmt:message key="common.coupons"/></button>
+    <button type="button" class="js-coming-soon" data-feature="<fmt:message key='admin.writeArticle'/>"><svg class="ic"><use href="#i-newspaper"/></svg><fmt:message key="common.articles"/></button>
+</div>
+
+<div class="pop notif" id="notifPop">
+    <div class="head"><b><fmt:message key="common.notifications"/></b></div>
+    <div class="empty" style="padding:28px 16px">
+        <b><fmt:message key="admin.noNotifications"/></b>
+        <fmt:message key="admin.noNotificationsDesc"/>
+    </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="modal" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+    <div class="mb2"><h3 id="cTitle"><fmt:message key="admin.confirm"/></h3><p id="cMsg"></p></div>
+    <div class="df" style="border-radius:0 0 10px 10px">
+        <button type="button" class="btn" data-close><fmt:message key="common.cancel"/></button>
+        <button type="button" class="btn danger-fill" id="cOk"><fmt:message key="admin.ok"/></button>
+    </div>
+</div>
+<div class="modal cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="<fmt:message key='admin.quickFind'/>">
+    <input id="cmdInput" placeholder="<fmt:message key='admin.typeFindPageAction'/>" autocomplete="off" aria-label="<fmt:message key='admin.quickFind'/>">
+    <div class="list" id="cmdList"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><svg class="ic"><use href="#i-check"/></svg><span id="toastMsg"></span></div>
+
+<%-- Chữ cho admin.js theo ngôn ngữ đang chọn (JS đọc qua dataset, VD L.noResults). Giá trị không được chứa dấu " --%>
+<div id="i18n" hidden
+     data-soon="<fmt:message key='js.comingSoon'/>" data-period-soon="<fmt:message key='js.periodSoon'/>"
+     data-confirm-title="<fmt:message key='admin.confirm'/>" data-ok="<fmt:message key='admin.ok'/>"
+     data-create-prefix="<fmt:message key='js.createPrefix'/>" data-soon-tag="<fmt:message key='js.soonTag'/>"
+     data-no-results="<fmt:message key='js.noResults'/>"
+     data-show="<fmt:message key='common.show'/>" data-hide="<fmt:message key='common.hide'/>"
+     data-show-pw="<fmt:message key='common.showPassword'/>" data-hide-pw="<fmt:message key='common.hidePassword'/>"
+     data-chart-cur="<fmt:message key='js.chart.current'/>" data-chart-prev="<fmt:message key='js.chart.previous'/>"
+     data-chart-diff="<fmt:message key='js.chart.diff'/>" data-chart-unit="<fmt:message key='js.chart.unit'/>"></div>
+<script src="${ctx}/assets/js/admin.js"></script>
