@@ -1,0 +1,434 @@
+# Claude.md – Ghi chú những phần đã làm
+
+> File này ghi lại **những gì đã làm trong project** và **cách dùng đa ngôn ngữ VI | EN**, để cả nhóm (và Claude ở phiên sau) nắm nhanh.
+> Hướng dẫn cài đặt / chạy xem `README.md`.
+> **Đặc tả đầy đủ đề tài, 12 chức năng, luồng xử lý, hợp đồng EJB và việc còn lại: `HomeNest_Spec.md`. Đọc file đó trước khi code.**
+> Cập nhật lần cuối: 04/12/2026.
+
+@HomeNest_Spec.md
+
+---
+
+## 0. Quy tắc viết code (bắt buộc, áp dụng cho mọi thành viên và Claude)
+
+**Code phải ngắn gọn, không dài dòng lan man.** Chức năng vẫn phải đầy đủ, nhưng viết theo cách ngắn và dễ đọc nhất có thể.
+
+- **Không chép lại đoạn code đã có.** Thấy đoạn giống nhau từ 2 chỗ trở lên thì tách thành hàm dùng chung. Trước khi viết hàm mới, xem các hàm sẵn có:
+
+| Cần làm | Dùng hàm có sẵn |
+| --- | --- |
+| Kiểm tra chuỗi rỗng, cắt khoảng trắng | `TextUtil.isBlank(s)`, `TextUtil.trimToNull(s)` |
+| Kiểm tra email | `TextUtil.isEmail(s)` |
+| Tìm kiếm LIKE (thoát `%`, `_`) | `TextUtil.likePattern(kw)` + `LIKE :kw ESCAPE '\'` |
+| Số điện thoại khách | `PhoneUtil.normalize(s)`, `PhoneUtil.isValid(s)` |
+| Phân trang | `PageResult.fetch(countQuery, listQuery, params, page, size)` |
+| Lỗi cho đúng 1 ô nhập | `throw BusinessException.field("price", "error.price.negative");` |
+| Hiện lại form khi có lỗi (Servlet) | `I18n.showErrors(req, e);` |
+| Tạo slug từ tiêu đề (bỏ dấu) | `TextUtil.slugify(title, maxLength)` |
+| Kiểm tra link ảnh / link bấm (chặn `javascript:`) | `TextUtil.isSafeUrl(url, allowLocal)` |
+| Lọc HTML người dùng soạn (chống XSS) | `HtmlUtil.clean(html)`, `HtmlUtil.hasContent(html)` |
+| Phần đường dẫn sau `/admin/xxx/*` | `WebUtils.action(req)` |
+| Form có ảnh tải lên (lưu ảnh, xóa ảnh cũ / ảnh rác) | `Uploads.save(req, uploadService, "ô file", "thư mục", ảnhCũ, url -> ...)`; nhiều file một lần: `uploadService.save("thư mục", in)` (xem `AdminProductServlet.saveImage`) |
+| Slug không trùng trong bảng | `CatalogUtil.uniqueSlug(em, "Product", tên, độDàiCột, idĐangSửa)` |
+| Đọc tiền / số nguyên người dùng nhập | `CatalogUtil.parseMoney(s)`, `CatalogUtil.parseInt(s)` |
+| Giá trị thuộc tập cho phép (an toàn với `null`) | `CatalogUtil.isOneOf(set, value)` |
+| Lớp cha cho servlet quản trị (điều hướng, chạy thao tác + flash) | `AbstractAdminServlet` |
+
+- **Không tạo đối tượng thừa** chỉ để gọi một hàm kiểm tra (VD tạo `UserForm` chỉ để kiểm tra mật khẩu): sửa hàm để nhận thẳng tham số.
+- **Hai hàm gần giống nhau** (VD xóa / đặt mặc định) thì gộp thành 1 hàm có tham số `boolean`.
+- **Chú thích ít mà đúng chỗ:** chỉ ghi khi giải thích *vì sao* (lý do bảo mật, lỗi của thư viện...). Không ghi chú lặp lại điều code hoặc khóa i18n đã nói rõ (VD không viết `// Vui lòng nhập email.` phía trên `"error.email.required"`).
+- Vẫn tuân thủ chuẩn CUSC (tóm tắt ngay bên dưới).
+
+### Tóm tắt tiêu chuẩn lập trình Java CUSC (WEB1210_07.13 v1.1)
+
+**1. Tổ chức file**
+- Mỗi file `.java` chỉ có 1 public class / interface, đặt đầu tiên. File không quá **2000 dòng**.
+- Thứ tự trong file: chú thích đầu file → `package` → `import` → class.
+- Thứ tự trong class: Javadoc class → khai báo class → hằng số (`static final`) → biến `static` → biến instance → constructor → các method (nhóm theo chức năng) → getter/setter → inner class. Mỗi nhóm xếp theo `public` → `protected` → mặc định → `private`.
+
+**2. Chú thích đầu file (bắt buộc)**
+```java
+//---------------------------- MAIN ----------------------------//
+//  Filename		:	AppointmentService.java
+//  Purpose			:	Nghiep vu dat lich showroom / khao sat tai nha
+//  Create date		:	02/12/2026
+//  Author			:	Pham Nhut Gia Huy
+//  Version			:	1.0
+//  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	<người sửa>          (thêm khi sửa file của người khác)
+//  Edit date		:	<ngày sửa>
+//  Content			:	<nội dung sửa>
+//  ChangedSign		:	@ten (đánh dấu chỗ code bị đổi)
+```
+
+**3. Trình bày**
+- Dòng ≤ **80 ký tự**. Thụt lề bằng **Tab**, mỗi cấp 1 Tab.
+- `{` ở **cuối dòng**, `}` ở **dòng riêng**.
+- Ngắt dòng: sau dấu phẩy, trước toán tử. Dòng tiếp theo thụt **2 Tab**. Không ngắt giữa cặp `( )` nếu tránh được.
+
+**4. Chú thích**
+- **Javadoc `/** */` cho mọi class và method**: mô tả mục đích + `@author`, `@param` (đủ từng tham số), `@return` (nếu không phải `void`). Có thể thêm `@throws`, `@see`. Getter/setter đơn giản được phép bỏ qua (code mẫu của chuẩn cũng vậy).
+- *"Quá nhiều chú thích sẽ làm giảm chất lượng code"*: chỉ chú thích chỗ khó hiểu. Không đóng khung chú thích bằng ký tự đặc biệt. Không dùng `//` liên tục để viết đoạn văn (chỉ dùng để tạm tắt code).
+
+**5. Khai báo**
+- Mỗi dòng **1 biến**: `int level;` `int size;` (không viết `int level, size;`).
+- Mảng: `int[] a` (không viết `int a[]`).
+- Khởi tạo biến ngay khi khai báo nếu được. Khai báo ở **đầu block** (riêng biến đếm vòng `for` được khai báo trong `for`).
+- Không đặt biến cùng tên che biến ở cấp ngoài.
+
+**6. Câu lệnh**
+- **Luôn có `{ }`**, kể cả `if` / `for` / `while` chỉ có 1 lệnh.
+- Mỗi dòng **1 câu lệnh**.
+- `switch` **luôn có `default`** (kèm `break`). Case cố ý rơi xuống case sau thì ghi `/* falls through */`.
+- `return` không bọc ngoặc trừ khi giúp dễ đọc hơn.
+- Vòng `for` không dùng quá 3 biến trong phần khởi tạo / cập nhật.
+
+**7. Khoảng trắng**
+- 2 dòng trống giữa các phần lớn của file (sau `import`, giữa các class); 1 dòng trống giữa các method và trước khối chú thích.
+- Có dấu cách: sau từ khóa (`if (`, `while (`), sau dấu phẩy, hai bên toán tử (trừ `.`, `++`, `--`), sau ép kiểu `(int) x`.
+
+**8. Đặt tên**
+- Tên **có nghĩa**, nói rõ mục đích; dài **≤ 20 ký tự**; tránh viết tắt, tránh tên gần giống nhau.
+- **Dấu gạch dưới chỉ dùng cho hằng số** (`MAX_PER_SLOT`). Class: `PascalCase`; method / biến: `camelCase`.
+- Tên file không có khoảng trắng. (Quy ước `Dm…` / `DM_DS….xhtml` trong chuẩn dành cho dự án JSF; project này dùng JSP nên giữ cách đặt tên `XxxService`, `XxxServlet`, `xxx.jsp` hiện tại.)
+
+---
+
+## 1. Tình trạng project (03/12/2026)
+
+### Phân công hiện tại
+
+| Thành viên | Chức năng |
+| --- | --- |
+| **Phạm Nhựt Gia Huy** (trưởng nhóm) | F1 Người dùng · F8 Tư vấn AI · F11 Showroom · **F9 Báo giá B2B · F10 Bài viết, banner, đánh giá · F12 Bảo hành & lắp đặt** (nhận lại phần của Vy từ 03/12) |
+| Nguyễn Văn Đăng | F2 Sản phẩm, combo · F3 Nhà cung cấp · F4 Nhập kho |
+| Nguyễn Sĩ Minh Nhật | F5 Mã giảm giá · F6 Mua sắm & đơn hàng · F7 Vận chuyển |
+
+**Tên tác giả trong header (`Author`):** trên giấy tờ nộp, Nhóm 4 (F9, F10, F12) đứng tên **Nguyễn Ngọc Tường Vy** cho đủ số thành viên, còn người code thực tế là Huy. Vì vậy các file thuộc F9, F10, F12 ghi `Author : Nguyen Ngoc Tuong Vy` cho khớp bảng phân công. F1, F8, F11 vẫn ghi `Pham Nhut Gia Huy`.
+
+### Tiến độ trên nhánh `main`
+
+| Hạng mục | Trạng thái |
+| --- | --- |
+| CSDL `FurnitureShop` (35 bảng, ràng buộc, 3 tài khoản mẫu) | ✅ `database/FurnitureShop.sql` |
+| Maven EAR `furniture-ejb` / `furniture-web` / `furniture-ear` (GlassFish 7, Jakarta EE 10) | ✅ |
+| Entity + Facade cho toàn bộ bảng (gồm `Showroom`, `Appointment`, `WarrantyClaim`, `Product.warrantyMonths`) | ✅ |
+| Interface `@Local` + bản stub cho các nhóm (`ProductCatalog`, `CartService`, `CouponService`, `OrderService`, `ShippingService`, `QuoteService`, `ReviewService`) | ✅ Khung, thân ném `error.notImplemented` |
+| `MailService` (SMTP qua JNDI `mail/HomeNest`, chưa cấu hình thì ghi nội dung vào `server.log`) | ✅ |
+| Đa ngôn ngữ VI / EN (703 khóa mỗi file, khớp nhau) | ✅ |
+| **F1** Đăng nhập / đăng ký / đăng xuất, quản lý người dùng | ✅ |
+| **F1** Trang cá nhân `/account`: hồ sơ, đổi mật khẩu, sổ địa chỉ 2 cấp + bản đồ | ✅ (làm lại 02/12) |
+| **F1** Quên mật khẩu qua email (token SHA-256, 30 phút, dùng 1 lần) | ✅ |
+| **F11** Admin quản lý showroom `/admin/showrooms` (chỉ ADMIN) | ✅ |
+| **F11** Đặt lịch `/appointments/new`, lịch của tôi `/account/appointments` | ✅ |
+| **F11** Staff xác nhận + gán nhân viên, đổi giờ, hoàn tất (chỉ khi đã tới giờ), hủy kèm lý do `/admin/appointments` | ✅ |
+| **F11** Email báo khách khi lịch được xác nhận / đổi giờ / hoàn tất / hủy | ✅ (chỉ khách có tài khoản) |
+| **F11** Tạo yêu cầu báo giá sau khảo sát tại nhà | ⏳ Chờ F9 (`QuoteService` đang là stub) |
+| Menu quản trị sắp theo F1 → F12, bỏ các mục không thuộc đồ án | ✅ (02/12) |
+| **F10** Bài viết: quản trị `/admin/posts` (STAFF + ADMIN), trang khách `/posts`, `/posts/{slug}`, mục Cảm hứng trên trang chủ | ✅ (03/12, chưa chạy thử trên GlassFish) |
+| **F10** Banner trang chủ: quản trị `/admin/banners` (chỉ ADMIN), banner chạy tự động trên trang chủ | ✅ (03/12, chưa chạy thử trên GlassFish) |
+| `UploadService` + `/uploads/*`: lưu ảnh ngoài file WAR, dùng chung cho F2, F10, F12 | ✅ (03/12) |
+| **F2** Quản trị sản phẩm `/admin/products` (biến thể, ảnh, không gian), danh mục 2 cấp `/admin/categories`, thương hiệu `/admin/brands`, không gian `/admin/spaces` (3 trang riêng) | ✅ (Đăng, ghép vào main 04/12) |
+| **F2** `ProductCatalog`: `findVariant`, `adjustStock`, `searchForAdvice`, `comboLines` (hết bản khung) | ✅ (Đăng) |
+| **F3** Nhà cung cấp `/admin/suppliers` | ✅ (Đăng) |
+| **F4** Phiếu nhập `/admin/stock-receipts`: lập nháp, sửa, duyệt (ADMIN, cộng kho), hủy, in phiếu | ✅ (Đăng) |
+| **F2** Trang khách `/products` (tìm, lọc danh mục / không gian / phong cách / giá, phân trang), chi tiết `/products/{slug}`, khối Hàng mới về trên trang chủ | ✅ (Đăng) |
+| Thiết kế phòng 3D `/room-planner` (vẽ phòng, đặt sản phẩm đúng kích thước, lưu trên trình duyệt) | ✅ (Claude 04/12, chạy thử giao diện bằng Chrome không đầu với dữ liệu giả; chưa chạy trên GlassFish) |
+| F2 Combo theo không gian, nút Thêm vào giỏ (chờ F6) | ⏳ Chưa làm (Đăng) |
+| F5–F7 (Nhật) | ⏳ Chưa có code |
+| F8, F9, F10 đánh giá, F12 (Huy) | ⏳ Chưa làm. Thứ tự dự kiến: F9 → F8 → F10 đánh giá + F12 |
+
+**Tài khoản mẫu:** `Admin` / `Admin123` (vào `/admin`) · `Staff` / `Staff123` (nhân viên, vào `/admin` nhưng không vào Người dùng, Showroom) · `User` / `User123` (khách). Mật khẩu phân biệt hoa/thường. CSDL tạo từ trước 02/12 thì chỉ chạy riêng lệnh `INSERT` tài khoản Staff ở cuối file SQL.
+
+---
+
+## 2. Nhật ký thay đổi
+
+### 04/12/2026 – Thiết kế phòng 3D cho khách (Claude)
+- **Trang mới `/room-planner`** (không cần đăng nhập, mục *Thiết kế phòng 3D* trên header máy tính + điện thoại):
+  - Tạo phòng chữ nhật theo Dài × Ngang × Cao (cm), sau đó kéo góc / kéo cả cạnh trên mặt bằng 2D để đổi hình; tường chéo tùy ý. Bấm đôi lên cạnh để thêm góc, lên góc để xóa (tối thiểu 3 góc). Bắt lưới 5 cm (giữ Shift để bỏ), tự nắn thẳng hàng với góc kề.
+  - Tìm sản phẩm đang bán, chọn biến thể, bấm Thêm: mỗi món là khối hộp đúng `length_cm × width_cm × height_cm`, dán ảnh đại diện lên các mặt (không dùng model 3D). Biến thể thiếu kích thước thì dùng cỡ ước lượng 60 × 60 × 75 và ghi "≈". Kéo để di chuyển, thanh trượt / R / nút Xoay 90° để xoay, Delete để bỏ; báo khi đồ nằm ngoài phòng.
+  - Khung 3D: kéo để xoay; **Shift + kéo, chuột phải hoặc chuột giữa để dời khung nhìn; cuộn để phóng to / thu nhỏ quanh con trỏ** (phóng tới 8 lần, xem rõ 1 góc phòng bất kỳ, trên hay dưới); điện thoại: 1 ngón xoay, 2 ngón dời + phóng. Nút Góc nhìn mặc định (về giữa) / Nhìn từ trên. Tường phía trước tự ẩn (chỉ còn viền mờ) để luôn nhìn được vào trong.
+  - **Thêm / xóa góc tường bằng nút** (bổ sung 04/12 chiều): khung Căn phòng hiện "Phòng có N góc" + nút *+ Thêm góc*, *Xóa góc*. Bấm 1 bức tường trên mặt bằng để chọn (tô đỏ) rồi Thêm góc: tường chia đôi bằng góc mới ở giữa, góc mới được chọn sẵn để kéo ra (tạo tường chéo, phòng chữ L, phòng lõm...). Đang chọn góc thì góc mới thêm vào tường ngay sau góc đó; chưa chọn gì thì thêm vào tường dài nhất. Bấm 1 góc rồi Xóa góc để bỏ (tối thiểu 3 góc, nút mờ khi chưa chọn góc). Bấm đôi lên cạnh / góc vẫn dùng được như trước. Biến `pick` trong `room-planner.js` giữ tường / góc đang chọn.
+  - **Ô Dài / Ngang / Cao** (sửa 04/12 chiều): áp dụng ngay khi gõ (chờ 0,5 giây), không cần Enter; Enter cũng không còn biến phòng thành hình chữ nhật. Dài, ngang là kích thước bao ngoài: đổi số thì mọi góc và vị trí đồ co giãn theo tỉ lệ, **giữ nguyên hình dáng** (tường chéo vẫn chéo), rồi đồ được dồn lại nếu vướng nhau / vướng tường. Muốn về hình chữ nhật thì bấm nút riêng *Đặt lại thành hình chữ nhật*.
+  - **Đồ không ra khỏi phòng được** (bổ sung 04/12 chiều): 4 góc đáy của khối phải nằm trong đa giác sàn và không cạnh nào cắt tường (`fits()`), đúng cả với phòng lõm, tường chéo, đồ đang xoay. Kéo vướng tường thì đồ áp sát rồi trượt dọc tường vào góc (`moveTo()`); xoay không đủ chỗ thì tìm chỗ gần nhất xoay được, không có thì giữ nguyên và báo. Thêm đồ, đổi hình / kích thước phòng, mở lại dữ liệu cũ: đồ bị đẩy tới chỗ trống gần nhất trên lưới 5 cm (`place()`, `settle()`); đồ lớn hơn phòng thì không thêm được.
+  - **Nâng đồ khỏi mặt sàn** (bổ sung 04/12 chiều): mỗi món có `z` (cm, cách sàn), chỉnh bằng thanh trượt + ô số trong khung Đồ đang chọn hoặc PageUp / PageDown (5 cm, giữ Shift 1 cm); tối đa `chiều cao phòng − chiều cao đồ`, đổi chiều cao phòng thì tự hạ. Mặt bằng ghi `↑60` trên đồ đang nâng và vẽ đồ cao hơn đè lên trên; 3D có bóng mờ dưới sàn.
+  - **Đồ không xuyên qua nhau** (bổ sung 04/12 chiều): 2 món va chạm khi đáy (hình chữ nhật xoay, kiểm bằng định lý trục tách SAT – `overlap()`) chồng nhau **và** khoảng chiều cao `[z, z + cao]` chồng nhau (`hitItem()`). Kéo / xoay / nâng hạ / thêm đồ / đổi phòng đều kiểm tra cả tường lẫn đồ khác: kéo vào đồ khác thì áp sát rồi trượt dọc; hạ đồ xuống thì dừng khít trên mặt đồ bên dưới (VD bàn nâng lên rồi kéo lên trên sofa, hạ xuống dừng ở 82 cm = chiều cao sofa). Muốn đặt đồ lên trên món khác phải nâng cao hơn mặt trên món đó rồi mới kéo vào. Đồ mới được xếp vào chỗ trống gần góc trên-trái nhất (giữ giữa phòng trống); phòng kín chỗ thì báo không đủ chỗ. Dữ liệu cũ đang lấn nhau được tách ra khi mở trang.
+  - **Chỉ lưu trên trình duyệt** (`localStorage`, khóa `homenest.roomPlanner.v1`); server không lưu gì, không có bảng mới.
+- Kỹ thuật: 3D dựng bằng **CSS 3D transform** (không thêm thư viện): mỗi tường / mặt hộp là 1 `div`, `backface-visibility: hidden`, 1px = 1cm rồi co giãn bằng `scale3d`. Mặt bằng là SVG.
+- File mới: `web/controller/RoomPlannerServlet.java` (`GET /room-planner` mở trang; `GET /room-planner/products?q=&page=` trả JSON sản phẩm + biến thể + kích thước, dùng lại `ProductService.browse` nên chỉ có hàng khách được thấy, JSON dựng bằng `jakarta.json`), `views/planner/room.jsp`, `assets/js/room-planner.js`, `assets/css/room-planner.css`.
+- File sửa: `common/site-header.jspf` (thêm 2 link). i18n: thêm 49 khóa `planner.*` (cuối 2 file; buổi chiều thêm `planner.elevation|elevationHint|raised|noFit|tooTall|overlap|corners|addCorner|delCorner|cornerHint|pickCorner`, sửa `planner.planHint|roomHint|viewHint|apply`), còn 1171 khóa mỗi file, 2 file khớp.
+
+#### Ghi chú gộp code cho 2 mục ngày 04/12 của Claude
+- **Bắt buộc chạy CSDL:** CSDL đang có chạy `database/Patch_0412_KichThuoc.sql` (chạy lại nhiều lần được). Tạo mới thì chạy `FurnitureShop.sql` → `SeedData_F2_F4.sql` → `SanPhamMau_2.sql` như cũ. Chưa chạy patch thì JPA báo lỗi `Invalid column name 'length_cm'`.
+- Ai đang sửa `ProductVariant`, `VariantForm`, `ProductService.saveVariant`, form biến thể (`admin/products/form.jsp`) hoặc `AdminCategoryServlet` / `admin/categories/list.jsp` cần gộp tay: cột `dimensions` không còn (getter `getDimensions()` vẫn có, chỉ đọc); link quản trị `?type=...&id=` đổi thành `/admin/brands?id=`, `/admin/spaces?id=`.
+- Quy ước kích thước: số 1 = dài (cạnh trước, trái-phải), số 2 = ngang (chiều sâu), số 3 = cao. Đồ tròn nhập đường kính vào cả dài và ngang.
+- Cần bổ sung chiều cao cho biến thể mẫu còn trống (giường Luna, bàn Flex, đèn Bell, ghế Ergo) thì khối 3D mới đúng.
+- File đã đổi (cả 2 mục): `database/FurnitureShop.sql`, `SeedData_F2_F4.sql`, `SanPhamMau_2.sql`, `Patch_0412_KichThuoc.sql` (mới); `ProductVariant`, `VariantForm`, `ProductService`; `AdminCategoryServlet`, `AdminProductServlet`, `RoomPlannerServlet` (mới); JSP `admin/_sidebar.jspf`, `admin/_icons.jspf`, `admin/categories/list.jsp`, `admin/categories/_rowActions.jspf`, `admin/brands/list.jsp` (mới), `admin/spaces/list.jsp` (mới), `admin/products/form.jsp`, `admin/products/list.jsp`, `product/detail.jsp`, `common/site-header.jspf`, `planner/room.jsp` (mới); `room-planner.js`, `room-planner.css` (mới); 2 file i18n; `CLAUDE.md`.
+
+### 04/12/2026 – Tách trang danh mục + kích thước 3 cột (Claude)
+- Trang quản trị "Danh mục & không gian" tách thành 3 trang: `/admin/categories` (danh mục 2 cấp), `/admin/brands`, `/admin/spaces`. Vẫn 1 servlet `AdminCategoryServlet` (3 `urlPatterns`, loại bản ghi suy ra từ đường dẫn, bỏ tham số `type`); JSP `admin/categories|brands|spaces/list.jsp`, dùng chung `categories/_rowActions.jspf` (servlet đặt `basePath`). Menu trái có 3 mục; thêm icon `i-tag`, `i-sofa`.
+- CSDL: `product_variants.dimensions` (chữ) tách thành `length_cm`, `width_cm`, `height_cm` (INT, cm, có thể NULL, ràng buộc 1–10000) cho không gian 3D. CSDL cũ chạy `database/Patch_0412_KichThuoc.sql` (tự đọc chuỗi cũ: `Ø80 x 45` -> 80/80/45, `Cao 190` -> chỉ cao). `FurnitureShop.sql`, `SeedData_F2_F4.sql`, `SanPhamMau_2.sql` đã đổi theo.
+- Code: `ProductVariant` có 3 trường mới, `getDimensions()` ghép lại chuỗi "200 x 90 x 85 cm" nên JSP cũ vẫn chạy; `VariantForm` + form biến thể có 3 ô số; `ProductService.sizeCm` kiểm tra từng ô (lỗi `error.variant.size`). Trang chi tiết có thêm `data-length|width|height` trên mỗi biến thể để làm 3D.
+- i18n: bỏ `nav.categoriesSpaces`, `catalog.admin.intro`; thêm `catalog.brands.title`, `catalog.spaces.title`, `product.variant.length|width|height`, `error.variant.size`. Còn 1122 khóa mỗi file, 2 file khớp.
+
+### 04/12/2026 – Ghép F2–F4 của Đăng vào main (Huy)
+- Bản của Đăng tách từ commit `8a08baa` (trước F10a), đã merge với main; giữ cả banner / bài viết (F10) và Hàng mới về (F2) trên trang chủ, menu và header.
+- **Bỏ code trùng:** xóa `web/util/UploadUtil` và `UploadServlet` của Đăng, dùng `UploadService` + `UploadServlet` chung. `AdminProductServlet` lưu từng ảnh qua `uploadService.save`, lỗi gắn ảnh thì xóa file vừa lưu; `@MultipartConfig` bỏ giới hạn dung lượng (theo ghi chú mục 5). `ProductService.changeImage` xóa luôn file ảnh đã tải lên khi xóa ảnh.
+- `CatalogUtil`: bỏ `slugify`, `isImageUrl`, `MAX_URL` (trùng `TextUtil.slugify`, `TextUtil.isSafeUrl`). `CategoryService`, `ProductService` gọi `TextUtil.isSafeUrl(url, true)`.
+- i18n: thêm 271 khóa của Đăng, bỏ 3 khóa `error.upload.type|tooLarge|failed` bị trùng (giữ câu của main), giữ `error.upload.empty`. Còn 1118 khóa mỗi file (đã bỏ 4 khóa thẻ mẫu trang chủ), 2 file khớp.
+- CSDL: `Patch_0212.sql` nâng CSDL tạo trước 02/12 (cột `warranty_months`, bảng F11, F12); sửa ngày giờ thiếu giây trong `SeedData_F2_F4.sql` (lỗi 241); thêm `SanPhamMau_2.sql` (2 sản phẩm thử nhanh, không trùng seed).
+- Trang chủ: thẻ sản phẩm và ô danh mục mẫu trỏ về `/products` thay vì báo "đang phát triển".
+- Không đưa vào: tài khoản CSDL thật trong `glassfish-resources.example.xml`, thư mục `target/`, `Claude outputs/`.
+
+### 03/12/2026 – Tải ảnh từ máy + Hàng mới về (Nguyễn Văn Đăng)
+- Thêm ảnh sản phẩm bằng cách tải nhiều file từ máy (lưu ngoài WAR, phục vụ qua `/uploads/*`).
+- `HomeServlet` + `home.jsp` (@nvdang): khối Hàng mới về lấy 4 sản phẩm mới nhất từ `ProductService.browse`; CSDL trống thì giữ thẻ mẫu. Link Tất cả sản phẩm / Xem tất cả trỏ về `/products`.
+- Dữ liệu mẫu F2–F4: `database/SeedData_F2_F4.sql` (chạy sau `FurnitureShop.sql`).
+
+### 03/12/2026 – F2 trang khách + sửa lỗi 500 (Nguyễn Văn Đăng)
+- **Lỗi 500 ở `/admin/products`:** lại là `Set.of(...).contains(null)` khi URL không có `?status=`. Thêm `CatalogUtil.isOneOf(set, value)` (kiểm null trước) và thay ở cả 4 service của Đăng.
+- Trang khách: `ProductServlet` (`/products`, `/products/{slug}`), `ProductService.browse / findPublic / related / listStyles`, DTO `ProductFilter`; JSP `views/product/`, `catalog.css`, `product.js`. Khách chỉ thấy sản phẩm ACTIVE, danh mục ACTIVE, có biến thể đang bán.
+- `site-header.jspf`: mục Sản phẩm và Tìm kiếm (máy tính + điện thoại) trỏ về `/products`.
+
+### 03/12/2026 – F2, F3, F4 (Nguyễn Văn Đăng)
+- EJB mới: `CategoryService` (danh mục 2 cấp, thương hiệu, không gian), `ProductService` (sản phẩm, biến thể, ảnh), `SupplierService`, `StockReceiptService` + interface `@Local`; DTO `ProductForm`, `VariantForm`, `SupplierForm`, `ReceiptForm`; `util/CatalogUtil`.
+- `ProductCatalog`: viết thật 4 method. `adjustStock` khóa dòng (`PESSIMISTIC_WRITE`), tồn < 0 ném `error.stock.notEnough`.
+- Entity nhóm 2 (đánh dấu `@nvdang`): thêm getter cho JSP (`Product.getTotalStock/getMinPrice/getPrimaryImageUrl`, `ProductVariant.getLabel`, `StockReceipt.getTotalCost/getCreatedAtText`, `StockReceiptItem.getLineTotal`...).
+- Web: `AbstractAdminServlet` (lớp cha chung cho 4 servlet của Đăng), `AdminProductServlet`, `AdminCategoryServlet`, `AdminSupplierServlet`, `AdminStockReceiptServlet`; JSP trong `admin/products|categories|suppliers|receipts`, `admin/_pager.jspf`; `inventory.css`, `stock-receipt.js`.
+- Phân quyền (servlet tự kiểm, không sửa `AuthFilter`): xóa sản phẩm / danh mục, ẩn-xóa nhà cung cấp, duyệt phiếu chỉ ADMIN; sửa / hủy phiếu nháp: người lập hoặc ADMIN.
+- File chung: 4 mục menu nhóm Hàng hóa trong `_sidebar.jspf`, 2 nút Tạo nhanh (Sản phẩm, Phiếu nhập) trong `_scripts.jspf`, khóa `catalog.*`, `product.*`, `shop.*`, `supplier.*`, `receipt.*`, `error.catalog|category|brand|space|product|variant|image|combo|supplier|receipt|stock|upload.*`.
+
+### 03/12/2026 – F10a: Bài viết + Banner trang chủ (ghi `Author: Nguyen Ngoc Tuong Vy`)
+- **Thư viện mới: jsoup 1.17.2** (lọc HTML). Khai báo ở `pom.xml` cha, `furniture-ejb` (provided) và `furniture-ear` (vào `lib/` như jbcrypt). Lần đầu **Clean and Build** NetBeans sẽ tải về.
+- EJB mới: `PostService`, `BannerService`, `UploadService` (+ `Local`), `PostForm`, `BannerForm`, `util/HtmlUtil`. Entity `Post`, `Banner` thêm named query, hằng trạng thái, `getPublishedAtText()`, `getReadMinutes()`, `Banner.getState()` (LIVE / SCHEDULED / EXPIRED / OFF).
+- Web mới: `AdminPostServlet`, `AdminBannerServlet`, `PostServlet` (`/posts`, `/posts/{slug}`, mỗi phiên chỉ tính 1 lượt xem), `UploadServlet` (`/uploads/*`), `web/util/Uploads`. JSP: `admin/posts/*`, `admin/banners/*`, `post/list.jsp`, `post/view.jsp`, `post/_card.jspf` (thẻ bài dùng chung 3 nơi).
+- Trang chủ: hero hiện banner đang chạy (tự chuyển 5 giây, `home.js`), mục Cảm hứng lấy 3 bài mới nhất; chưa có dữ liệu thì vẫn hiện bản mẫu. Header: mục Cảm hứng trỏ về `/posts`.
+- `AuthFilter`: `/admin/banners` chỉ ADMIN. Menu: bật mục Bài viết, Banner; ghi chú người phụ trách F9, F10, F12 đổi thành Vy.
+- Gom code trùng: `TextUtil.isSafeUrl` (thay `isUrl` riêng trong `ShowroomService`), `WebUtils.action` (thay 3 bản chép trong `AdminUser/Showroom/AppointmentServlet`).
+- `web.xml`: thêm mime `webp`. i18n: +148 khóa mỗi file (851 khóa, 2 file khớp).
+
+### 03/12/2026 – Rà chuẩn CUSC + rút gọn code
+- Bổ sung `@param` / `@return` còn thiếu ở 14 hàm (`I18n`, `WebUtils`, `SessionUser`, `UserForm`, `Role`, `AbstractFacade`, `PasswordUtil`, `CsrfFilter`, `AdminUserServlet`...). Còn thiếu ở `OrderItem.getLineTotal` (phần Đăng/Nhật).
+- Mới: `util/TextUtil` (gom `isBlank`, `trimToNull`, `isEmail`, `likePattern` trước đây chép ở 5 file); `PageResult.fetch(...)` (phân trang dùng chung); `BusinessException.field(...)`; `I18n.showErrors(...)`.
+- `UserService` 906 → 850 dòng: `validatePassword(String, String, Map)`, `emailError()`, `findByEmail()`, `randomToken()`, `sha256` dùng `HexFormat`; bỏ các ghi chú chép lại câu báo lỗi.
+- `AppointmentService` 657 → 613 dòng: `loadFor(id, actor)` (lấy lịch theo vai trò, chống IDOR), `staffBusy(...)`, `parse(...)`.
+- `AccountServlet`: gộp xóa / đặt mặc định địa chỉ thành `changeAddress(..., delete)`.
+- Thêm mục **0. Quy tắc viết code** ở đầu file này.
+
+### 03/12/2026 – Phân công lại
+- Huy nhận thêm F9, F10, F12 (trước đây của Vy). Đã đổi ghi chú người phụ trách trong `_sidebar.jspf`.
+
+### 02/12/2026 – Menu quản trị
+- `_sidebar.jspf` sắp lại theo thứ tự F1 → F12, mỗi nhóm có ghi chú người phụ trách.
+- Bỏ: ô chọn chi nhánh "Showroom Hà Nội" (và popup `storePop` trong `_scripts.jspf`), Báo cáo, Nhật ký hoạt động, Cài đặt (không thuộc 12 chức năng). Xóa 8 khóa i18n đi kèm.
+- Thêm nút giữ chỗ: **Nhà cung cấp** (F3), **Bảo hành & lắp đặt** (F12); nhóm mới *Tư vấn & doanh nghiệp*, *Dịch vụ*. Thêm icon `i-factory`, `i-shield-check`.
+- Ctrl+K tự đọc menu nên tự cập nhật theo.
+
+### 02/12/2026 – F11 bổ sung + sửa lỗi
+- **Đổi giờ hẹn:** `AppointmentService.reschedule()`. Staff đổi lịch PENDING / CONFIRMED, khách chỉ đổi lịch PENDING của mình. Kiểm tra lại đủ quy tắc đặt lịch; đếm khung giờ bỏ qua chính lịch đang đổi (named query `countInSlot` thêm `a.id <> :excludeId`); lịch CONFIRMED kiểm tra nhân viên không bận ±60 phút.
+- **Email báo thay đổi:** `web/util/AppointmentMail.java`.
+- **Chỉ hoàn tất khi đã tới giờ hẹn:** `Appointment.isStarted()`, nút Hoàn tất bị khóa kèm giải thích.
+- **Lỗi 500 ở `/admin/appointments`:** `List.of(...).contains(null)` ném `NullPointerException` khi URL không có `?status=`. Đã kiểm tra `null` trước. **Lưu ý cho cả nhóm:** `List.of` / `Set.of` không nhận `contains(null)`.
+- Lọc theo showroom / nhân viên đổi sang so sánh entity (`a.showroom = :showroom`, `em.getReference`).
+- `error/500.jsp` ghi exception thật vào `server.log` (dòng `HomeNest 500 tai ...`), vì `web.xml` bắt mọi `Throwable` nên GlassFish không tự ghi. Log ở `glassfish7/glassfish/domains/domain1/logs/server.log`.
+
+### 02/12/2026 – Giai đoạn 1–3 (F1, F11, hợp đồng EJB)
+- Entity `Showroom`, `Appointment`, `WarrantyClaim` + Facade; `UserService.listStaff()`, `findOrCreateCustomer()`; `PhoneUtil`; `MailService`.
+- 16 interface `@Local` + stub cho các nhóm; sửa lỗi `QuoteRequest.status = "EW"` thành `"NEW"`.
+- Làm lại trang cá nhân + sổ địa chỉ theo đặc tả 09/11 (code cũ bị mất, đặc tả lưu ở `docs/Claude_0911_TrangCaNhan.md`): `AccountServlet`, `AddressService`, `VnAdmin` + `vn-admin.txt`, `address-map.js`, Leaflet tự host.
+- Quên mật khẩu: `ForgotPasswordServlet`, `ResetPasswordServlet`, link lấy gốc từ biến môi trường `HOMENEST_BASE_URL` (chống giả header `Host`).
+- F11: `ShowroomService`, `AppointmentService`, 5 trang khách / quản trị.
+- Dashboard: STAFF không còn thấy thống kê và danh sách tài khoản. Sửa dính chữ "ChàoVan" bằng `<fmt:param>`.
+- Script `scripts/setup-glassfish.*` không còn ghi cứng mật khẩu CSDL.
+- Chuyển tài liệu khỏi `src/main/java` sang `docs/`.
+
+### 09/11/2026 – Sửa lỗi phông + thêm nút VI | EN
+
+**a) Lỗi phông chữ (`TÃ¬m kiáº¿m`, `Tá»•ng quan`…)**
+
+- Triệu chứng: chữ trong file `.jsp` hiện đúng, còn chữ trong các file `.jspf` bị vỡ dấu. Các file `.jspf` là sidebar, topbar, header, footer, flash.
+- Nguyên nhân: `web.xml` chỉ khai báo `page-encoding UTF-8` cho `*.jsp`. GlassFish đọc file `.jspf` (được include tĩnh) theo mã mặc định ISO-8859-1.
+- Cách sửa: thêm một `jsp-property-group` riêng cho `*.jspf` trong `web.xml`.
+  - Nhóm này **tách riêng**, không gộp vào nhóm `*.jsp`. Nhóm `*.jsp` có `include-prelude`; nếu gộp chung thì prelude bị chèn cả vào chính các file `.jspf`.
+
+```xml
+<jsp-property-group>
+    <url-pattern>*.jspf</url-pattern>
+    <page-encoding>UTF-8</page-encoding>
+</jsp-property-group>
+```
+
+**b) Đa ngôn ngữ.** Chi tiết ở mục 3. Tóm tắt các thay đổi:
+
+- File mới:
+  - `furniture-web/src/main/java/com/furniture/web/i18n/`:
+    - `I18n.java`: lấy chữ theo khóa.
+    - `LocaleFilter.java`: chọn ngôn ngữ cho mỗi request.
+    - `LanguageServlet.java`: xử lý `/lang`.
+  - `furniture-web/src/main/resources/i18n/messages_vi.properties` và `messages_en.properties`: 377 khóa.
+  - `WEB-INF/views/common/lang-switch.jspf`: nút VI | EN.
+- Toàn bộ JSP/JSPF: chữ viết cứng được thay bằng `<fmt:message key="..."/>`, và `<html lang="vi">` đổi thành `<html lang="${lang}">`.
+- Servlet và Filter: flash message, thông báo lỗi và thông báo 403 đều lấy qua `I18n.t(...)`.
+- EJB `UserService`: ném `BusinessException("error.xxx")` (khóa) thay vì câu tiếng Việt. (Ghi chú tiếng Việt kèm theo đã bỏ ngày 03/12; câu đầy đủ xem trong `messages_vi.properties`.)
+- `BusinessException`: thêm tham số `args` cho câu có `{0}`. Constructor nhận lỗi theo từng ô có thông báo mặc định là khóa `error.validation`.
+- `home.js` và `admin.js`: chữ lấy từ `<div id="i18n" data-...>` do JSP in ra. Trong `admin.js`, biến `t` của hàm click được đổi tên thành `el` để không trùng với hàm `t()`.
+- CSS: thêm `.lang-sw` vào cả `home.css` và `admin.css`.
+  - Trên điện thoại (≤ 1000px), nút VI | EN của trang khách nằm trong menu xổ xuống.
+- `web.xml` có 3 thay đổi:
+  - Thêm `context-param` `jakarta.servlet.jsp.jstl.fmt.localizationContext = i18n.messages`.
+  - Thêm `fallbackLocale = vi`.
+  - `LocaleFilter` chạy **trước** `CsrfFilter`.
+- `README.md`: cập nhật mẫu "Tạo trang quản trị mới" và mục "Thêm chức năng mới" theo cách dùng khóa.
+
+### Trước đó
+
+- Lập kế hoạch 5 thành viên × 3 chức năng, ánh xạ bảng → chức năng, thêm `banners`, `posts` và `post_products`.
+- Rà soát ràng buộc CSDL, viết script SQL đầy đủ.
+- Dựng project EAR với phần User / Login / Register. Các chức năng khác là nút mẫu.
+- Thiết kế 2 bộ giao diện: trang khách theo phong cách catalog, trang quản trị theo kiểu dashboard tối giản.
+- Sinh Entity và Session Bean từ CSDL thật. JNDI là `jdbc/FurnitureShop`, pool `FurnitureShopPool`.
+- Cấu hình Run cho EAR (`nb-configuration.xml`).
+
+---
+
+## 3. Đa ngôn ngữ VI | EN – cách hoạt động
+
+```
+Trình duyệt ──► LocaleFilter (chạy đầu tiên)
+                 │ đọc cookie "lang" (vi|en), không có -> "vi"
+                 │ request.setAttribute("lang", "vi")
+                 │ + đặt locale cho thư viện JSTL <fmt:...>
+                 ▼
+             CsrfFilter ─► AuthFilter ─► Servlet ─► JSP
+                                          │          │
+                         I18n.t(req,"khóa")          <fmt:message key="khóa"/>
+                                          ▼          ▼
+                         i18n/messages_vi.properties  hoặc  messages_en.properties
+
+Bấm "EN" ─► GET /lang?l=en&back=/admin/users?page=2
+            LanguageServlet: lưu cookie lang=en (1 năm) ─► redirect về trang cũ
+```
+
+- **Lưu bằng cookie, không dùng session**, nên đăng xuất xong vẫn giữ ngôn ngữ đã chọn.
+- `back` chỉ nhận đường dẫn nội bộ (`WebUtils.isSafeRedirect`) để chặn lỗ hổng Open Redirect.
+- Trang hiện ra sau POST trong khu admin (ví dụ form báo lỗi ở `/admin/users/create`) không mở lại bằng GET được. Với những trang này, nút ngôn ngữ quay về `crumbHref` (ví dụ `/admin/users`).
+- Bản tiếng Việt dùng file `messages_vi.properties`. Không có file gốc `messages.properties`, nên mỗi chữ chỉ phải viết ở **2 file**.
+
+### Đặt tên khóa
+
+`<khu vực>.<tên>`: ví dụ `common.users`, `nav.payments`, `dash.title`, `users.confirm.delete.msg`, `error.email.taken`.
+
+| Tiền tố | Dùng cho |
+| --- | --- |
+| `common.*` | chữ dùng ở nhiều trang (Hủy, Đăng nhập, Người dùng…) |
+| `header.*`, `footer.*`, `home.*`, `login.*`, `register.*` | trang khách |
+| `nav.*`, `topbar.*`, `admin.*`, `dash.*`, `users.*`, `userForm.*` | khu quản trị |
+| `role.*`, `status.*` | enum `Role`, `UserStatus` (`.short` = nhãn gọn trong bảng) |
+| `error.*` | trang lỗi + lỗi nghiệp vụ EJB ném ra |
+| `flash.*` | thông báo sau thao tác (Servlet) |
+| `js.*` | chữ trong `admin.js` / `home.js` |
+
+Module mới nên dùng tiền tố riêng, ví dụ `products.*`, `orders.*`, `posts.*`, để các thành viên không đụng khóa của nhau.
+
+---
+
+## 4. Thêm chữ mới – làm thế nào?
+
+**Bước 1: thêm khóa vào CẢ HAI file** `furniture-web/src/main/resources/i18n/`.
+
+```properties
+# messages_vi.properties
+products.title=Sản phẩm · Quản trị HomeNest
+products.deleted=Đã xóa sản phẩm {0}.
+
+# messages_en.properties
+products.title=Products · HomeNest Admin
+products.deleted=Deleted product {0}.
+```
+
+**Bước 2: dùng khóa trong code.** Mỗi trường hợp viết như sau:
+
+| Trường hợp | Viết như sau |
+| --- | --- |
+| Chữ thường trong JSP | `<h1><fmt:message key="common.products"/></h1>` |
+| Trong thuộc tính HTML | `placeholder="<fmt:message key='products.search'/>"` (bên trong dùng nháy **đơn**) |
+| Có tham số `{0}` | `<fmt:message key="users.resultCount"><fmt:param value="${result.total}"/></fmt:message>` |
+| Gán vào biến | `<fmt:message key="common.products" var="crumb"/>` (thay cho `<c:set var="crumb" value="Sản phẩm"/>`) |
+| Khóa đổi theo điều kiện | `<fmt:message key="${isEdit ? 'userForm.saveChanges' : 'common.createAccount'}"/>` |
+| Enum | `<fmt:message key="role.${u.role}"/>` (không dùng `${u.role.label}` nữa) |
+| Flash trong Servlet | `WebUtils.flash(req, "success", I18n.t(req, "products.deleted", p.getName()));` |
+| Lỗi nghiệp vụ trong EJB | `throw new BusinessException("error.product.outOfStock");` |
+| Lỗi theo ô nhập (EJB) | `errors.put("price", "error.price.negative");` |
+| Hiện lỗi EJB ở Servlet | `req.setAttribute("error", I18n.message(req, e));` · `req.setAttribute("errors", I18n.fieldErrors(req, e));` |
+| Chữ trong JS | thêm `data-xxx="<fmt:message key='js.xxx'/>"` vào `<div id="i18n">` trong `_scripts.jspf`, trong JS gọi `t('xxx')` |
+
+**Ví dụ đầy đủ: Servlet xóa sản phẩm**
+
+```java
+try {
+    productService.delete(id);
+    WebUtils.flash(req, "success", I18n.t(req, "products.deleted", name));
+} catch (BusinessException e) {
+    WebUtils.flash(req, "danger", I18n.message(req, e));   // e.getMessage() là KHÓA, I18n dịch ra chữ
+}
+```
+
+### Lưu ý khi viết file `.properties`
+
+1. **Thiếu khóa thì không làm sập trang:**
+   - JSP hiện `???products.title???`, nhìn thấy ngay để sửa.
+   - `I18n.t()` hiện nguyên chuỗi truyền vào, nên code cũ còn ném câu tiếng Việt vẫn chạy.
+2. **Câu có `{0}`** được xử lý bằng `MessageFormat`, nên dấu nháy đơn `'` phải viết 2 lần: `''`. Tốt nhất là tránh dùng `'`. Tiếng Anh viết `cannot`, `do not`, hoặc dùng nháy cong `’`.
+3. **Không dùng dấu `"`** trong nội dung, vì chữ được in thẳng vào thuộc tính HTML (`title="..."`, `data-confirm="..."`).
+4. **Dấu `&`** trong chữ HTML viết là `&amp;` (ví dụ `Kho &amp; phiếu nhập`).
+5. File lưu bằng **UTF-8**. Java 11+ đọc `.properties` theo UTF-8. Nếu NetBeans hiện sai dấu khi mở file, kiểm tra **Project Properties › Sources › Encoding = UTF-8**.
+6. **Thêm khóa mới thì thêm vào cả 2 file**, đúng cùng tên khóa.
+
+---
+
+## 5. Giới hạn và việc còn lại
+
+- **Dữ liệu trong CSDL không tự song ngữ.** Họ tên, tên sản phẩm, bài viết vẫn giữ nguyên như đã nhập. Ví dụ tài khoản Admin có họ tên là "Quản trị viên", nên bản tiếng Anh hiện "Hello, Quản trị viên". Muốn song ngữ dữ liệu phải thêm cột (`name_en`…), đây là việc lớn và không bắt buộc cho đồ án.
+- Ngày giờ vẫn hiển thị `dd/MM/yyyy HH:mm` ở cả 2 ngôn ngữ (`User.getCreatedAtText()`).
+- Enum `Role` / `UserStatus` vẫn giữ `label` tiếng Việt cho code Java cũ, nhưng JSP đã dùng khóa `role.*` / `status.*`.
+- Sản phẩm, giá, bài viết trên trang chủ là **dữ liệu mẫu** để trong file properties (`home.*`). Khi có module Sản phẩm / Bài viết, thay bằng `<c:forEach>` lấy từ CSDL rồi xóa các khóa đó.
+- Nhãn task VS Code (`.vscode/tasks.json`) và README vẫn viết tiếng Việt (tài liệu nội bộ của nhóm).
+- **Khách vãng lai** đặt lịch không nhận được email báo thay đổi, vì bảng `appointments` không lưu email. Họ chỉ nhận email lúc đặt.
+- Lịch PENDING đã quá giờ hẹn chưa được tự xử lý (chưa có nhãn "Quá hạn").
+- Nút "Giỏ hàng" trên trang khách vẫn là nút mẫu, chờ F6. Ô Tìm kiếm chuyển sang trang `/products`.
+- Khoảng 20 dòng trong code F2–F4 còn dài hơn 80 ký tự (chuẩn CUSC), Đăng nên sửa khi làm tiếp.
+- **Thiết kế phòng 3D:** chỉ lưu 1 phòng trên mỗi trình duyệt, chưa lưu vào tài khoản, chưa xuất / chia sẻ được; chưa có cửa đi / cửa sổ; chưa có trọng lực (đồ nâng lên vẫn lơ lửng, không tự rơi xuống mặt đồ bên dưới khi kéo ra chỗ trống); va chạm kiểm theo khối hộp nên đồ có chân / gầm (bàn, ghế) cũng không cho đồ khác lọt vào gầm; khối 3D là hộp chữ nhật (đồ tròn cũng là hộp). Khung 3D dùng CSS 3D nên hơn khoảng 100 món sẽ chậm. Chưa có nút "Đặt thử trong phòng 3D" ở trang chi tiết sản phẩm (đã có sẵn `data-length|width|height` để làm).
+- **Mật khẩu `sa` cũ (`123456`) vẫn nằm trong lịch sử Git** của repo public. Cần đổi mật khẩu `sa` trên SQL Server.
+- **F10 bài viết chưa gắn không gian và sản phẩm** (`posts.space_id`, `post_products`): F2 đã vào main: cần Đăng công bố hàm đọc danh sách không gian / sản phẩm trong `ProductCatalog` (hoặc dùng `CategoryServiceLocal`). Không truy vấn thẳng bảng của Đăng.
+- **Ảnh trong nội dung bài** chỉ chèn được bằng link (`<img src="https://...">` hoặc `/uploads/...`); chưa có nút tải ảnh ngay trong ô soạn bài.
+- **Ảnh tải lên** lưu ở `C:\Users\<tên>\homenest-uploads` (đổi bằng biến môi trường `HOMENEST_UPLOAD_DIR`), không nằm trong Git. Máy khác chạy project sẽ không có ảnh đã tải ở máy mình.
+- **Form có ảnh gửi multipart** nên token CSRF được gửi kèm trên URL (`?_csrf=`), vì `CsrfFilter` đọc tham số trước khi servlet nhận multipart. Không đặt giới hạn trong `@MultipartConfig` (vượt giới hạn thì lỗi 500 ở filter); `UploadService` tự chặn ảnh > 5 MB.
+- **Ghép code thành viên:** không chép đè cả thư mục; làm trên nhánh riêng và tạo Pull Request. Tồn kho chỉ đổi qua `ProductCatalog.adjustStock`. Code theo chuẩn CUSC (tab, dòng ≤ 80 ký tự, header MAIN, Javadoc).
+
+---
+
+## 6. Kiểm tra đã chạy
+
+**04/12 (Claude, thiết kế phòng 3D + tách trang danh mục + kích thước 3 cột, chưa chạy trên GlassFish):** `room-planner.js` qua `node --check`; mở trang bằng Chrome không đầu với JSON sản phẩm giả: thêm 4 sản phẩm, kéo đồ, kéo góc thành tường chéo, bấm đôi thêm góc, xem 3D góc mặc định và từ trên: không lỗi JS, dữ liệu lưu vào `localStorage`. Buổi chiều: kéo giường ra ngoài theo đường chéo thì dừng đúng ở góc (79.5, 99.5) = sát 2 tường; nhập độ cao 999 cho kệ cao 160 trong phòng 270 thì bị giới hạn 110; PageUp ×8 nâng bàn 40 cm; kéo 1 góc vào trong làm phòng hẹp lại thì cả 4 món tự dồn vào trong, không món nào bị báo ngoài phòng. Nút góc: chưa chọn gì bấm Thêm góc thì tường trên (dài nhất, 500 cm) được chia đôi tại (250, 0); chọn tường phải rồi Thêm góc thì có góc (500, 200), kéo vào 130 cm thành phòng lõm 6 góc, 3D dựng đúng; chọn góc rồi Xóa góc còn 5 góc. Sửa lỗi buổi chiều: kéo 1 góc thành tường chéo rồi gõ dài 700 (không Enter) thì phòng giãn ra mà góc chéo vẫn giữ (405,330 → 567,330); gõ cao 300 + Enter không làm phòng thành chữ nhật; cuộn phóng to 6 nấc tại kệ sách ở góc thì kệ gần như đứng yên dưới con trỏ (lệch ~7 px); Shift + kéo dời được khung nhìn. Va chạm: thêm 4 món rồi kéo mỗi món đâm vào món khác: kiểm lại từng cặp bằng script Python (cùng công thức SAT) không cặp nào lấn nhau; bàn nâng 85 cm kéo lên trên sofa được, hạ về 0 thì dừng ở 82 cm. `ProductVariant` + `VariantForm` biên dịch và chạy thử bằng javac với bản giả JPA. SQL patch chưa chạy thử (không có SQL Server). Đối chiếu khóa: mọi khóa dùng trong JSP mới có trong cả 2 file.
+
+**04/12 (ghép F2–F4, chưa chạy trên GlassFish):** biên dịch toàn bộ `furniture-ejb` + `furniture-web` bằng javac với bản giả API Jakarta EE: không lỗi. Đối chiếu khóa: mọi khóa dùng trong JSP, Servlet, EJB có trong cả 2 file, không trùng khóa.
+
+**03/12 (F10a, chưa chạy trên GlassFish):** biên dịch các file Java mới / đã sửa bằng javac 21 với bản giả API Jakarta EE: không lỗi. Chạy thử `HtmlUtil.clean` với jsoup: bỏ `<script>`, `onclick`, `href="javascript:..."`, `<iframe>`, giữ link `/uploads/...`. Đối chiếu khóa: mọi khóa dùng trong JSP, Servlet, EJB đều có trong cả 2 file. `home.js` qua `node --check`. Dòng ≤ 80 ký tự, thụt lề Tab ở 24 file Java có tên Vy.
+
+**02/12 (chạy thật trên GlassFish 7 + SQL Server):** đăng nhập 3 vai trò; trang cá nhân; đặt lịch, xác nhận, đổi giờ, hoàn tất, hủy; lọc lịch hẹn theo trạng thái, showroom, nhân viên; dashboard theo vai trò. Toàn bộ Java biên dịch không lỗi; 2 file i18n khớp khóa.
+
+**09/11:**
+
+- Biên dịch toàn bộ Java: không lỗi.
+- Chạy thử `I18n.t()` với file properties thật:
+  - Mặc định là `vi`.
+  - Câu có tham số hiển thị đúng ở cả 2 ngôn ngữ: "Hiển thị 1–10 trên 1.234" và "Showing 1–10 of 1,234".
+  - Khóa không tồn tại thì trả lại nguyên chuỗi.
+- Đối chiếu khóa: mọi khóa dùng trong JSP, Servlet, EJB và JS đều có trong cả 2 file, không có khóa thừa.
+- Render và chụp trang chủ, đăng nhập, đăng ký, 404, dashboard, danh sách user và form user ở cả VI và EN, trên máy tính và điện thoại:
+  - Không lỗi JS, không tràn ngang.
+  - Toast, hộp xác nhận, Ctrl+K, nút ẩn/hiện mật khẩu và tooltip biểu đồ đổi chữ đúng theo ngôn ngữ.
+
+**Sau khi chép code mới:** chạy **Clean and Build** trên project cha rồi **Run** EAR. Nếu chỉ deploy lại phần web, GlassFish có thể vẫn chạy bản cũ.

@@ -1,0 +1,11 @@
+target/
+*.class
+*.log
+.idea/
+*.iml
+.vscode/settings.json
+.DS_Store
+Thumbs.db
+
+# Cấu hình kết nối CSDL có mật khẩu thật (dùng file .example.xml làm mẫu)
+furniture-ejb/src/main/setup/glassfish-resources.xml

@@ -1,0 +1,12 @@
+<%-- Thông báo 1 lần (sau redirect) + lỗi chung của form.
+     Dùng chung cho trang khách và trang quản trị (CSS .alert có ở cả home.css và admin.css). --%>
+<c:if test="${not empty sessionScope.flash}">
+    <div class="alert alert-${sessionScope.flash.type}" role="alert">
+        <span><c:out value="${sessionScope.flash.message}" /></span>
+        <button type="button" class="alert-close" data-dismiss aria-label="<fmt:message key='common.close'/>">×</button>
+    </div>
+    <c:remove var="flash" scope="session" />
+</c:if>
+<c:if test="${not empty error}">
+    <div class="alert alert-danger" role="alert"><span><c:out value="${error}" /></span></div>
+</c:if>

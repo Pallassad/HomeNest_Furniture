@@ -1,0 +1,7 @@
+<%-- <head> chung cho TRANG KHÁCH (trang chủ, đăng nhập, đăng ký, lỗi).
+     Trang quản trị dùng /WEB-INF/views/admin/_head.jspf --%>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<link href="${ctx}/assets/css/fonts.css" rel="stylesheet">
+<link href="${ctx}/assets/css/home.css" rel="stylesheet">

@@ -1,0 +1,3359 @@
+# Don vi hanh chinh Viet Nam 2 cap (Nghi quyet 202/2025/QH15)
+# Nguon: goi npm vietnam-address-database 1.0.0 (MIT)
+# P|ma tinh|ten tinh  -  W|ma tinh|ten phuong/xa/dac khu
+# Doc bang com.furniture.util.VnAdmin. Khong sua tay.
+P|01|Thành phố Hà Nội
+W|01|Phường Ba Đình
+W|01|Phường Ngọc Hà
+W|01|Phường Giảng Võ
+W|01|Phường Hoàn Kiếm
+W|01|Phường Cửa Nam
+W|01|Phường Phú Thượng
+W|01|Phường Hồng Hà
+W|01|Phường Tây Hồ
+W|01|Phường Bồ Đề
+W|01|Phường Việt Hưng
+W|01|Phường Phúc Lợi
+W|01|Phường Long Biên
+W|01|Phường Nghĩa Đô
+W|01|Phường Cầu Giấy
+W|01|Phường Yên Hòa
+W|01|Phường Ô Chợ Dừa
+W|01|Phường Láng
+W|01|Phường Văn Miếu - Quốc Tử Giám
+W|01|Phường Kim Liên
+W|01|Phường Đống Đa
+W|01|Phường Hai Bà Trưng
+W|01|Phường Vĩnh Tuy
+W|01|Phường Bạch Mai
+W|01|Phường Vĩnh Hưng
+W|01|Phường Định Công
+W|01|Phường Tương Mai
+W|01|Phường Lĩnh Nam
+W|01|Phường Hoàng Mai
+W|01|Phường Hoàng Liệt
+W|01|Phường Yên Sở
+W|01|Phường Phương Liệt
+W|01|Phường Khương Đình
+W|01|Phường Thanh Xuân
+W|01|Xã Sóc Sơn
+W|01|Xã Kim Anh
+W|01|Xã Trung Giã
+W|01|Xã Đa Phúc
+W|01|Xã Nội Bài
+W|01|Xã Đông Anh
+W|01|Xã Phúc Thịnh
+W|01|Xã Thư Lâm
+W|01|Xã Thiên Lộc
+W|01|Xã Vĩnh Thanh
+W|01|Xã Phù Đổng
+W|01|Xã Thuận An
+W|01|Xã Gia Lâm
+W|01|Xã Bát Tràng
+W|01|Phường Từ Liêm
+W|01|Phường Thượng Cát
+W|01|Phường Đông Ngạc
+W|01|Phường Xuân Đỉnh
+W|01|Phường Tây Tựu
+W|01|Phường Phú Diễn
+W|01|Phường Xuân Phương
+W|01|Phường Tây Mỗ
+W|01|Phường Đại Mỗ
+W|01|Xã Thanh Trì
+W|01|Phường Thanh Liệt
+W|01|Xã Đại Thanh
+W|01|Xã Ngọc Hồi
+W|01|Xã Nam Phù
+W|01|Xã Yên Xuân
+W|01|Xã Quang Minh
+W|01|Xã Yên Lãng
+W|01|Xã Tiến Thắng
+W|01|Xã Mê Linh
+W|01|Phường Kiến Hưng
+W|01|Phường Hà Đông
+W|01|Phường Yên Nghĩa
+W|01|Phường Phú Lương
+W|01|Phường Sơn Tây
+W|01|Phường Tùng Thiện
+W|01|Xã Đoài Phương
+W|01|Xã Quảng Oai
+W|01|Xã Cổ Đô
+W|01|Xã Minh Châu
+W|01|Xã Vật Lại
+W|01|Xã Bất Bạt
+W|01|Xã Suối Hai
+W|01|Xã Ba Vì
+W|01|Xã Yên Bài
+W|01|Xã Phúc Thọ
+W|01|Xã Phúc Lộc
+W|01|Xã Hát Môn
+W|01|Xã Đan Phượng
+W|01|Xã Liên Minh
+W|01|Xã Ô Diên
+W|01|Xã Hoài Đức
+W|01|Xã Dương Hòa
+W|01|Xã Sơn Đồng
+W|01|Xã An Khánh
+W|01|Phường Dương Nội
+W|01|Xã Quốc Oai
+W|01|Xã Kiều Phú
+W|01|Xã Hưng Đạo
+W|01|Xã Phú Cát
+W|01|Xã Thạch Thất
+W|01|Xã Hạ Bằng
+W|01|Xã Hòa Lạc
+W|01|Xã Tây Phương
+W|01|Phường Chương Mỹ
+W|01|Xã Phú Nghĩa
+W|01|Xã Xuân Mai
+W|01|Xã Quảng Bị
+W|01|Xã Trần Phú
+W|01|Xã Hòa Phú
+W|01|Xã Thanh Oai
+W|01|Xã Bình Minh
+W|01|Xã Tam Hưng
+W|01|Xã Dân Hòa
+W|01|Xã Thường Tín
+W|01|Xã Hồng Vân
+W|01|Xã Thượng Phúc
+W|01|Xã Chương Dương
+W|01|Xã Phú Xuyên
+W|01|Xã Phượng Dực
+W|01|Xã Chuyên Mỹ
+W|01|Xã Đại Xuyên
+W|01|Xã Vân Đình
+W|01|Xã Ứng Thiên
+W|01|Xã Ứng Hòa
+W|01|Xã Hòa Xá
+W|01|Xã Mỹ Đức
+W|01|Xã Phúc Sơn
+W|01|Xã Hồng Sơn
+W|01|Xã Hương Sơn
+P|04|Cao Bằng
+W|04|Phường Thục Phán
+W|04|Phường Nùng Trí Cao
+W|04|Phường Tân Giang
+W|04|Xã Bảo Lâm
+W|04|Xã Lý Bôn
+W|04|Xã Nam Quang
+W|04|Xã Quảng Lâm
+W|04|Xã Yên Thổ
+W|04|Xã Bảo Lạc
+W|04|Xã Cốc Pàng
+W|04|Xã Cô Ba
+W|04|Xã Khánh Xuân
+W|04|Xã Xuân Trường
+W|04|Xã Hưng Đạo
+W|04|Xã Huy Giáp
+W|04|Xã Sơn Lộ
+W|04|Xã Thông Nông
+W|04|Xã Cần Yên
+W|04|Xã Thanh Long
+W|04|Xã Trường Hà
+W|04|Xã Lũng Nặm
+W|04|Xã Tổng Cọt
+W|04|Xã Hà Quảng
+W|04|Xã Trà Lĩnh
+W|04|Xã Quang Hán
+W|04|Xã Quang Trung
+W|04|Xã Trùng Khánh
+W|04|Xã Đình Phong
+W|04|Xã Đàm Thủy
+W|04|Xã Đoài Dương
+W|04|Xã Lý Quốc
+W|04|Xã Quang Long
+W|04|Xã Hạ Lang
+W|04|Xã Vinh Quý
+W|04|Xã Quảng Uyên
+W|04|Xã Độc Lập
+W|04|Xã Hạnh Phúc
+W|04|Xã Bế Văn Đàn
+W|04|Xã Phục Hòa
+W|04|Xã Hòa An
+W|04|Xã Nam Tuấn
+W|04|Xã Nguyễn Huệ
+W|04|Xã Bạch Đằng
+W|04|Xã Nguyên Bình
+W|04|Xã Tĩnh Túc
+W|04|Xã Ca Thành
+W|04|Xã Minh Tâm
+W|04|Xã Phan Thanh
+W|04|Xã Tam Kim
+W|04|Xã Thành Công
+W|04|Xã Đông Khê
+W|04|Xã Canh Tân
+W|04|Xã Kim Đồng
+W|04|Xã Minh Khai
+W|04|Xã Thạch An
+W|04|Xã Đức Long
+P|08|Tuyên Quang
+W|08|Phường Hà Giang 2
+W|08|Phường Hà Giang 1
+W|08|Xã Ngọc Đường
+W|08|Xã Phú Linh
+W|08|Xã Lũng Cú
+W|08|Xã Đồng Văn
+W|08|Xã Sà Phìn
+W|08|Xã Phố Bảng
+W|08|Xã Lũng Phìn
+W|08|Xã Mèo Vạc
+W|08|Xã Sơn Vĩ
+W|08|Xã Sủng Máng
+W|08|Xã Khâu Vai
+W|08|Xã Tát Ngà
+W|08|Xã Niêm Sơn
+W|08|Xã Yên Minh
+W|08|Xã Thắng Mố
+W|08|Xã Bạch Đích
+W|08|Xã Mậu Duệ
+W|08|Xã Ngọc Long
+W|08|Xã Đường Thượng
+W|08|Xã Du Già
+W|08|Xã Quản Bạ
+W|08|Xã Cán Tỷ
+W|08|Xã Nghĩa Thuận
+W|08|Xã Tùng Vài
+W|08|Xã Lùng Tám
+W|08|Xã Vị Xuyên
+W|08|Xã Minh Tân
+W|08|Xã Thuận Hòa
+W|08|Xã Tùng Bá
+W|08|Xã Thanh Thủy
+W|08|Xã Lao Chải
+W|08|Xã Cao Bồ
+W|08|Xã Thượng Sơn
+W|08|Xã Việt Lâm
+W|08|Xã Linh Hồ
+W|08|Xã Bạch Ngọc
+W|08|Xã Minh Sơn
+W|08|Xã Giáp Trung
+W|08|Xã Bắc Mê
+W|08|Xã Minh Ngọc
+W|08|Xã Yên Cường
+W|08|Xã Đường Hồng
+W|08|Xã Hoàng Su Phì
+W|08|Xã Bản Máy
+W|08|Xã Thàng Tín
+W|08|Xã Tân Tiến
+W|08|Xã Pờ Ly Ngài
+W|08|Xã Nậm Dịch
+W|08|Xã Hồ Thầu
+W|08|Xã Thông Nguyên
+W|08|Xã Pà Vầy Sủ
+W|08|Xã Xín Mần
+W|08|Xã Trung Thịnh
+W|08|Xã Nấm Dẩn
+W|08|Xã Quảng Nguyên
+W|08|Xã Khuôn Lùng
+W|08|Xã Bắc Quang
+W|08|Xã Vĩnh Tuy
+W|08|Xã Đồng Tâm
+W|08|Xã Tân Quang
+W|08|Xã Bằng Hành
+W|08|Xã Liên Hiệp
+W|08|Xã Hùng An
+W|08|Xã Đồng Yên
+W|08|Xã Tiên Nguyên
+W|08|Xã Yên Thành
+W|08|Xã Quang Bình
+W|08|Xã Tân Trịnh
+W|08|Xã Bằng Lang
+W|08|Xã Xuân Giang
+W|08|Xã Tiên Yên
+W|08|Phường Nông Tiến
+W|08|Phường Minh Xuân
+W|08|Xã Nà Hang
+W|08|Xã Thượng Nông
+W|08|Xã Côn Lôn
+W|08|Xã Yên Hoa
+W|08|Xã Hồng Thái
+W|08|Xã Lâm Bình
+W|08|Xã Thượng Lâm
+W|08|Xã Chiêm Hóa
+W|08|Xã Bình An
+W|08|Xã Minh Quang
+W|08|Xã Trung Hà
+W|08|Xã Tân Mỹ
+W|08|Xã Yên Lập
+W|08|Xã Tân An
+W|08|Xã Kiên Đài
+W|08|Xã Kim Bình
+W|08|Xã Hòa An
+W|08|Xã Tri Phú
+W|08|Xã Yên Nguyên
+W|08|Xã Hàm Yên
+W|08|Xã Bạch Xa
+W|08|Xã Phù Lưu
+W|08|Xã Yên Phú
+W|08|Xã Bình Xa
+W|08|Xã Thái Sơn
+W|08|Xã Thái Hòa
+W|08|Xã Hùng Đức
+W|08|Xã Lực Hành
+W|08|Xã Kiến Thiết
+W|08|Xã Xuân Vân
+W|08|Xã Hùng Lợi
+W|08|Xã Trung Sơn
+W|08|Xã Tân Long
+W|08|Xã Yên Sơn
+W|08|Xã Thái Bình
+W|08|Phường Mỹ Lâm
+W|08|Phường An Tường
+W|08|Phường Bình Thuận
+W|08|Xã Nhữ Khê
+W|08|Xã Sơn Dương
+W|08|Xã Tân Trào
+W|08|Xã Bình Ca
+W|08|Xã Minh Thanh
+W|08|Xã Đông Thọ
+W|08|Xã Tân Thanh
+W|08|Xã Hồng Sơn
+W|08|Xã Phú Lương
+W|08|Xã Sơn Thủy
+W|08|Xã Trường Sinh
+P|11|Điện Biên
+W|11|Phường Điện Biên Phủ
+W|11|Phường Mường Lay
+W|11|Xã Sín Thầu
+W|11|Xã Mường Nhé
+W|11|Xã Nậm Kè
+W|11|Xã Mường Toong
+W|11|Xã Quảng Lâm
+W|11|Xã Mường Chà
+W|11|Xã Nà Hỳ
+W|11|Xã Na Sang
+W|11|Xã Chà Tở
+W|11|Xã Nà Bủng
+W|11|Xã Mường Tùng
+W|11|Xã Pa Ham
+W|11|Xã Nậm Nèn
+W|11|Xã Si Pa Phìn
+W|11|Xã Mường Pồn
+W|11|Xã Na Son
+W|11|Xã Xa Dung
+W|11|Xã Mường Luân
+W|11|Xã Tủa Chùa
+W|11|Xã Tủa Thàng
+W|11|Xã Sín Chải
+W|11|Xã Sính Phình
+W|11|Xã Sáng Nhè
+W|11|Xã Tuần Giáo
+W|11|Xã Mường Ảng
+W|11|Xã Pú Nhung
+W|11|Xã Mường Mùn
+W|11|Xã Chiềng Sinh
+W|11|Xã Quài Tở
+W|11|Xã Búng Lao
+W|11|Xã Mường Lạn
+W|11|Xã Nà Tấu
+W|11|Xã Mường Phăng
+W|11|Xã Thanh Nưa
+W|11|Phường Mường Thanh
+W|11|Xã Thanh Yên
+W|11|Xã Thanh An
+W|11|Xã Sam Mứn
+W|11|Xã Núa Ngam
+W|11|Xã Mường Nhà
+W|11|Xã Pu Nhi
+W|11|Xã Phình Giàng
+W|11|Xã Tìa Dình
+P|12|Lai Châu
+W|12|Phường Đoàn Kết
+W|12|Xã Bình Lư
+W|12|Xã Sin Suối Hồ
+W|12|Xã Tả Lèng
+W|12|Phường Tân Phong
+W|12|Xã Bản Bo
+W|12|Xã Khun Há
+W|12|Xã Bum Tở
+W|12|Xã Nậm Hàng
+W|12|Xã Thu Lũm
+W|12|Xã Pa Ủ
+W|12|Xã Mường Tè
+W|12|Xã Mù Cả
+W|12|Xã Hua Bum
+W|12|Xã Tà Tổng
+W|12|Xã Bum Nưa
+W|12|Xã Mường Mô
+W|12|Xã Sìn Hồ
+W|12|Xã Lê Lợi
+W|12|Xã Pa Tần
+W|12|Xã Hồng Thu
+W|12|Xã Nậm Tăm
+W|12|Xã Tủa Sín Chải
+W|12|Xã Pu Sam Cáp
+W|12|Xã Nậm Mạ
+W|12|Xã Nậm Cuổi
+W|12|Xã Phong Thổ
+W|12|Xã Sì Lở Lầu
+W|12|Xã Dào San
+W|12|Xã Khổng Lào
+W|12|Xã Than Uyên
+W|12|Xã Tân Uyên
+W|12|Xã Mường Khoa
+W|12|Xã Nậm Sỏ
+W|12|Xã Pắc Ta
+W|12|Xã Mường Than
+W|12|Xã Mường Kim
+W|12|Xã Khoen On
+P|14|Sơn La
+W|14|Phường Tô Hiệu
+W|14|Phường Chiềng An
+W|14|Phường Chiềng Cơi
+W|14|Phường Chiềng Sinh
+W|14|Xã Mường Chiên
+W|14|Xã Mường Giôn
+W|14|Xã Quỳnh Nhai
+W|14|Xã Mường Sại
+W|14|Xã Thuận Châu
+W|14|Xã Bình Thuận
+W|14|Xã Mường É
+W|14|Xã Chiềng La
+W|14|Xã Mường Khiêng
+W|14|Xã Mường Bám
+W|14|Xã Long Hẹ
+W|14|Xã Co Mạ
+W|14|Xã Nậm Lầu
+W|14|Xã Muổi Nọi
+W|14|Xã Mường La
+W|14|Xã Chiềng Lao
+W|14|Xã Ngọc Chiến
+W|14|Xã Mường Bú
+W|14|Xã Chiềng Hoa
+W|14|Xã Bắc Yên
+W|14|Xã Xím Vàng
+W|14|Xã Tà Xùa
+W|14|Xã Pắc Ngà
+W|14|Xã Tạ Khoa
+W|14|Xã Chiềng Sại
+W|14|Xã Suối Tọ
+W|14|Xã Mường Cơi
+W|14|Xã Phù Yên
+W|14|Xã Gia Phù
+W|14|Xã Mường Bang
+W|14|Xã Tường Hạ
+W|14|Xã Kim Bon
+W|14|Xã Tân Phong
+W|14|Phường Mộc Sơn
+W|14|Phường Mộc Châu
+W|14|Phường Thảo Nguyên
+W|14|Xã Chiềng Sơn
+W|14|Xã Tân Yên
+W|14|Xã Đoàn Kết
+W|14|Xã Song Khủa
+W|14|Xã Tô Múa
+W|14|Phường Vân Sơn
+W|14|Xã Lóng Sập
+W|14|Xã Vân Hồ
+W|14|Xã Xuân Nha
+W|14|Xã Yên Châu
+W|14|Xã Chiềng Hặc
+W|14|Xã Yên Sơn
+W|14|Xã Lóng Phiêng
+W|14|Xã Phiêng Khoài
+W|14|Xã Mai Sơn
+W|14|Xã Chiềng Sung
+W|14|Xã Mường Chanh
+W|14|Xã Chiềng Mung
+W|14|Xã Chiềng Mai
+W|14|Xã Tà Hộc
+W|14|Xã Phiêng Cằm
+W|14|Xã Phiêng Pằn
+W|14|Xã Sông Mã
+W|14|Xã Bó Sinh
+W|14|Xã Mường Lầm
+W|14|Xã Nậm Ty
+W|14|Xã Chiềng Sơ
+W|14|Xã Chiềng Khoong
+W|14|Xã Huổi Một
+W|14|Xã Mường Hung
+W|14|Xã Chiềng Khương
+W|14|Xã Púng Bánh
+W|14|Xã Sốp Cộp
+W|14|Xã Mường Lèo
+W|14|Xã Mường Lạn
+P|15|Lào Cai
+W|15|Phường Lào Cai
+W|15|Phường Cam Đường
+W|15|Xã Hợp Thành
+W|15|Xã Bát Xát
+W|15|Xã A Mú Sung
+W|15|Xã Trịnh Tường
+W|15|Xã Y Tý
+W|15|Xã Dền Sáng
+W|15|Xã Bản Xèo
+W|15|Xã Mường Hum
+W|15|Xã Cốc San
+W|15|Xã Pha Long
+W|15|Xã Mường Khương
+W|15|Xã Cao Sơn
+W|15|Xã Bản Lầu
+W|15|Xã Si Ma Cai
+W|15|Xã Sín Chéng
+W|15|Xã Bắc Hà
+W|15|Xã Tả Củ Tỷ
+W|15|Xã Lùng Phình
+W|15|Xã Bản Liền
+W|15|Xã Bảo Nhai
+W|15|Xã Cốc Lầu
+W|15|Xã Phong Hải
+W|15|Xã Bảo Thắng
+W|15|Xã Tằng Loỏng
+W|15|Xã Gia Phú
+W|15|Xã Xuân Quang
+W|15|Xã Bảo Yên
+W|15|Xã Nghĩa Đô
+W|15|Xã Xuân Hòa
+W|15|Xã Thượng Hà
+W|15|Xã Bảo Hà
+W|15|Xã Phúc Khánh
+W|15|Xã Ngũ Chỉ Sơn
+W|15|Phường Sa Pa
+W|15|Xã Tả Phìn
+W|15|Xã Tả Van
+W|15|Xã Mường Bo
+W|15|Xã Bản Hồ
+W|15|Xã Võ Lao
+W|15|Xã Nậm Chày
+W|15|Xã Văn Bàn
+W|15|Xã Nậm Xé
+W|15|Xã Chiềng Ken
+W|15|Xã Khánh Yên
+W|15|Xã Dương Quỳ
+W|15|Xã Minh Lương
+W|15|Phường Yên Bái
+W|15|Phường Nam Cường
+W|15|Phường Văn Phú
+W|15|Phường Nghĩa Lộ
+W|15|Xã Lục Yên
+W|15|Xã Lâm Thượng
+W|15|Xã Tân Lĩnh
+W|15|Xã Khánh Hòa
+W|15|Xã Mường Lai
+W|15|Xã Phúc Lợi
+W|15|Xã Mậu A
+W|15|Xã Lâm Giang
+W|15|Xã Châu Quế
+W|15|Xã Đông Cuông
+W|15|Xã Phong Dụ Hạ
+W|15|Xã Phong Dụ Thượng
+W|15|Xã Tân Hợp
+W|15|Xã Xuân Ái
+W|15|Xã Mỏ Vàng
+W|15|Xã Mù Cang Chải
+W|15|Xã Nậm Có
+W|15|Xã Khao Mang
+W|15|Xã Lao Chải
+W|15|Xã Chế Tạo
+W|15|Xã Púng Luông
+W|15|Xã Trấn Yên
+W|15|Xã Quy Mông
+W|15|Xã Lương Thịnh
+W|15|Phường Âu Lâu
+W|15|Xã Việt Hồng
+W|15|Xã Hưng Khánh
+W|15|Xã Hạnh Phúc
+W|15|Xã Tà Xi Láng
+W|15|Xã Trạm Tấu
+W|15|Xã Phình Hồ
+W|15|Xã Tú Lệ
+W|15|Xã Gia Hội
+W|15|Xã Sơn Lương
+W|15|Xã Liên Sơn
+W|15|Phường Trung Tâm
+W|15|Xã Văn Chấn
+W|15|Phường Cầu Thia
+W|15|Xã Cát Thịnh
+W|15|Xã Chấn Thịnh
+W|15|Xã Thượng Bằng La
+W|15|Xã Nghĩa Tâm
+W|15|Xã Yên Bình
+W|15|Xã Thác Bà
+W|15|Xã Cảm Nhân
+W|15|Xã Yên Thành
+W|15|Xã Bảo Ái
+P|19|Thái Nguyên
+W|19|Phường Đức Xuân
+W|19|Phường Bắc Kạn
+W|19|Xã Phong Quang
+W|19|Xã Bằng Thành
+W|19|Xã Cao Minh
+W|19|Xã Nghiên Loan
+W|19|Xã Phúc Lộc
+W|19|Xã Ba Bể
+W|19|Xã Chợ Rã
+W|19|Xã Thượng Minh
+W|19|Xã Đồng Phúc
+W|19|Xã Nà Phặc
+W|19|Xã Bằng Vân
+W|19|Xã Ngân Sơn
+W|19|Xã Thượng Quan
+W|19|Xã Hiệp Lực
+W|19|Xã Phủ Thông
+W|19|Xã Vĩnh Thông
+W|19|Xã Cẩm Giàng
+W|19|Xã Bạch Thông
+W|19|Xã Chợ Đồn
+W|19|Xã Nam Cường
+W|19|Xã Quảng Bạch
+W|19|Xã Yên Thịnh
+W|19|Xã Nghĩa Tá
+W|19|Xã Yên Phong
+W|19|Xã Chợ Mới
+W|19|Xã Thanh Mai
+W|19|Xã Tân Kỳ
+W|19|Xã Thanh Thịnh
+W|19|Xã Yên Bình
+W|19|Xã Văn Lang
+W|19|Xã Cường Lợi
+W|19|Xã Na Rì
+W|19|Xã Trần Phú
+W|19|Xã Côn Minh
+W|19|Xã Xuân Dương
+W|19|Phường Phan Đình Phùng
+W|19|Phường Quyết Thắng
+W|19|Phường Gia Sàng
+W|19|Phường Quan Triều
+W|19|Xã Đại Phúc
+W|19|Phường Tích Lương
+W|19|Xã Tân Cương
+W|19|Phường Sông Công
+W|19|Phường Bách Quang
+W|19|Phường Bá Xuyên
+W|19|Xã Lam Vỹ
+W|19|Xã Kim Phượng
+W|19|Xã Phượng Tiến
+W|19|Xã Định Hóa
+W|19|Xã Trung Hội
+W|19|Xã Bình Yên
+W|19|Xã Phú Đình
+W|19|Xã Bình Thành
+W|19|Xã Phú Lương
+W|19|Xã Yên Trạch
+W|19|Xã Hợp Thành
+W|19|Xã Vô Tranh
+W|19|Xã Trại Cau
+W|19|Xã Văn Lăng
+W|19|Xã Quang Sơn
+W|19|Xã Văn Hán
+W|19|Xã Đồng Hỷ
+W|19|Xã Nam Hòa
+W|19|Phường Linh Sơn
+W|19|Xã Võ Nhai
+W|19|Xã Sảng Mộc
+W|19|Xã Nghinh Tường
+W|19|Xã Thần Sa
+W|19|Xã La Hiên
+W|19|Xã Tràng Xá
+W|19|Xã Dân Tiến
+W|19|Xã Phú Xuyên
+W|19|Xã Đức Lương
+W|19|Xã Phú Lạc
+W|19|Xã Phú Thịnh
+W|19|Xã An Khánh
+W|19|Xã La Bằng
+W|19|Xã Đại Từ
+W|19|Xã Vạn Phú
+W|19|Xã Quân Chu
+W|19|Phường Phúc Thuận
+W|19|Phường Phổ Yên
+W|19|Xã Thành Công
+W|19|Phường Vạn Xuân
+W|19|Phường Trung Thành
+W|19|Xã Phú Bình
+W|19|Xã Tân Khánh
+W|19|Xã Tân Thành
+W|19|Xã Điềm Thụy
+W|19|Xã Kha Sơn
+P|20|Lạng Sơn
+W|20|Phường Đông Kinh
+W|20|Phường Lương Văn Tri
+W|20|Phường Tam Thanh
+W|20|Xã Đoàn Kết
+W|20|Xã Quốc Khánh
+W|20|Xã Tân Tiến
+W|20|Xã Kháng Chiến
+W|20|Xã Thất Khê
+W|20|Xã Tràng Định
+W|20|Xã Quốc Việt
+W|20|Xã Hoa Thám
+W|20|Xã Quý Hòa
+W|20|Xã Hồng Phong
+W|20|Xã Thiện Hòa
+W|20|Xã Thiện Thuật
+W|20|Xã Thiện Long
+W|20|Xã Bình Gia
+W|20|Xã Tân Văn
+W|20|Xã Na Sầm
+W|20|Xã Thụy Hùng
+W|20|Xã Hội Hoan
+W|20|Xã Văn Lãng
+W|20|Xã Hoàng Văn Thụ
+W|20|Xã Đồng Đăng
+W|20|Phường Kỳ Lừa
+W|20|Xã Ba Sơn
+W|20|Xã Cao Lộc
+W|20|Xã Công Sơn
+W|20|Xã Văn Quan
+W|20|Xã Điềm He
+W|20|Xã Khánh Khê
+W|20|Xã Yên Phúc
+W|20|Xã Tri Lễ
+W|20|Xã Tân Đoàn
+W|20|Xã Bắc Sơn
+W|20|Xã Tân Tri
+W|20|Xã Hưng Vũ
+W|20|Xã Vũ Lễ
+W|20|Xã Vũ Lăng
+W|20|Xã Nhất Hòa
+W|20|Xã Hữu Lũng
+W|20|Xã Yên Bình
+W|20|Xã Hữu Liên
+W|20|Xã Vân Nham
+W|20|Xã Cai Kinh
+W|20|Xã Thiện Tân
+W|20|Xã Tân Thành
+W|20|Xã Tuấn Sơn
+W|20|Xã Chi Lăng
+W|20|Xã Bằng Mạc
+W|20|Xã Chiến Thắng
+W|20|Xã Nhân Lý
+W|20|Xã Vạn Linh
+W|20|Xã Quan Sơn
+W|20|Xã Na Dương
+W|20|Xã Lộc Bình
+W|20|Xã Mẫu Sơn
+W|20|Xã Khuất Xá
+W|20|Xã Thống Nhất
+W|20|Xã Lợi Bác
+W|20|Xã Xuân Dương
+W|20|Xã Đình Lập
+W|20|Xã Thái Bình
+W|20|Xã Kiên Mộc
+W|20|Xã Châu Sơn
+P|22|Quảng Ninh
+W|22|Phường Hà Tu
+W|22|Phường Cao Xanh
+W|22|Phường Việt Hưng
+W|22|Phường Bãi Cháy
+W|22|Phường Hà Lầm
+W|22|Phường Hồng Gai
+W|22|Phường Hạ Long
+W|22|Phường Tuần Châu
+W|22|Phường Móng Cái 2
+W|22|Phường Móng Cái 1
+W|22|Xã Hải Sơn
+W|22|Xã Hải Ninh
+W|22|Phường Móng Cái 3
+W|22|Xã Vĩnh Thực
+W|22|Phường Mông Dương
+W|22|Phường Quang Hanh
+W|22|Phường Cửa Ông
+W|22|Phường Cẩm Phả
+W|22|Xã Hải Hòa
+W|22|Phường Uông Bí
+W|22|Phường Vàng Danh
+W|22|Phường Yên Tử
+W|22|Xã Bình Liêu
+W|22|Xã Hoành Mô
+W|22|Xã Lục Hồn
+W|22|Xã Tiên Yên
+W|22|Xã Điền Xá
+W|22|Xã Đông Ngũ
+W|22|Xã Hải Lạng
+W|22|Xã Đầm Hà
+W|22|Xã Quảng Tân
+W|22|Xã Quảng Hà
+W|22|Xã Quảng Đức
+W|22|Xã Đường Hoa
+W|22|Xã Cái Chiên
+W|22|Xã Ba Chẽ
+W|22|Xã Kỳ Thượng
+W|22|Xã Lương Minh
+W|22|Đặc khu Vân Đồn
+W|22|Phường Hoành Bồ
+W|22|Xã Quảng La
+W|22|Xã Thống Nhất
+W|22|Phường Mạo Khê
+W|22|Phường Bình Khê
+W|22|Phường An Sinh
+W|22|Phường Đông Triều
+W|22|Phường Hoàng Quế
+W|22|Phường Quảng Yên
+W|22|Phường Đông Mai
+W|22|Phường Hiệp Hòa
+W|22|Phường Hà An
+W|22|Phường Liên Hòa
+W|22|Phường Phong Cốc
+W|22|Đặc khu Cô Tô
+P|24|Bắc Ninh
+W|24|Phường Bắc Giang
+W|24|Phường Đa Mai
+W|24|Xã Xuân Lương
+W|24|Xã Tam Tiến
+W|24|Xã Đồng Kỳ
+W|24|Xã Yên Thế
+W|24|Xã Bố Hạ
+W|24|Xã Nhã Nam
+W|24|Xã Phúc Hòa
+W|24|Xã Quang Trung
+W|24|Xã Tân Yên
+W|24|Xã Ngọc Thiện
+W|24|Xã Lạng Giang
+W|24|Xã Tiên Lục
+W|24|Xã Kép
+W|24|Xã Mỹ Thái
+W|24|Xã Tân Dĩnh
+W|24|Xã Lục Nam
+W|24|Xã Đông Phú
+W|24|Xã Bảo Đài
+W|24|Xã Nghĩa Phương
+W|24|Xã Trường Sơn
+W|24|Xã Lục Sơn
+W|24|Xã Bắc Lũng
+W|24|Xã Cẩm Lý
+W|24|Phường Chũ
+W|24|Xã Tân Sơn
+W|24|Xã Sa Lý
+W|24|Xã Biên Sơn
+W|24|Xã Sơn Hải
+W|24|Xã Kiên Lao
+W|24|Xã Biển Động
+W|24|Xã Lục Ngạn
+W|24|Xã Đèo Gia
+W|24|Xã Nam Dương
+W|24|Phường Phượng Sơn
+W|24|Xã Sơn Động
+W|24|Xã Tây Yên Tử
+W|24|Xã Vân Sơn
+W|24|Xã Đại Sơn
+W|24|Xã Yên Định
+W|24|Xã An Lạc
+W|24|Xã Tuấn Đạo
+W|24|Xã Dương Hưu
+W|24|Phường Yên Dũng
+W|24|Phường Tân An
+W|24|Phường Tiền Phong
+W|24|Phường Tân Tiến
+W|24|Xã Đồng Việt
+W|24|Phường Cảnh Thụy
+W|24|Phường Tự Lạn
+W|24|Phường Việt Yên
+W|24|Phường Nếnh
+W|24|Phường Vân Hà
+W|24|Xã Hoàng Vân
+W|24|Xã Hiệp Hòa
+W|24|Xã Hợp Thịnh
+W|24|Xã Xuân Cẩm
+W|24|Phường Vũ Ninh
+W|24|Phường Kinh Bắc
+W|24|Phường Võ Cường
+W|24|Xã Yên Phong
+W|24|Xã Tam Giang
+W|24|Xã Yên Trung
+W|24|Xã Tam Đa
+W|24|Xã Văn Môn
+W|24|Phường Quế Võ
+W|24|Phường Nhân Hòa
+W|24|Phường Phương Liễu
+W|24|Phường Nam Sơn
+W|24|Xã Phù Lãng
+W|24|Phường Bồng Lai
+W|24|Phường Đào Viên
+W|24|Xã Chi Lăng
+W|24|Xã Tiên Du
+W|24|Phường Hạp Lĩnh
+W|24|Xã Liên Bão
+W|24|Xã Đại Đồng
+W|24|Xã Tân Chi
+W|24|Xã Phật Tích
+W|24|Phường Từ Sơn
+W|24|Phường Tam Sơn
+W|24|Phường Phù Khê
+W|24|Phường Đồng Nguyên
+W|24|Phường Thuận Thành
+W|24|Phường Mão Điền
+W|24|Phường Trí Quả
+W|24|Phường Trạm Lộ
+W|24|Phường Song Liễu
+W|24|Phường Ninh Xá
+W|24|Xã Gia Bình
+W|24|Xã Cao Đức
+W|24|Xã Đại Lai
+W|24|Xã Nhân Thắng
+W|24|Xã Đông Cứu
+W|24|Xã Lương Tài
+W|24|Xã Trung Kênh
+W|24|Xã Trung Chính
+W|24|Xã Lâm Thao
+P|25|Phú Thọ
+W|25|Phường Tân Hòa
+W|25|Phường Hòa Bình
+W|25|Phường Thống Nhất
+W|25|Xã Đà Bắc
+W|25|Xã Đức Nhàn
+W|25|Xã Tân Pheo
+W|25|Xã Quy Đức
+W|25|Xã Cao Sơn
+W|25|Xã Tiền Phong
+W|25|Phường Kỳ Sơn
+W|25|Xã Thịnh Minh
+W|25|Xã Lương Sơn
+W|25|Xã Liên Sơn
+W|25|Xã Kim Bôi
+W|25|Xã Nật Sơn
+W|25|Xã Mường Động
+W|25|Xã Cao Dương
+W|25|Xã Hợp Kim
+W|25|Xã Dũng Tiến
+W|25|Xã Cao Phong
+W|25|Xã Thung Nai
+W|25|Xã Mường Thàng
+W|25|Xã Tân Lạc
+W|25|Xã Mường Hoa
+W|25|Xã Vân Sơn
+W|25|Xã Mường Bi
+W|25|Xã Toàn Thắng
+W|25|Xã Mai Châu
+W|25|Xã Tân Mai
+W|25|Xã Pà Cò
+W|25|Xã Bao La
+W|25|Xã Mai Hạ
+W|25|Xã Lạc Sơn
+W|25|Xã Mường Vang
+W|25|Xã Nhân Nghĩa
+W|25|Xã Thượng Cốc
+W|25|Xã Yên Phú
+W|25|Xã Quyết Thắng
+W|25|Xã Ngọc Sơn
+W|25|Xã Đại Đồng
+W|25|Xã Yên Thủy
+W|25|Xã Lạc Lương
+W|25|Xã Yên Trị
+W|25|Xã Lạc Thủy
+W|25|Xã An Nghĩa
+W|25|Xã An Bình
+W|25|Phường Nông Trang
+W|25|Phường Việt Trì
+W|25|Phường Thanh Miếu
+W|25|Phường Vân Phú
+W|25|Phường Phú Thọ
+W|25|Phường Âu Cơ
+W|25|Phường Phong Châu
+W|25|Xã Đoan Hùng
+W|25|Xã Bằng Luân
+W|25|Xã Chí Đám
+W|25|Xã Tây Cốc
+W|25|Xã Chân Mộng
+W|25|Xã Hạ Hòa
+W|25|Xã Đan Thượng
+W|25|Xã Hiền Lương
+W|25|Xã Yên Kỳ
+W|25|Xã Văn Lang
+W|25|Xã Vĩnh Chân
+W|25|Xã Thanh Ba
+W|25|Xã Quảng Yên
+W|25|Xã Hoàng Cương
+W|25|Xã Đông Thành
+W|25|Xã Chí Tiên
+W|25|Xã Liên Minh
+W|25|Xã Phù Ninh
+W|25|Xã Phú Mỹ
+W|25|Xã Trạm Thản
+W|25|Xã Dân Chủ
+W|25|Xã Bình Phú
+W|25|Xã Yên Lập
+W|25|Xã Sơn Lương
+W|25|Xã Xuân Viên
+W|25|Xã Trung Sơn
+W|25|Xã Thượng Long
+W|25|Xã Minh Hòa
+W|25|Xã Cẩm Khê
+W|25|Xã Tiên Lương
+W|25|Xã Vân Bán
+W|25|Xã Phú Khê
+W|25|Xã Hùng Việt
+W|25|Xã Đồng Lương
+W|25|Xã Tam Nông
+W|25|Xã Hiền Quan
+W|25|Xã Vạn Xuân
+W|25|Xã Thọ Văn
+W|25|Xã Lâm Thao
+W|25|Xã Xuân Lũng
+W|25|Xã Hy Cương
+W|25|Xã Phùng Nguyên
+W|25|Xã Bản Nguyên
+W|25|Xã Thanh Sơn
+W|25|Xã Thu Cúc
+W|25|Xã Lai Đồng
+W|25|Xã Tân Sơn
+W|25|Xã Võ Miếu
+W|25|Xã Xuân Đài
+W|25|Xã Minh Đài
+W|25|Xã Văn Miếu
+W|25|Xã Cự Đồng
+W|25|Xã Long Cốc
+W|25|Xã Hương Cần
+W|25|Xã Khả Cửu
+W|25|Xã Yên Sơn
+W|25|Xã Đào Xá
+W|25|Xã Thanh Thủy
+W|25|Xã Tu Vũ
+W|25|Phường Vĩnh Yên
+W|25|Phường Vĩnh Phúc
+W|25|Phường Phúc Yên
+W|25|Phường Xuân Hòa
+W|25|Xã Lập Thạch
+W|25|Xã Hợp Lý
+W|25|Xã Yên Lãng
+W|25|Xã Hải Lựu
+W|25|Xã Thái Hòa
+W|25|Xã Liên Hòa
+W|25|Xã Tam Sơn
+W|25|Xã Tiên Lữ
+W|25|Xã Sông Lô
+W|25|Xã Sơn Đông
+W|25|Xã Tam Dương
+W|25|Xã Tam Dương Bắc
+W|25|Xã Hoàng An
+W|25|Xã Hội Thịnh
+W|25|Xã Tam Đảo
+W|25|Xã Đạo Trù
+W|25|Xã Đại Đình
+W|25|Xã Bình Nguyên
+W|25|Xã Bình Tuyền
+W|25|Xã Bình Xuyên
+W|25|Xã Xuân Lãng
+W|25|Xã Yên Lạc
+W|25|Xã Tề Lỗ
+W|25|Xã Tam Hồng
+W|25|Xã Nguyệt Đức
+W|25|Xã Liên Châu
+W|25|Xã Vĩnh Tường
+W|25|Xã Vĩnh An
+W|25|Xã Vĩnh Hưng
+W|25|Xã Vĩnh Thành
+W|25|Xã Thổ Tang
+W|25|Xã Vĩnh Phú
+P|31|Thành phố Hải Phòng
+W|31|Phường Thành Đông
+W|31|Phường Hải Dương
+W|31|Phường Lê Thanh Nghị
+W|31|Phường Tân Hưng
+W|31|Phường Việt Hòa
+W|31|Phường Chí Linh
+W|31|Phường Chu Văn An
+W|31|Phường Nguyễn Trãi
+W|31|Phường Trần Hưng Đạo
+W|31|Phường Trần Nhân Tông
+W|31|Phường Lê Đại Hành
+W|31|Xã Nam Sách
+W|31|Xã Hợp Tiến
+W|31|Xã Trần Phú
+W|31|Xã Thái Tân
+W|31|Xã An Phú
+W|31|Phường Ái Quốc
+W|31|Phường Kinh Môn
+W|31|Phường Bắc An Phụ
+W|31|Xã Nam An Phụ
+W|31|Phường Nhị Chiểu
+W|31|Phường Phạm Sư Mạnh
+W|31|Phường Trần Liễu
+W|31|Phường Nguyễn Đại Năng
+W|31|Xã Phú Thái
+W|31|Xã Lai Khê
+W|31|Xã An Thành
+W|31|Xã Kim Thành
+W|31|Xã Thanh Hà
+W|31|Xã Hà Bắc
+W|31|Phường Nam Đồng
+W|31|Xã Hà Nam
+W|31|Xã Hà Tây
+W|31|Xã Hà Đông
+W|31|Xã Cẩm Giang
+W|31|Phường Tứ Minh
+W|31|Xã Cẩm Giàng
+W|31|Xã Tuệ Tĩnh
+W|31|Xã Mao Điền
+W|31|Xã Kẻ Sặt
+W|31|Xã Bình Giang
+W|31|Xã Đường An
+W|31|Xã Thượng Hồng
+W|31|Xã Gia Lộc
+W|31|Phường Thạch Khôi
+W|31|Xã Yết Kiêu
+W|31|Xã Gia Phúc
+W|31|Xã Trường Tân
+W|31|Xã Tứ Kỳ
+W|31|Xã Đại Sơn
+W|31|Xã Tân Kỳ
+W|31|Xã Chí Minh
+W|31|Xã Lạc Phượng
+W|31|Xã Nguyên Giáp
+W|31|Xã Vĩnh Lại
+W|31|Xã Tân An
+W|31|Xã Ninh Giang
+W|31|Xã Hồng Châu
+W|31|Xã Khúc Thừa Dụ
+W|31|Xã Thanh Miện
+W|31|Xã Nguyễn Lương Bằng
+W|31|Xã Bắc Thanh Miện
+W|31|Xã Hải Hưng
+W|31|Xã Nam Thanh Miện
+W|31|Phường Hồng Bàng
+W|31|Phường Ngô Quyền
+W|31|Phường Gia Viên
+W|31|Phường Lê Chân
+W|31|Phường An Biên
+W|31|Phường Đông Hải
+W|31|Phường Hải An
+W|31|Phường Kiến An
+W|31|Phường Phù Liễn
+W|31|Phường Đồ Sơn
+W|31|Phường Bạch Đằng
+W|31|Phường Lưu Kiếm
+W|31|Xã Việt Khê
+W|31|Phường Lê Ích Mộc
+W|31|Phường Hòa Bình
+W|31|Phường Nam Triệu
+W|31|Phường Thiên Hương
+W|31|Phường Thủy Nguyên
+W|31|Phường An Dương
+W|31|Phường An Phong
+W|31|Phường Hồng An
+W|31|Phường An Hải
+W|31|Xã An Lão
+W|31|Xã An Trường
+W|31|Xã An Quang
+W|31|Xã An Khánh
+W|31|Xã An Hưng
+W|31|Xã Kiến Thụy
+W|31|Phường Hưng Đạo
+W|31|Phường Dương Kinh
+W|31|Xã Nghi Dương
+W|31|Xã Kiến Minh
+W|31|Xã Kiến Hưng
+W|31|Phường Nam Đồ Sơn
+W|31|Xã Kiến Hải
+W|31|Xã Tiên Lãng
+W|31|Xã Quyết Thắng
+W|31|Xã Tân Minh
+W|31|Xã Tiên Minh
+W|31|Xã Chấn Hưng
+W|31|Xã Hùng Thắng
+W|31|Xã Vĩnh Bảo
+W|31|Xã Vĩnh Thịnh
+W|31|Xã Vĩnh Thuận
+W|31|Xã Vĩnh Hòa
+W|31|Xã Vĩnh Hải
+W|31|Xã Vĩnh Am
+W|31|Xã Nguyễn Bỉnh Khiêm
+W|31|Đặc khu Cát Hải
+W|31|Đặc khu Bạch Long Vĩ
+P|33|Hưng Yên
+W|33|Phường Phố Hiến
+W|33|Xã Tân Hưng
+W|33|Phường Hồng Châu
+W|33|Phường Sơn Nam
+W|33|Xã Lạc Đạo
+W|33|Xã Đại Đồng
+W|33|Xã Như Quỳnh
+W|33|Xã Văn Giang
+W|33|Xã Phụng Công
+W|33|Xã Nghĩa Trụ
+W|33|Xã Mễ Sở
+W|33|Xã Nguyễn Văn Linh
+W|33|Xã Hoàn Long
+W|33|Xã Yên Mỹ
+W|33|Xã Việt Yên
+W|33|Phường Mỹ Hào
+W|33|Phường Thượng Hồng
+W|33|Phường Đường Hào
+W|33|Xã Ân Thi
+W|33|Xã Phạm Ngũ Lão
+W|33|Xã Xuân Trúc
+W|33|Xã Nguyễn Trãi
+W|33|Xã Hồng Quang
+W|33|Xã Khoái Châu
+W|33|Xã Triệu Việt Vương
+W|33|Xã Việt Tiến
+W|33|Xã Châu Ninh
+W|33|Xã Chí Minh
+W|33|Xã Lương Bằng
+W|33|Xã Nghĩa Dân
+W|33|Xã Đức Hợp
+W|33|Xã Hiệp Cường
+W|33|Xã Hoàng Hoa Thám
+W|33|Xã Tiên Hoa
+W|33|Xã Tiên Lữ
+W|33|Xã Quang Hưng
+W|33|Xã Đoàn Đào
+W|33|Xã Tiên Tiến
+W|33|Xã Tống Trân
+W|33|Phường Trần Hưng Đạo
+W|33|Phường Trần Lãm
+W|33|Phường Vũ Phúc
+W|33|Xã Quỳnh Phụ
+W|33|Xã A Sào
+W|33|Xã Minh Thọ
+W|33|Xã Ngọc Lâm
+W|33|Xã Phụ Dực
+W|33|Xã Đồng Bằng
+W|33|Xã Nguyễn Du
+W|33|Xã Quỳnh An
+W|33|Xã Tân Tiến
+W|33|Xã Hưng Hà
+W|33|Xã Ngự Thiên
+W|33|Xã Long Hưng
+W|33|Xã Diên Hà
+W|33|Xã Thần Khê
+W|33|Xã Tiên La
+W|33|Xã Lê Quý Đôn
+W|33|Xã Hồng Minh
+W|33|Xã Đông Hưng
+W|33|Xã Bắc Đông Hưng
+W|33|Xã Bắc Tiên Hưng
+W|33|Xã Đông Tiên Hưng
+W|33|Xã Bắc Đông Quan
+W|33|Xã Tiên Hưng
+W|33|Xã Nam Tiên Hưng
+W|33|Xã Nam Đông Hưng
+W|33|Xã Đông Quan
+W|33|Phường Trà Lý
+W|33|Xã Thái Thụy
+W|33|Xã Tây Thụy Anh
+W|33|Xã Bắc Thụy Anh
+W|33|Xã Đông Thụy Anh
+W|33|Xã Thụy Anh
+W|33|Xã Nam Thụy Anh
+W|33|Xã Bắc Thái Ninh
+W|33|Xã Tây Thái Ninh
+W|33|Xã Thái Ninh
+W|33|Xã Đông Thái Ninh
+W|33|Xã Nam Thái Ninh
+W|33|Xã Tiền Hải
+W|33|Xã Đông Tiền Hải
+W|33|Xã Đồng Châu
+W|33|Xã Ái Quốc
+W|33|Xã Tây Tiền Hải
+W|33|Xã Nam Cường
+W|33|Xã Nam Tiền Hải
+W|33|Xã Hưng Phú
+W|33|Xã Kiến Xương
+W|33|Xã Trà Giang
+W|33|Xã Bình Nguyên
+W|33|Xã Lê Lợi
+W|33|Xã Quang Lịch
+W|33|Xã Vũ Quý
+W|33|Xã Hồng Vũ
+W|33|Xã Bình Thanh
+W|33|Xã Bình Định
+W|33|Xã Vũ Thư
+W|33|Xã Vạn Xuân
+W|33|Xã Thư Trì
+W|33|Phường Thái Bình
+W|33|Xã Tân Thuận
+W|33|Xã Thư Vũ
+W|33|Xã Vũ Tiên
+P|37|Ninh Bình
+W|37|Phường Phủ Lý
+W|37|Phường Phù Vân
+W|37|Phường Châu Sơn
+W|37|Phường Duy Tiên
+W|37|Phường Duy Tân
+W|37|Phường Duy Hà
+W|37|Phường Đồng Văn
+W|37|Phường Tiên Sơn
+W|37|Phường Hà Nam
+W|37|Phường Kim Bảng
+W|37|Phường Lê Hồ
+W|37|Phường Nguyễn Úy
+W|37|Phường Kim Thanh
+W|37|Phường Tam Chúc
+W|37|Phường Lý Thường Kiệt
+W|37|Phường Liêm Tuyền
+W|37|Xã Liêm Hà
+W|37|Xã Tân Thanh
+W|37|Xã Thanh Bình
+W|37|Xã Thanh Lâm
+W|37|Xã Thanh Liêm
+W|37|Xã Bình Mỹ
+W|37|Xã Bình Lục
+W|37|Xã Bình Giang
+W|37|Xã Bình An
+W|37|Xã Bình Sơn
+W|37|Xã Lý Nhân
+W|37|Xã Bắc Lý
+W|37|Xã Nam Xang
+W|37|Xã Trần Thương
+W|37|Xã Vĩnh Trụ
+W|37|Xã Nhân Hà
+W|37|Xã Nam Lý
+W|37|Phường Nam Định
+W|37|Phường Thiên Trường
+W|37|Phường Đông A
+W|37|Phường Thành Nam
+W|37|Phường Mỹ Lộc
+W|37|Xã Vụ Bản
+W|37|Xã Minh Tân
+W|37|Xã Hiển Khánh
+W|37|Phường Trường Thi
+W|37|Xã Liên Minh
+W|37|Xã Ý Yên
+W|37|Xã Tân Minh
+W|37|Xã Phong Doanh
+W|37|Xã Vũ Dương
+W|37|Xã Vạn Thắng
+W|37|Xã Yên Cường
+W|37|Xã Yên Đồng
+W|37|Xã Nghĩa Hưng
+W|37|Xã Rạng Đông
+W|37|Xã Đồng Thịnh
+W|37|Xã Nghĩa Sơn
+W|37|Xã Hồng Phong
+W|37|Xã Quỹ Nhất
+W|37|Xã Nghĩa Lâm
+W|37|Xã Nam Trực
+W|37|Phường Vị Khê
+W|37|Phường Hồng Quang
+W|37|Xã Nam Hồng
+W|37|Xã Nam Ninh
+W|37|Xã Nam Minh
+W|37|Xã Nam Đồng
+W|37|Xã Cổ Lễ
+W|37|Xã Ninh Giang
+W|37|Xã Trực Ninh
+W|37|Xã Cát Thành
+W|37|Xã Quang Hưng
+W|37|Xã Minh Thái
+W|37|Xã Ninh Cường
+W|37|Xã Xuân Trường
+W|37|Xã Xuân Hồng
+W|37|Xã Xuân Giang
+W|37|Xã Xuân Hưng
+W|37|Xã Giao Minh
+W|37|Xã Giao Thủy
+W|37|Xã Giao Hưng
+W|37|Xã Giao Hòa
+W|37|Xã Giao Bình
+W|37|Xã Giao Phúc
+W|37|Xã Giao Ninh
+W|37|Xã Hải Hậu
+W|37|Xã Hải Tiến
+W|37|Xã Hải Thịnh
+W|37|Xã Hải Anh
+W|37|Xã Hải Hưng
+W|37|Xã Hải An
+W|37|Xã Hải Quang
+W|37|Xã Hải Xuân
+W|37|Phường Hoa Lư
+W|37|Phường Nam Hoa Lư
+W|37|Phường Tam Điệp
+W|37|Phường Trung Sơn
+W|37|Phường Yên Sơn
+W|37|Xã Gia Lâm
+W|37|Xã Gia Tường
+W|37|Xã Cúc Phương
+W|37|Xã Phú Sơn
+W|37|Xã Nho Quan
+W|37|Xã Thanh Sơn
+W|37|Xã Quỳnh Lưu
+W|37|Xã Phú Long
+W|37|Xã Gia Viễn
+W|37|Xã Gia Hưng
+W|37|Xã Gia Vân
+W|37|Xã Gia Trấn
+W|37|Xã Đại Hoàng
+W|37|Xã Gia Phong
+W|37|Phường Tây Hoa Lư
+W|37|Xã Yên Khánh
+W|37|Xã Khánh Thiện
+W|37|Phường Đông Hoa Lư
+W|37|Xã Khánh Trung
+W|37|Xã Khánh Nhạc
+W|37|Xã Khánh Hội
+W|37|Xã Phát Diệm
+W|37|Xã Bình Minh
+W|37|Xã Kim Sơn
+W|37|Xã Quang Thiện
+W|37|Xã Chất Bình
+W|37|Xã Lai Thành
+W|37|Xã Định Hóa
+W|37|Xã Kim Đông
+W|37|Xã Yên Mô
+W|37|Phường Yên Thắng
+W|37|Xã Yên Từ
+W|37|Xã Yên Mạc
+W|37|Xã Đồng Thái
+P|38|Thanh Hóa
+W|38|Phường Hàm Rồng
+W|38|Phường Hạc Thành
+W|38|Phường Bỉm Sơn
+W|38|Phường Quang Trung
+W|38|Xã Mường Lát
+W|38|Xã Tam Chung
+W|38|Xã Mường Lý
+W|38|Xã Trung Lý
+W|38|Xã Quang Chiểu
+W|38|Xã Pù Nhi
+W|38|Xã Nhi Sơn
+W|38|Xã Mường Chanh
+W|38|Xã Hồi Xuân
+W|38|Xã Trung Thành
+W|38|Xã Trung Sơn
+W|38|Xã Phú Lệ
+W|38|Xã Phú Xuân
+W|38|Xã Hiền Kiệt
+W|38|Xã Nam Xuân
+W|38|Xã Thiên Phủ
+W|38|Xã Bá Thước
+W|38|Xã Điền Quang
+W|38|Xã Điền Lư
+W|38|Xã Quý Lương
+W|38|Xã Pù Luông
+W|38|Xã Cổ Lũng
+W|38|Xã Văn Nho
+W|38|Xã Thiết Ống
+W|38|Xã Trung Hạ
+W|38|Xã Tam Thanh
+W|38|Xã Sơn Thủy
+W|38|Xã Na Mèo
+W|38|Xã Quan Sơn
+W|38|Xã Tam Lư
+W|38|Xã Sơn Điện
+W|38|Xã Mường Mìn
+W|38|Xã Yên Khương
+W|38|Xã Yên Thắng
+W|38|Xã Giao An
+W|38|Xã Văn Phú
+W|38|Xã Linh Sơn
+W|38|Xã Đồng Lương
+W|38|Xã Ngọc Lặc
+W|38|Xã Thạch Lập
+W|38|Xã Ngọc Liên
+W|38|Xã Nguyệt Ấn
+W|38|Xã Kiên Thọ
+W|38|Xã Minh Sơn
+W|38|Xã Cẩm Thủy
+W|38|Xã Cẩm Thạch
+W|38|Xã Cẩm Tú
+W|38|Xã Cẩm Vân
+W|38|Xã Cẩm Tân
+W|38|Xã Kim Tân
+W|38|Xã Vân Du
+W|38|Xã Thạch Quảng
+W|38|Xã Thạch Bình
+W|38|Xã Thành Vinh
+W|38|Xã Ngọc Trạo
+W|38|Xã Hà Trung
+W|38|Xã Hà Long
+W|38|Xã Hoạt Giang
+W|38|Xã Lĩnh Toại
+W|38|Xã Tống Sơn
+W|38|Xã Vĩnh Lộc
+W|38|Xã Tây Đô
+W|38|Xã Biện Thượng
+W|38|Xã Yên Phú
+W|38|Xã Quý Lộc
+W|38|Xã Yên Trường
+W|38|Xã Yên Ninh
+W|38|Xã Định Hòa
+W|38|Xã Định Tân
+W|38|Xã Yên Định
+W|38|Xã Thọ Xuân
+W|38|Xã Thọ Long
+W|38|Xã Xuân Hòa
+W|38|Xã Lam Sơn
+W|38|Xã Sao Vàng
+W|38|Xã Thọ Lập
+W|38|Xã Xuân Tín
+W|38|Xã Xuân Lập
+W|38|Xã Bát Mọt
+W|38|Xã Yên Nhân
+W|38|Xã Vạn Xuân
+W|38|Xã Lương Sơn
+W|38|Xã Luận Thành
+W|38|Xã Thắng Lộc
+W|38|Xã Thường Xuân
+W|38|Xã Xuân Chinh
+W|38|Xã Tân Thành
+W|38|Xã Triệu Sơn
+W|38|Xã Thọ Bình
+W|38|Xã Hợp Tiến
+W|38|Xã Tân Ninh
+W|38|Xã Đồng Tiến
+W|38|Xã Thọ Ngọc
+W|38|Xã Thọ Phú
+W|38|Xã An Nông
+W|38|Xã Thiệu Hóa
+W|38|Xã Thiệu Tiến
+W|38|Xã Thiệu Quang
+W|38|Xã Thiệu Toán
+W|38|Xã Thiệu Trung
+W|38|Phường Đông Tiến
+W|38|Xã Hoằng Hóa
+W|38|Xã Hoằng Giang
+W|38|Xã Hoằng Phú
+W|38|Xã Hoằng Sơn
+W|38|Phường Nguyệt Viên
+W|38|Xã Hoằng Lộc
+W|38|Xã Hoằng Châu
+W|38|Xã Hoằng Tiến
+W|38|Xã Hoằng Thanh
+W|38|Xã Hậu Lộc
+W|38|Xã Triệu Lộc
+W|38|Xã Đông Thành
+W|38|Xã Hoa Lộc
+W|38|Xã Vạn Lộc
+W|38|Xã Nga Sơn
+W|38|Xã Tân Tiến
+W|38|Xã Nga Thắng
+W|38|Xã Hồ Vương
+W|38|Xã Nga An
+W|38|Xã Ba Đình
+W|38|Xã Như Xuân
+W|38|Xã Xuân Bình
+W|38|Xã Hóa Quỳ
+W|38|Xã Thanh Phong
+W|38|Xã Thanh Quân
+W|38|Xã Thượng Ninh
+W|38|Xã Như Thanh
+W|38|Xã Xuân Du
+W|38|Xã Mậu Lâm
+W|38|Xã Xuân Thái
+W|38|Xã Yên Thọ
+W|38|Xã Thanh Kỳ
+W|38|Xã Nông Cống
+W|38|Xã Trung Chính
+W|38|Xã Thắng Lợi
+W|38|Xã Thăng Bình
+W|38|Xã Trường Văn
+W|38|Xã Tượng Lĩnh
+W|38|Xã Công Chính
+W|38|Phường Đông Sơn
+W|38|Phường Đông Quang
+W|38|Xã Lưu Vệ
+W|38|Xã Quảng Yên
+W|38|Xã Quảng Chính
+W|38|Xã Quảng Ngọc
+W|38|Phường Nam Sầm Sơn
+W|38|Phường Quảng Phú
+W|38|Phường Sầm Sơn
+W|38|Xã Quảng Ninh
+W|38|Xã Quảng Bình
+W|38|Xã Tiên Trang
+W|38|Phường Tĩnh Gia
+W|38|Phường Ngọc Sơn
+W|38|Xã Các Sơn
+W|38|Phường Tân Dân
+W|38|Phường Hải Lĩnh
+W|38|Phường Đào Duy Từ
+W|38|Phường Trúc Lâm
+W|38|Xã Trường Lâm
+W|38|Phường Hải Bình
+W|38|Phường Nghi Sơn
+P|40|Nghệ An
+W|40|Phường Thành Vinh
+W|40|Phường Trường Vinh
+W|40|Phường Vinh Phú
+W|40|Phường Vinh Lộc
+W|40|Phường Cửa Lò
+W|40|Xã Quế Phong
+W|40|Xã Thông Thụ
+W|40|Xã Tiền Phong
+W|40|Xã Tri Lễ
+W|40|Xã Mường Quàng
+W|40|Xã Quỳ Châu
+W|40|Xã Châu Tiến
+W|40|Xã Hùng Chân
+W|40|Xã Châu Bình
+W|40|Xã Mường Xén
+W|40|Xã Mỹ Lý
+W|40|Xã Bắc Lý
+W|40|Xã Keng Đu
+W|40|Xã Huồi Tụ
+W|40|Xã Mường Lống
+W|40|Xã Na Loi
+W|40|Xã Nậm Cắn
+W|40|Xã Hữu Kiệm
+W|40|Xã Chiêu Lưu
+W|40|Xã Mường Típ
+W|40|Xã Na Ngoi
+W|40|Xã Tương Dương
+W|40|Xã Nhôn Mai
+W|40|Xã Hữu Khuông
+W|40|Xã Nga My
+W|40|Xã Lượng Minh
+W|40|Xã Yên Hòa
+W|40|Xã Yên Na
+W|40|Xã Tam Quang
+W|40|Xã Tam Thái
+W|40|Phường Thái Hòa
+W|40|Xã Nghĩa Đàn
+W|40|Xã Nghĩa Lâm
+W|40|Xã Nghĩa Thọ
+W|40|Xã Nghĩa Hưng
+W|40|Xã Nghĩa Mai
+W|40|Phường Tây Hiếu
+W|40|Xã Đông Hiếu
+W|40|Xã Nghĩa Lộc
+W|40|Xã Nghĩa Khánh
+W|40|Xã Quỳ Hợp
+W|40|Xã Châu Hồng
+W|40|Xã Châu Lộc
+W|40|Xã Tam Hợp
+W|40|Xã Minh Hợp
+W|40|Xã Mường Ham
+W|40|Xã Mường Chọng
+W|40|Phường Hoàng Mai
+W|40|Phường Quỳnh Mai
+W|40|Phường Tân Mai
+W|40|Xã Quỳnh Văn
+W|40|Xã Quỳnh Tam
+W|40|Xã Quỳnh Sơn
+W|40|Xã Quỳnh Anh
+W|40|Xã Quỳnh Lưu
+W|40|Xã Quỳnh Phú
+W|40|Xã Quỳnh Thắng
+W|40|Xã Bình Chuẩn
+W|40|Xã Mậu Thạch
+W|40|Xã Cam Phục
+W|40|Xã Châu Khê
+W|40|Xã Con Cuông
+W|40|Xã Môn Sơn
+W|40|Xã Tân Kỳ
+W|40|Xã Tân Phú
+W|40|Xã Giai Xuân
+W|40|Xã Nghĩa Đồng
+W|40|Xã Tiên Đồng
+W|40|Xã Tân An
+W|40|Xã Nghĩa Hành
+W|40|Xã Anh Sơn
+W|40|Xã Thành Bình Thọ
+W|40|Xã Nhân Hòa
+W|40|Xã Vĩnh Tường
+W|40|Xã Anh Sơn Đông
+W|40|Xã Yên Xuân
+W|40|Xã Hùng Châu
+W|40|Xã Đức Châu
+W|40|Xã Hải Châu
+W|40|Xã Quảng Châu
+W|40|Xã Diễn Châu
+W|40|Xã Minh Châu
+W|40|Xã An Châu
+W|40|Xã Tân Châu
+W|40|Xã Yên Thành
+W|40|Xã Bình Minh
+W|40|Xã Quang Đồng
+W|40|Xã Giai Lạc
+W|40|Xã Đông Thành
+W|40|Xã Vân Du
+W|40|Xã Quan Thành
+W|40|Xã Hợp Minh
+W|40|Xã Vân Tụ
+W|40|Xã Bạch Ngọc
+W|40|Xã Lương Sơn
+W|40|Xã Đô Lương
+W|40|Xã Văn Hiến
+W|40|Xã Thuần Trung
+W|40|Xã Bạch Hà
+W|40|Xã Đại Đồng
+W|40|Xã Hạnh Lâm
+W|40|Xã Cát Ngạn
+W|40|Xã Tam Đồng
+W|40|Xã Sơn Lâm
+W|40|Xã Hoa Quân
+W|40|Xã Xuân Lâm
+W|40|Xã Kim Bảng
+W|40|Xã Bích Hào
+W|40|Xã Nghi Lộc
+W|40|Xã Hải Lộc
+W|40|Xã Thần Lĩnh
+W|40|Xã Văn Kiều
+W|40|Xã Phúc Lộc
+W|40|Xã Trung Lộc
+W|40|Xã Đông Lộc
+W|40|Phường Vinh Hưng
+W|40|Xã Nam Đàn
+W|40|Xã Đại Huệ
+W|40|Xã Vạn An
+W|40|Xã Kim Liên
+W|40|Xã Thiên Nhẫn
+W|40|Xã Hưng Nguyên
+W|40|Xã Yên Trung
+W|40|Xã Hưng Nguyên Nam
+W|40|Xã Lam Thành
+P|42|Hà Tĩnh
+W|42|Phường Thành Sen
+W|42|Phường Trần Phú
+W|42|Phường Bắc Hồng Lĩnh
+W|42|Phường Nam Hồng Lĩnh
+W|42|Xã Hương Sơn
+W|42|Xã Sơn Hồng
+W|42|Xã Sơn Tiến
+W|42|Xã Sơn Tây
+W|42|Xã Sơn Giang
+W|42|Xã Sơn Kim 1
+W|42|Xã Sơn Kim 2
+W|42|Xã Tứ Mỹ
+W|42|Xã Kim Hoa
+W|42|Xã Đức Thọ
+W|42|Xã Đức Minh
+W|42|Xã Đức Quang
+W|42|Xã Đức Thịnh
+W|42|Xã Đức Đồng
+W|42|Xã Vũ Quang
+W|42|Xã Mai Hoa
+W|42|Xã Thượng Đức
+W|42|Xã Nghi Xuân
+W|42|Xã Đan Hải
+W|42|Xã Tiên Điền
+W|42|Xã Cổ Đạm
+W|42|Xã Can Lộc
+W|42|Xã Hồng Lộc
+W|42|Xã Tùng Lộc
+W|42|Xã Trường Lưu
+W|42|Xã Gia Hanh
+W|42|Xã Xuân Lộc
+W|42|Xã Đồng Lộc
+W|42|Xã Hương Khê
+W|42|Xã Hà Linh
+W|42|Xã Hương Bình
+W|42|Xã Hương Phố
+W|42|Xã Hương Xuân
+W|42|Xã Phúc Trạch
+W|42|Xã Hương Đô
+W|42|Xã Thạch Hà
+W|42|Xã Lộc Hà
+W|42|Xã Mai Phụ
+W|42|Xã Đông Kinh
+W|42|Xã Việt Xuyên
+W|42|Xã Thạch Khê
+W|42|Xã Đồng Tiến
+W|42|Xã Thạch Lạc
+W|42|Xã Toàn Lưu
+W|42|Phường Hà Huy Tập
+W|42|Xã Thạch Xuân
+W|42|Xã Cẩm Xuyên
+W|42|Xã Thiên Cầm
+W|42|Xã Yên Hòa
+W|42|Xã Cẩm Bình
+W|42|Xã Cẩm Hưng
+W|42|Xã Cẩm Duệ
+W|42|Xã Cẩm Trung
+W|42|Xã Cẩm Lạc
+W|42|Phường Sông Trí
+W|42|Xã Kỳ Xuân
+W|42|Xã Kỳ Anh
+W|42|Phường Hải Ninh
+W|42|Xã Kỳ Văn
+W|42|Xã Kỳ Khang
+W|42|Xã Kỳ Hoa
+W|42|Phường Vũng Áng
+W|42|Phường Hoành Sơn
+W|42|Xã Kỳ Lạc
+W|42|Xã Kỳ Thượng
+P|44|Quảng Trị
+W|44|Phường Đồng Thuận
+W|44|Phường Đồng Sơn
+W|44|Phường Đồng Hới
+W|44|Xã Minh Hóa
+W|44|Xã Dân Hóa
+W|44|Xã Tân Thành
+W|44|Xã Kim Điền
+W|44|Xã Kim Phú
+W|44|Xã Đồng Lê
+W|44|Xã Tuyên Sơn
+W|44|Xã Tuyên Lâm
+W|44|Xã Tuyên Phú
+W|44|Xã Tuyên Bình
+W|44|Xã Tuyên Hóa
+W|44|Phường Ba Đồn
+W|44|Xã Phú Trạch
+W|44|Xã Trung Thuần
+W|44|Xã Hòa Trạch
+W|44|Xã Tân Gianh
+W|44|Xã Quảng Trạch
+W|44|Phường Bắc Gianh
+W|44|Xã Nam Ba Đồn
+W|44|Xã Nam Gianh
+W|44|Xã Hoàn Lão
+W|44|Xã Bắc Trạch
+W|44|Xã Phong Nha
+W|44|Xã Bố Trạch
+W|44|Xã Thượng Trạch
+W|44|Xã Đông Trạch
+W|44|Xã Nam Trạch
+W|44|Xã Trường Sơn
+W|44|Xã Quảng Ninh
+W|44|Xã Ninh Châu
+W|44|Xã Trường Ninh
+W|44|Xã Lệ Ninh
+W|44|Xã Lệ Thủy
+W|44|Xã Cam Hồng
+W|44|Xã Sen Ngư
+W|44|Xã Tân Mỹ
+W|44|Xã Trường Phú
+W|44|Xã Kim Ngân
+W|44|Phường Đông Hà
+W|44|Phường Nam Đông Hà
+W|44|Phường Quảng Trị
+W|44|Xã Vĩnh Linh
+W|44|Xã Bến Quan
+W|44|Xã Vĩnh Hoàng
+W|44|Xã Vĩnh Thủy
+W|44|Xã Cửa Tùng
+W|44|Xã Khe Sanh
+W|44|Xã Lao Bảo
+W|44|Xã Hướng Lập
+W|44|Xã Hướng Phùng
+W|44|Xã Tân Lập
+W|44|Xã A Dơi
+W|44|Xã Lìa
+W|44|Xã Gio Linh
+W|44|Xã Cửa Việt
+W|44|Xã Bến Hải
+W|44|Xã Cồn Tiên
+W|44|Xã Hướng Hiệp
+W|44|Xã Đakrông
+W|44|Xã Ba Lòng
+W|44|Xã Tà Rụt
+W|44|Xã La Lay
+W|44|Xã Cam Lộ
+W|44|Xã Hiếu Giang
+W|44|Xã Triệu Phong
+W|44|Xã Nam Cửa Việt
+W|44|Xã Triệu Bình
+W|44|Xã Triệu Cơ
+W|44|Xã Ái Tử
+W|44|Xã Diên Sanh
+W|44|Xã Vĩnh Định
+W|44|Xã Hải Lăng
+W|44|Xã Nam Hải Lăng
+W|44|Xã Mỹ Thủy
+W|44|Đặc khu Cồn Cỏ
+P|46|Thành phố Huế
+W|46|Phường Phú Xuân
+W|46|Phường Kim Long
+W|46|Phường Vỹ Dạ
+W|46|Phường Thuận Hóa
+W|46|Phường Hương An
+W|46|Phường Thủy Xuân
+W|46|Phường An Cựu
+W|46|Phường Phong Điền
+W|46|Phường Phong Phú
+W|46|Phường Phong Dinh
+W|46|Phường Phong Thái
+W|46|Xã Quảng Điền
+W|46|Phường Phong Quảng
+W|46|Xã Đan Điền
+W|46|Phường Thuận An
+W|46|Phường Dương Nỗ
+W|46|Xã Phú Hồ
+W|46|Phường Mỹ Thượng
+W|46|Xã Phú Vang
+W|46|Xã Phú Vinh
+W|46|Phường Phú Bài
+W|46|Phường Thanh Thủy
+W|46|Phường Hương Thủy
+W|46|Phường Hương Trà
+W|46|Phường Hóa Châu
+W|46|Phường Kim Trà
+W|46|Xã Bình Điền
+W|46|Xã A Lưới 2
+W|46|Xã A Lưới 5
+W|46|Xã A Lưới 1
+W|46|Xã A Lưới 3
+W|46|Xã A Lưới 4
+W|46|Xã Phú Lộc
+W|46|Xã Vinh Lộc
+W|46|Xã Hưng Lộc
+W|46|Xã Chân Mây - Lăng Cô
+W|46|Xã Lộc An
+W|46|Xã Khe Tre
+W|46|Xã Nam Đông
+W|46|Xã Long Quảng
+P|48|Thành phố Đà Nẵng
+W|48|Phường Hải Vân
+W|48|Phường Liên Chiểu
+W|48|Phường Hòa Khánh
+W|48|Phường Thanh Khê
+W|48|Phường Hải Châu
+W|48|Phường Hòa Cường
+W|48|Phường Cẩm Lệ
+W|48|Phường Sơn Trà
+W|48|Phường An Hải
+W|48|Phường Ngũ Hành Sơn
+W|48|Phường An Khê
+W|48|Xã Bà Nà
+W|48|Phường Hòa Xuân
+W|48|Xã Hòa Vang
+W|48|Xã Hòa Tiến
+W|48|Đặc khu Hoàng Sa
+W|48|Phường Bàn Thạch
+W|48|Phường Tam Kỳ
+W|48|Phường Hương Trà
+W|48|Phường Quảng Phú
+W|48|Xã Chiên Đàn
+W|48|Xã Tây Hồ
+W|48|Xã Phú Ninh
+W|48|Phường Hội An Tây
+W|48|Phường Hội An
+W|48|Phường Hội An Đông
+W|48|Xã Tân Hiệp
+W|48|Xã Hùng Sơn
+W|48|Xã Tây Giang
+W|48|Xã Avương
+W|48|Xã Đông Giang
+W|48|Xã Sông Kôn
+W|48|Xã Sông Vàng
+W|48|Xã Bến Hiên
+W|48|Xã Đại Lộc
+W|48|Xã Thượng Đức
+W|48|Xã Hà Nha
+W|48|Xã Vu Gia
+W|48|Xã Phú Thuận
+W|48|Phường Điện Bàn
+W|48|Phường Điện Bàn Bắc
+W|48|Xã Điện Bàn Tây
+W|48|Phường An Thắng
+W|48|Phường Điện Bàn Đông
+W|48|Xã Gò Nổi
+W|48|Xã Nam Phước
+W|48|Xã Thu Bồn
+W|48|Xã Duy Xuyên
+W|48|Xã Duy Nghĩa
+W|48|Xã Quế Sơn
+W|48|Xã Xuân Phú
+W|48|Xã Nông Sơn
+W|48|Xã Quế Sơn Trung
+W|48|Xã Quế Phước
+W|48|Xã Thạnh Mỹ
+W|48|Xã La Êê
+W|48|Xã La Dêê
+W|48|Xã Nam Giang
+W|48|Xã Bến Giằng
+W|48|Xã Đắc Pring
+W|48|Xã Khâm Đức
+W|48|Xã Phước Hiệp
+W|48|Xã Phước Năng
+W|48|Xã Phước Chánh
+W|48|Xã Phước Thành
+W|48|Xã Việt An
+W|48|Xã Phước Trà
+W|48|Xã Hiệp Đức
+W|48|Xã Thăng Bình
+W|48|Xã Thăng An
+W|48|Xã Đồng Dương
+W|48|Xã Thăng Phú
+W|48|Xã Thăng Trường
+W|48|Xã Thăng Điền
+W|48|Xã Tiên Phước
+W|48|Xã Sơn Cẩm Hà
+W|48|Xã Lãnh Ngọc
+W|48|Xã Thạnh Bình
+W|48|Xã Trà My
+W|48|Xã Trà Liên
+W|48|Xã Trà Đốc
+W|48|Xã Trà Tân
+W|48|Xã Trà Giáp
+W|48|Xã Trà Leng
+W|48|Xã Trà Tập
+W|48|Xã Nam Trà My
+W|48|Xã Trà Linh
+W|48|Xã Trà Vân
+W|48|Xã Núi Thành
+W|48|Xã Tam Xuân
+W|48|Xã Đức Phú
+W|48|Xã Tam Anh
+W|48|Xã Tam Hải
+W|48|Xã Tam Mỹ
+P|51|Quảng Ngãi
+W|51|Phường Cẩm Thành
+W|51|Phường Nghĩa Lộ
+W|51|Xã An Phú
+W|51|Xã Bình Sơn
+W|51|Xã Vạn Tường
+W|51|Xã Bình Minh
+W|51|Xã Bình Chương
+W|51|Xã Đông Sơn
+W|51|Xã Trà Bồng
+W|51|Xã Thanh Bồng
+W|51|Xã Đông Trà Bồng
+W|51|Xã Cà Đam
+W|51|Xã Tây Trà
+W|51|Xã Tây Trà Bồng
+W|51|Phường Trương Quang Trọng
+W|51|Xã Thọ Phong
+W|51|Xã Trường Giang
+W|51|Xã Ba Gia
+W|51|Xã Tịnh Khê
+W|51|Xã Sơn Tịnh
+W|51|Xã Tư Nghĩa
+W|51|Xã Vệ Giang
+W|51|Xã Trà Giang
+W|51|Xã Nghĩa Giang
+W|51|Xã Sơn Hà
+W|51|Xã Sơn Hạ
+W|51|Xã Sơn Linh
+W|51|Xã Sơn Thủy
+W|51|Xã Sơn Kỳ
+W|51|Xã Sơn Tây Thượng
+W|51|Xã Sơn Tây
+W|51|Xã Sơn Tây Hạ
+W|51|Xã Sơn Mai
+W|51|Xã Minh Long
+W|51|Xã Nghĩa Hành
+W|51|Xã Phước Giang
+W|51|Xã Đình Cương
+W|51|Xã Thiện Tín
+W|51|Xã Mộ Đức
+W|51|Xã Long Phụng
+W|51|Xã Mỏ Cày
+W|51|Xã Lân Phong
+W|51|Phường Đức Phổ
+W|51|Phường Trà Câu
+W|51|Xã Nguyễn Nghiêm
+W|51|Xã Khánh Cường
+W|51|Phường Sa Huỳnh
+W|51|Xã Ba Tơ
+W|51|Xã Ba Vinh
+W|51|Xã Ba Động
+W|51|Xã Ba Dinh
+W|51|Xã Đặng Thùy Trâm
+W|51|Xã Ba Tô
+W|51|Xã Ba Vì
+W|51|Xã Ba Xa
+W|51|Đặc khu Lý Sơn
+W|51|Phường Đăk Cấm
+W|51|Phường Kon Tum
+W|51|Phường Đăk Bla
+W|51|Xã Ngọk Bay
+W|51|Xã Ia Chim
+W|51|Xã Đăk Rơ Wa
+W|51|Xã Đăk Pék
+W|51|Xã Đăk Plô
+W|51|Xã Xốp
+W|51|Xã Ngọc Linh
+W|51|Xã Đăk Long
+W|51|Xã Đăk Môn
+W|51|Xã Bờ Y
+W|51|Xã Dục Nông
+W|51|Xã Sa Loong
+W|51|Xã Đăk Tô
+W|51|Xã Đăk Sao
+W|51|Xã Đăk Tờ Kan
+W|51|Xã Tu Mơ Rông
+W|51|Xã Ngọk Tụ
+W|51|Xã Kon Đào
+W|51|Xã Măng Ri
+W|51|Xã Măng Bút
+W|51|Xã Măng Đen
+W|51|Xã Kon Plông
+W|51|Xã Đăk Rve
+W|51|Xã Đăk Kôi
+W|51|Xã Kon Braih
+W|51|Xã Đăk Hà
+W|51|Xã Đăk Pxi
+W|51|Xã Đăk Ui
+W|51|Xã Đăk Mar
+W|51|Xã Ngọk Réo
+W|51|Xã Sa Thầy
+W|51|Xã Rờ Kơi
+W|51|Xã Sa Bình
+W|51|Xã Ia Đal
+W|51|Xã Mô Rai
+W|51|Xã Ia Tơi
+W|51|Xã Ya Ly
+P|52|Gia Lai
+W|52|Phường Quy Nhơn Bắc
+W|52|Phường Quy Nhơn
+W|52|Phường Quy Nhơn Tây
+W|52|Phường Quy Nhơn Nam
+W|52|Phường Quy Nhơn Đông
+W|52|Xã Nhơn Châu
+W|52|Xã An Lão
+W|52|Xã An Vinh
+W|52|Xã An Toàn
+W|52|Xã An Hòa
+W|52|Phường Tam Quan
+W|52|Phường Bồng Sơn
+W|52|Phường Hoài Nhơn Bắc
+W|52|Phường Hoài Nhơn Tây
+W|52|Phường Hoài Nhơn
+W|52|Phường Hoài Nhơn Đông
+W|52|Phường Hoài Nhơn Nam
+W|52|Xã Hoài Ân
+W|52|Xã Ân Hảo
+W|52|Xã Vạn Đức
+W|52|Xã Ân Tường
+W|52|Xã Kim Sơn
+W|52|Xã Phù Mỹ
+W|52|Xã Bình Dương
+W|52|Xã Phù Mỹ Bắc
+W|52|Xã Phù Mỹ Đông
+W|52|Xã Phù Mỹ Tây
+W|52|Xã An Lương
+W|52|Xã Phù Mỹ Nam
+W|52|Xã Vĩnh Thạnh
+W|52|Xã Vĩnh Sơn
+W|52|Xã Vĩnh Thịnh
+W|52|Xã Vĩnh Quang
+W|52|Xã Tây Sơn
+W|52|Xã Bình Hiệp
+W|52|Xã Bình Khê
+W|52|Xã Bình An
+W|52|Xã Bình Phú
+W|52|Xã Phù Cát
+W|52|Xã Đề Gi
+W|52|Xã Hội Sơn
+W|52|Xã Hòa Hội
+W|52|Xã Cát Tiến
+W|52|Xã Xuân An
+W|52|Xã Ngô Mây
+W|52|Phường Bình Định
+W|52|Phường An Nhơn
+W|52|Phường An Nhơn Bắc
+W|52|Phường An Nhơn Đông
+W|52|Xã An Nhơn Tây
+W|52|Phường An Nhơn Nam
+W|52|Xã Tuy Phước
+W|52|Xã Tuy Phước Bắc
+W|52|Xã Tuy Phước Đông
+W|52|Xã Tuy Phước Tây
+W|52|Xã Vân Canh
+W|52|Xã Canh Liên
+W|52|Xã Canh Vinh
+W|52|Phường Diên Hồng
+W|52|Phường Pleiku
+W|52|Phường Thống Nhất
+W|52|Phường Hội Phú
+W|52|Xã Biển Hồ
+W|52|Phường An Phú
+W|52|Xã Gào
+W|52|Phường An Bình
+W|52|Phường An Khê
+W|52|Xã Cửu An
+W|52|Xã Kbang
+W|52|Xã Đak Rong
+W|52|Xã Sơn Lang
+W|52|Xã Krong
+W|52|Xã Tơ Tung
+W|52|Xã Kông Bơ La
+W|52|Xã Đak Đoa
+W|52|Xã Đak Sơmei
+W|52|Xã Kon Gang
+W|52|Xã Ia Băng
+W|52|Xã KDang
+W|52|Xã Chư Păh
+W|52|Xã Ia Khươl
+W|52|Xã Ia Ly
+W|52|Xã Ia Mơ
+W|52|Xã Ia Phí
+W|52|Xã Ia Grai
+W|52|Xã Ia Hrung
+W|52|Xã Ia Krái
+W|52|Xã Ia O
+W|52|Xã Ia Chia
+W|52|Xã Mang Yang
+W|52|Xã Ayun
+W|52|Xã Hra
+W|52|Xã Lơ Pang
+W|52|Xã Kon Chiêng
+W|52|Xã Kông Chro
+W|52|Xã Chư Krey
+W|52|Xã Ya Ma
+W|52|Xã SRó
+W|52|Xã Đăk Song
+W|52|Xã Chơ Long
+W|52|Xã Đức Cơ
+W|52|Xã Ia Krêl
+W|52|Xã Ia Dơk
+W|52|Xã Ia Dom
+W|52|Xã Ia Pnôn
+W|52|Xã Ia Nan
+W|52|Xã Chư Prông
+W|52|Xã Bàu Cạn
+W|52|Xã Ia Tôr
+W|52|Xã Ia Boòng
+W|52|Xã Ia Púch
+W|52|Xã Ia Pia
+W|52|Xã Ia Lâu
+W|52|Xã Chư Sê
+W|52|Xã Chư Pưh
+W|52|Xã Bờ Ngoong
+W|52|Xã Al Bá
+W|52|Xã Ia Hrú
+W|52|Xã Ia Ko
+W|52|Xã Ia Le
+W|52|Xã Đak Pơ
+W|52|Xã Ya Hội
+W|52|Xã Pờ Tó
+W|52|Xã Ia Pa
+W|52|Xã Ia Tul
+W|52|Xã Phú Thiện
+W|52|Phường Ayun Pa
+W|52|Xã Chư A Thai
+W|52|Xã Ia Hiao
+W|52|Xã Ia Rbol
+W|52|Xã Ia Sao
+W|52|Xã Phú Túc
+W|52|Xã Ia Dreh
+W|52|Xã Uar
+W|52|Xã Ia Rsai
+P|56|Khánh Hòa
+W|56|Phường Bắc Nha Trang
+W|56|Phường Nha Trang
+W|56|Phường Tây Nha Trang
+W|56|Phường Nam Nha Trang
+W|56|Phường Bắc Cam Ranh
+W|56|Phường Cam Ranh
+W|56|Phường Ba Ngòi
+W|56|Phường Cam Linh
+W|56|Xã Cam Hiệp
+W|56|Xã Cam Lâm
+W|56|Xã Cam An
+W|56|Xã Nam Cam Ranh
+W|56|Xã Vạn Ninh
+W|56|Xã Tu Bông
+W|56|Xã Đại Lãnh
+W|56|Xã Vạn Thắng
+W|56|Xã Vạn Hưng
+W|56|Phường Ninh Hòa
+W|56|Xã Bắc Ninh Hòa
+W|56|Xã Tây Ninh Hòa
+W|56|Xã Hòa Trí
+W|56|Phường Đông Ninh Hòa
+W|56|Xã Tân Định
+W|56|Phường Hòa Thắng
+W|56|Xã Nam Ninh Hòa
+W|56|Xã Khánh Vĩnh
+W|56|Xã Trung Khánh Vĩnh
+W|56|Xã Bắc Khánh Vĩnh
+W|56|Xã Tây Khánh Vĩnh
+W|56|Xã Nam Khánh Vĩnh
+W|56|Xã Diên Khánh
+W|56|Xã Diên Điền
+W|56|Xã Diên Lâm
+W|56|Xã Diên Thọ
+W|56|Xã Diên Lạc
+W|56|Xã Suối Hiệp
+W|56|Xã Suối Dầu
+W|56|Xã Khánh Sơn
+W|56|Xã Tây Khánh Sơn
+W|56|Xã Đông Khánh Sơn
+W|56|Đặc khu Trường Sa
+W|56|Phường Đô Vinh
+W|56|Phường Bảo An
+W|56|Phường Phan Rang
+W|56|Phường Đông Hải
+W|56|Xã Bác Ái Tây
+W|56|Xã Bác Ái
+W|56|Xã Bác Ái Đông
+W|56|Xã Ninh Sơn
+W|56|Xã Lâm Sơn
+W|56|Xã Mỹ Sơn
+W|56|Xã Anh Dũng
+W|56|Phường Ninh Chử
+W|56|Xã Công Hải
+W|56|Xã Vĩnh Hải
+W|56|Xã Thuận Bắc
+W|56|Xã Ninh Hải
+W|56|Xã Xuân Hải
+W|56|Xã Ninh Phước
+W|56|Xã Phước Hậu
+W|56|Xã Phước Dinh
+W|56|Xã Phước Hữu
+W|56|Xã Thuận Nam
+W|56|Xã Phước Hà
+W|56|Xã Cà Ná
+P|66|Đắk Lắk
+W|66|Phường Tuy Hòa
+W|66|Phường Bình Kiến
+W|66|Phường Sông Cầu
+W|66|Xã Xuân Lộc
+W|66|Xã Xuân Cảnh
+W|66|Xã Xuân Thọ
+W|66|Phường Xuân Đài
+W|66|Xã Đồng Xuân
+W|66|Xã Xuân Lãnh
+W|66|Xã Phú Mỡ
+W|66|Xã Xuân Phước
+W|66|Xã Tuy An Bắc
+W|66|Xã Tuy An Đông
+W|66|Xã Tuy An Tây
+W|66|Xã Ô Loan
+W|66|Xã Tuy An Nam
+W|66|Xã Sơn Hòa
+W|66|Xã Tây Sơn
+W|66|Xã Vân Hòa
+W|66|Xã Suối Trai
+W|66|Xã Sông Hinh
+W|66|Xã Đức Bình
+W|66|Xã Ea Bá
+W|66|Xã Ea Ly
+W|66|Phường Phú Yên
+W|66|Xã Sơn Thành
+W|66|Xã Tây Hòa
+W|66|Phường Đông Hòa
+W|66|Phường Hòa Hiệp
+W|66|Xã Hòa Thịnh
+W|66|Xã Hòa Mỹ
+W|66|Xã Hòa Xuân
+W|66|Xã Phú Hòa 2
+W|66|Xã Phú Hòa 1
+W|66|Phường Tân Lập
+W|66|Phường Buôn Ma Thuột
+W|66|Phường Thành Nhất
+W|66|Phường Tân An
+W|66|Phường Ea Kao
+W|66|Xã Hòa Phú
+W|66|Xã Ea Drăng
+W|66|Xã Ea H’Leo
+W|66|Xã Ea Hiao
+W|66|Xã Ea Wy
+W|66|Xã Ea Khăl
+W|66|Xã Ea Súp
+W|66|Xã Ia Lốp
+W|66|Xã Ea Rốk
+W|66|Xã Ia Rvê
+W|66|Xã Ea Bung
+W|66|Xã Buôn Đôn
+W|66|Xã Ea Wer
+W|66|Xã Ea Nuôl
+W|66|Xã Quảng Phú
+W|66|Xã Ea Kiết
+W|66|Xã Ea Tul
+W|66|Xã Cư M’gar
+W|66|Xã Ea M’Droh
+W|66|Xã Cuôr Đăng
+W|66|Phường Buôn Hồ
+W|66|Xã Krông Búk
+W|66|Xã Cư Pơng
+W|66|Xã Pơng Drang
+W|66|Xã Ea Drông
+W|66|Phường Cư Bao
+W|66|Xã Krông Năng
+W|66|Xã Dliê Ya
+W|66|Xã Tam Giang
+W|66|Xã Phú Xuân
+W|66|Xã Ea Kar
+W|66|Xã Ea Knốp
+W|66|Xã Ea Păl
+W|66|Xã Ea Ô
+W|66|Xã Cư Yang
+W|66|Xã M’Drắk
+W|66|Xã Cư Prao
+W|66|Xã Ea Riêng
+W|66|Xã Cư M’ta
+W|66|Xã Krông Á
+W|66|Xã Ea Trang
+W|66|Xã Krông Bông
+W|66|Xã Dang Kang
+W|66|Xã Hòa Sơn
+W|66|Xã Cư Pui
+W|66|Xã Yang Mao
+W|66|Xã Krông Pắc
+W|66|Xã Ea Kly
+W|66|Xã Ea Phê
+W|66|Xã Ea Knuếc
+W|66|Xã Tân Tiến
+W|66|Xã Vụ Bổn
+W|66|Xã Krông Ana
+W|66|Xã Ea Ning
+W|66|Xã Ea Ktur
+W|66|Xã Ea Na
+W|66|Xã Dray Bhăng
+W|66|Xã Dur Kmăl
+W|66|Xã Liên Sơn Lắk
+W|66|Xã Đắk Liêng
+W|66|Xã Đắk Phơi
+W|66|Xã Krông Nô
+W|66|Xã Nam Ka
+P|68|Lâm Đồng
+W|68|Phường Mũi Né
+W|68|Phường Phú Thủy
+W|68|Phường Hàm Thắng
+W|68|Phường Phan Thiết
+W|68|Phường Tiến Thành
+W|68|Phường Bình Thuận
+W|68|Xã Tuyên Quang
+W|68|Xã Liên Hương
+W|68|Xã Phan Rí Cửa
+W|68|Xã Tuy Phong
+W|68|Xã Vĩnh Hảo
+W|68|Xã Bắc Bình
+W|68|Xã Phan Sơn
+W|68|Xã Hải Ninh
+W|68|Xã Sông Lũy
+W|68|Xã Lương Sơn
+W|68|Xã Hồng Thái
+W|68|Xã Hòa Thắng
+W|68|Xã Hàm Thuận
+W|68|Xã La Dạ
+W|68|Xã Đông Giang
+W|68|Xã Hồng Sơn
+W|68|Xã Hàm Thuận Bắc
+W|68|Xã Hàm Liêm
+W|68|Xã Hàm Thuận Nam
+W|68|Xã Hàm Thạnh
+W|68|Xã Hàm Kiệm
+W|68|Xã Tân Lập
+W|68|Xã Tân Thành
+W|68|Xã Tánh Linh
+W|68|Xã Bắc Ruộng
+W|68|Xã Nghị Đức
+W|68|Xã Đồng Kho
+W|68|Xã Suối Kiết
+W|68|Xã Đức Linh
+W|68|Xã Hoài Đức
+W|68|Xã Nam Thành
+W|68|Xã Trà Tân
+W|68|Xã Tân Minh
+W|68|Phường Phước Hội
+W|68|Phường La Gi
+W|68|Xã Hàm Tân
+W|68|Xã Tân Hải
+W|68|Xã Sơn Mỹ
+W|68|Đặc khu Phú Quý
+W|68|Phường Bắc Gia Nghĩa
+W|68|Phường Nam Gia Nghĩa
+W|68|Xã Quảng Sơn
+W|68|Phường Đông Gia Nghĩa
+W|68|Xã Quảng Hòa
+W|68|Xã Quảng Khê
+W|68|Xã Tà Đùng
+W|68|Xã Cư Jút
+W|68|Xã Đắk Wil
+W|68|Xã Nam Dong
+W|68|Xã Đức Lập
+W|68|Xã Đắk Mil
+W|68|Xã Đắk Sắk
+W|68|Xã Thuận An
+W|68|Xã Krông Nô
+W|68|Xã Nam Đà
+W|68|Xã Nâm Nung
+W|68|Xã Quảng Phú
+W|68|Xã Đức An
+W|68|Xã Đắk Song
+W|68|Xã Thuận Hạnh
+W|68|Xã Trường Xuân
+W|68|Xã Kiến Đức
+W|68|Xã Quảng Trực
+W|68|Xã Tuy Đức
+W|68|Xã Quảng Tân
+W|68|Xã Nhân Cơ
+W|68|Xã Quảng Tín
+W|68|Phường Lâm Viên - Đà Lạt
+W|68|Phường Xuân Hương - Đà Lạt
+W|68|Phường Cam Ly - Đà Lạt
+W|68|Phường Xuân Trường - Đà Lạt
+W|68|Phường 2 Bảo Lộc
+W|68|Phường 1 Bảo Lộc
+W|68|Phường B'Lao
+W|68|Phường 3 Bảo Lộc
+W|68|Phường Lang Biang - Đà Lạt
+W|68|Xã Lạc Dương
+W|68|Xã Đam Rông 4
+W|68|Xã Nam Ban Lâm Hà
+W|68|Xã Đinh Văn Lâm Hà
+W|68|Xã Đam Rông 3
+W|68|Xã Đam Rông 2
+W|68|Xã Nam Hà Lâm Hà
+W|68|Xã Đam Rông 1
+W|68|Xã Phú Sơn Lâm Hà
+W|68|Xã Phúc Thọ Lâm Hà
+W|68|Xã Tân Hà Lâm Hà
+W|68|Xã Đơn Dương
+W|68|Xã D'Ran
+W|68|Xã Ka Đô
+W|68|Xã Quảng Lập
+W|68|Xã Đức Trọng
+W|68|Xã Hiệp Thạnh
+W|68|Xã Tân Hội
+W|68|Xã Ninh Gia
+W|68|Xã Tà Năng
+W|68|Xã Tà Hine
+W|68|Xã Di Linh
+W|68|Xã Đinh Trang Thượng
+W|68|Xã Gia Hiệp
+W|68|Xã Bảo Thuận
+W|68|Xã Hòa Ninh
+W|68|Xã Hòa Bắc
+W|68|Xã Sơn Điền
+W|68|Xã Bảo Lâm 1
+W|68|Xã Bảo Lâm 5
+W|68|Xã Bảo Lâm 4
+W|68|Xã Bảo Lâm 2
+W|68|Xã Bảo Lâm 3
+W|68|Xã Đạ Huoai
+W|68|Xã Đạ Huoai 2
+W|68|Xã Đạ Huoai 3
+W|68|Xã Đạ Tẻh
+W|68|Xã Đạ Tẻh 3
+W|68|Xã Đạ Tẻh 2
+W|68|Xã Cát Tiên
+W|68|Xã Cát Tiên 3
+W|68|Xã Cát Tiên 2
+P|75|Đồng Nai
+W|75|Phường Bình Phước
+W|75|Phường Đồng Xoài
+W|75|Phường Phước Long
+W|75|Phường Phước Bình
+W|75|Xã Bù Gia Mập
+W|75|Xã Đăk Ơ
+W|75|Xã Đa Kia
+W|75|Xã Bình Tân
+W|75|Xã Phú Riềng
+W|75|Xã Long Hà
+W|75|Xã Phú Trung
+W|75|Xã Phú Nghĩa
+W|75|Xã Lộc Ninh
+W|75|Xã Lộc Tấn
+W|75|Xã Lộc Thạnh
+W|75|Xã Lộc Quang
+W|75|Xã Lộc Thành
+W|75|Xã Lộc Hưng
+W|75|Xã Thiện Hưng
+W|75|Xã Hưng Phước
+W|75|Xã Tân Tiến
+W|75|Phường Bình Long
+W|75|Phường An Lộc
+W|75|Xã Tân Hưng
+W|75|Xã Minh Đức
+W|75|Xã Tân Quan
+W|75|Xã Tân Khai
+W|75|Xã Đồng Phú
+W|75|Xã Tân Lợi
+W|75|Xã Thuận Lợi
+W|75|Xã Đồng Tâm
+W|75|Xã Bù Đăng
+W|75|Xã Đak Nhau
+W|75|Xã Thọ Sơn
+W|75|Xã Bom Bo
+W|75|Xã Nghĩa Trung
+W|75|Xã Phước Sơn
+W|75|Phường Chơn Thành
+W|75|Phường Minh Hưng
+W|75|Xã Nha Bích
+W|75|Phường Trảng Dài
+W|75|Phường Hố Nai
+W|75|Phường Tam Hiệp
+W|75|Phường Long Bình
+W|75|Phường Trấn Biên
+W|75|Phường Biên Hòa
+W|75|Phường Long Khánh
+W|75|Phường Bình Lộc
+W|75|Phường Bảo Vinh
+W|75|Phường Xuân Lập
+W|75|Phường Hàng Gòn
+W|75|Xã Tân Phú
+W|75|Xã Đak Lua
+W|75|Xã Nam Cát Tiên
+W|75|Xã Tà Lài
+W|75|Xã Phú Lâm
+W|75|Xã Trị An
+W|75|Xã Phú Lý
+W|75|Xã Tân An
+W|75|Phường Tân Triều
+W|75|Xã Định Quán
+W|75|Xã Thanh Sơn
+W|75|Xã Phú Vinh
+W|75|Xã Phú Hòa
+W|75|Xã La Ngà
+W|75|Xã Trảng Bom
+W|75|Xã Bàu Hàm
+W|75|Xã Bình Minh
+W|75|Xã Hưng Thịnh
+W|75|Xã An Viễn
+W|75|Xã Thống Nhất
+W|75|Xã Gia Kiệm
+W|75|Xã Dầu Giây
+W|75|Xã Xuân Quế
+W|75|Xã Cẩm Mỹ
+W|75|Xã Xuân Đường
+W|75|Xã Xuân Đông
+W|75|Xã Sông Ray
+W|75|Xã Long Thành
+W|75|Phường Tam Phước
+W|75|Phường Phước Tân
+W|75|Phường Long Hưng
+W|75|Xã An Phước
+W|75|Xã Bình An
+W|75|Xã Long Phước
+W|75|Xã Phước Thái
+W|75|Xã Xuân Lộc
+W|75|Xã Xuân Bắc
+W|75|Xã Xuân Thành
+W|75|Xã Xuân Hòa
+W|75|Xã Xuân Phú
+W|75|Xã Xuân Định
+W|75|Xã Nhơn Trạch
+W|75|Xã Đại Phước
+W|75|Xã Phước An
+P|79|Thành phố Hồ Chí Minh
+W|79|Phường Thủ Dầu Một
+W|79|Phường Phú Lợi
+W|79|Phường Bình Dương
+W|79|Phường Phú An
+W|79|Phường Chánh Hiệp
+W|79|Xã Dầu Tiếng
+W|79|Xã Minh Thạnh
+W|79|Xã Long Hòa
+W|79|Xã Thanh An
+W|79|Phường Bến Cát
+W|79|Xã Trừ Văn Thố
+W|79|Xã Bàu Bàng
+W|79|Phường Chánh Phú Hòa
+W|79|Phường Long Nguyên
+W|79|Phường Tây Nam
+W|79|Phường Thới Hòa
+W|79|Phường Hòa Lợi
+W|79|Xã Phú Giáo
+W|79|Xã Phước Thành
+W|79|Xã An Long
+W|79|Xã Phước Hòa
+W|79|Phường Tân Uyên
+W|79|Phường Tân Khánh
+W|79|Xã Bắc Tân Uyên
+W|79|Xã Thường Tân
+W|79|Phường Vĩnh Tân
+W|79|Phường Bình Cơ
+W|79|Phường Tân Hiệp
+W|79|Phường Dĩ An
+W|79|Phường Tân Đông Hiệp
+W|79|Phường Đông Hòa
+W|79|Phường Lái Thiêu
+W|79|Phường Thuận Giao
+W|79|Phường An Phú
+W|79|Phường Thuận An
+W|79|Phường Bình Hòa
+W|79|Phường Vũng Tàu
+W|79|Phường Tam Thắng
+W|79|Phường Rạch Dừa
+W|79|Phường Phước Thắng
+W|79|Xã Long Sơn
+W|79|Phường Bà Rịa
+W|79|Phường Long Hương
+W|79|Phường Tam Long
+W|79|Xã Ngãi Giao
+W|79|Xã Xuân Sơn
+W|79|Xã Bình Giã
+W|79|Xã Châu Đức
+W|79|Xã Kim Long
+W|79|Xã Nghĩa Thành
+W|79|Xã Hồ Tràm
+W|79|Xã Xuyên Mộc
+W|79|Xã Bàu Lâm
+W|79|Xã Hòa Hội
+W|79|Xã Hòa Hiệp
+W|79|Xã Bình Châu
+W|79|Xã Long Điền
+W|79|Xã Long Hải
+W|79|Xã Đất Đỏ
+W|79|Xã Phước Hải
+W|79|Phường Phú Mỹ
+W|79|Phường Tân Hải
+W|79|Phường Tân Phước
+W|79|Phường Tân Thành
+W|79|Xã Châu Pha
+W|79|Đặc khu Côn Đảo
+W|79|Phường Tân Định
+W|79|Phường Sài Gòn
+W|79|Phường Bến Thành
+W|79|Phường Cầu Ông Lãnh
+W|79|Phường An Phú Đông
+W|79|Phường Thới An
+W|79|Phường Tân Thới Hiệp
+W|79|Phường Trung Mỹ Tây
+W|79|Phường Đông Hưng Thuận
+W|79|Phường Linh Xuân
+W|79|Phường Tam Bình
+W|79|Phường Hiệp Bình
+W|79|Phường Thủ Đức
+W|79|Phường Long Bình
+W|79|Phường Tăng Nhơn Phú
+W|79|Phường Phước Long
+W|79|Phường Long Phước
+W|79|Phường Long Trường
+W|79|Phường An Nhơn
+W|79|Phường An Hội Đông
+W|79|Phường An Hội Tây
+W|79|Phường Gò Vấp
+W|79|Phường Hạnh Thông
+W|79|Phường Thông Tây Hội
+W|79|Phường Bình Lợi Trung
+W|79|Phường Bình Quới
+W|79|Phường Bình Thạnh
+W|79|Phường Gia Định
+W|79|Phường Thạnh Mỹ Tây
+W|79|Phường Tân Sơn Nhất
+W|79|Phường Tân Sơn Hòa
+W|79|Phường Bảy Hiền
+W|79|Phường Tân Hòa
+W|79|Phường Tân Bình
+W|79|Phường Tân Sơn
+W|79|Phường Tây Thạnh
+W|79|Phường Tân Sơn Nhì
+W|79|Phường Phú Thọ Hòa
+W|79|Phường Phú Thạnh
+W|79|Phường Tân Phú
+W|79|Phường Đức Nhuận
+W|79|Phường Cầu Kiệu
+W|79|Phường Phú Nhuận
+W|79|Phường An Khánh
+W|79|Phường Bình Trưng
+W|79|Phường Cát Lái
+W|79|Phường Xuân Hòa
+W|79|Phường Nhiêu Lộc
+W|79|Phường Bàn Cờ
+W|79|Phường Hòa Hưng
+W|79|Phường Diên Hồng
+W|79|Phường Vườn Lài
+W|79|Phường Hòa Bình
+W|79|Phường Phú Thọ
+W|79|Phường Bình Thới
+W|79|Phường Minh Phụng
+W|79|Phường Xóm Chiếu
+W|79|Phường Khánh Hội
+W|79|Phường Vĩnh Hội
+W|79|Phường Chợ Quán
+W|79|Phường An Đông
+W|79|Phường Chợ Lớn
+W|79|Phường Phú Lâm
+W|79|Phường Bình Phú
+W|79|Phường Bình Tây
+W|79|Phường Bình Tiên
+W|79|Phường Chánh Hưng
+W|79|Phường Bình Đông
+W|79|Phường Phú Định
+W|79|Phường Bình Hưng Hòa
+W|79|Phường Bình Tân
+W|79|Phường Bình Trị Đông
+W|79|Phường Tân Tạo
+W|79|Phường An Lạc
+W|79|Phường Tân Hưng
+W|79|Phường Tân Thuận
+W|79|Phường Phú Thuận
+W|79|Phường Tân Mỹ
+W|79|Xã Tân An Hội
+W|79|Xã An Nhơn Tây
+W|79|Xã Nhuận Đức
+W|79|Xã Thái Mỹ
+W|79|Xã Phú Hòa Đông
+W|79|Xã Bình Mỹ
+W|79|Xã Củ Chi
+W|79|Xã Hóc Môn
+W|79|Xã Đông Thạnh
+W|79|Xã Xuân Thới Sơn
+W|79|Xã Bà Điểm
+W|79|Xã Tân Nhựt
+W|79|Xã Vĩnh Lộc
+W|79|Xã Tân Vĩnh Lộc
+W|79|Xã Bình Lợi
+W|79|Xã Bình Hưng
+W|79|Xã Hưng Long
+W|79|Xã Bình Chánh
+W|79|Xã Nhà Bè
+W|79|Xã Hiệp Phước
+W|79|Xã Cần Giờ
+W|79|Xã Bình Khánh
+W|79|Xã An Thới Đông
+W|79|Xã Thạnh An
+P|80|Tây Ninh
+W|80|Phường Tân Ninh
+W|80|Phường Bình Minh
+W|80|Xã Tân Biên
+W|80|Xã Tân Lập
+W|80|Xã Thạnh Bình
+W|80|Xã Trà Vong
+W|80|Xã Tân Châu
+W|80|Xã Tân Đông
+W|80|Xã Tân Hội
+W|80|Xã Tân Hòa
+W|80|Xã Tân Thành
+W|80|Xã Tân Phú
+W|80|Xã Dương Minh Châu
+W|80|Phường Ninh Thạnh
+W|80|Xã Cầu Khởi
+W|80|Xã Lộc Ninh
+W|80|Xã Châu Thành
+W|80|Xã Hảo Đước
+W|80|Xã Phước Vinh
+W|80|Xã Hòa Hội
+W|80|Xã Ninh Điền
+W|80|Phường Long Hoa
+W|80|Phường Thanh Điền
+W|80|Phường Hòa Thành
+W|80|Phường Gò Dầu
+W|80|Xã Thạnh Đức
+W|80|Xã Phước Thạnh
+W|80|Xã Truông Mít
+W|80|Phường Gia Lộc
+W|80|Xã Bến Cầu
+W|80|Xã Long Chữ
+W|80|Xã Long Thuận
+W|80|Phường Trảng Bàng
+W|80|Xã Hưng Thuận
+W|80|Xã Phước Chỉ
+W|80|Phường An Tịnh
+W|80|Phường Long An
+W|80|Phường Tân An
+W|80|Phường Khánh Hậu
+W|80|Xã Tân Hưng
+W|80|Xã Hưng Điền
+W|80|Xã Vĩnh Thạnh
+W|80|Xã Vĩnh Châu
+W|80|Xã Vĩnh Hưng
+W|80|Xã Khánh Hưng
+W|80|Xã Tuyên Bình
+W|80|Phường Kiến Tường
+W|80|Xã Bình Hiệp
+W|80|Xã Bình Hòa
+W|80|Xã Tuyên Thạnh
+W|80|Xã Mộc Hóa
+W|80|Xã Tân Thạnh
+W|80|Xã Nhơn Hòa Lập
+W|80|Xã Hậu Thạnh
+W|80|Xã Nhơn Ninh
+W|80|Xã Thạnh Hóa
+W|80|Xã Bình Thành
+W|80|Xã Thạnh Phước
+W|80|Xã Tân Tây
+W|80|Xã Đông Thành
+W|80|Xã Mỹ Quý
+W|80|Xã Đức Huệ
+W|80|Xã Hậu Nghĩa
+W|80|Xã Đức Hòa
+W|80|Xã An Ninh
+W|80|Xã Hiệp Hòa
+W|80|Xã Đức Lập
+W|80|Xã Mỹ Hạnh
+W|80|Xã Hòa Khánh
+W|80|Xã Bến Lức
+W|80|Xã Thạnh Lợi
+W|80|Xã Lương Hòa
+W|80|Xã Bình Đức
+W|80|Xã Mỹ Yên
+W|80|Xã Thủ Thừa
+W|80|Xã Mỹ Thạnh
+W|80|Xã Mỹ An
+W|80|Xã Tân Long
+W|80|Xã Tân Trụ
+W|80|Xã Nhựt Tảo
+W|80|Xã Vàm Cỏ
+W|80|Xã Cần Đước
+W|80|Xã Rạch Kiến
+W|80|Xã Long Cang
+W|80|Xã Mỹ Lệ
+W|80|Xã Tân Lân
+W|80|Xã Long Hựu
+W|80|Xã Cần Giuộc
+W|80|Xã Phước Lý
+W|80|Xã Mỹ Lộc
+W|80|Xã Phước Vĩnh Tây
+W|80|Xã Tân Tập
+W|80|Xã Tầm Vu
+W|80|Xã Vĩnh Công
+W|80|Xã Thuận Mỹ
+W|80|Xã An Lục Long
+P|82|Đồng Tháp
+W|82|Phường Đạo Thạnh
+W|82|Phường Mỹ Tho
+W|82|Phường Thới Sơn
+W|82|Phường Mỹ Phong
+W|82|Phường Trung An
+W|82|Phường Long Thuận
+W|82|Phường Gò Công
+W|82|Phường Bình Xuân
+W|82|Xã Tân Phước 1
+W|82|Xã Tân Phước 2
+W|82|Xã Hưng Thạnh
+W|82|Xã Tân Phước 3
+W|82|Xã Cái Bè
+W|82|Xã Hậu Mỹ
+W|82|Xã Mỹ Thiện
+W|82|Xã Hội Cư
+W|82|Xã Mỹ Đức Tây
+W|82|Xã Mỹ Lợi
+W|82|Xã Thanh Hưng
+W|82|Xã An Hữu
+W|82|Phường Mỹ Phước Tây
+W|82|Phường Thanh Hòa
+W|82|Phường Cai Lậy
+W|82|Xã Thạnh Phú
+W|82|Xã Mỹ Thành
+W|82|Xã Tân Phú
+W|82|Xã Bình Phú
+W|82|Phường Nhị Quý
+W|82|Xã Hiệp Đức
+W|82|Xã Long Tiên
+W|82|Xã Ngũ Hiệp
+W|82|Xã Châu Thành
+W|82|Xã Tân Hương
+W|82|Xã Long Hưng
+W|82|Xã Long Định
+W|82|Xã Bình Trưng
+W|82|Xã Vĩnh Kim
+W|82|Xã Kim Sơn
+W|82|Xã Chợ Gạo
+W|82|Xã Mỹ Tịnh An
+W|82|Xã Lương Hòa Lạc
+W|82|Xã Tân Thuận Bình
+W|82|Xã An Thạnh Thủy
+W|82|Xã Bình Ninh
+W|82|Xã Vĩnh Bình
+W|82|Xã Đồng Sơn
+W|82|Xã Phú Thành
+W|82|Xã Vĩnh Hựu
+W|82|Xã Long Bình
+W|82|Xã Tân Thới
+W|82|Xã Tân Phú Đông
+W|82|Xã Tân Hòa
+W|82|Xã Gia Thuận
+W|82|Xã Tân Đông
+W|82|Phường Sơn Qui
+W|82|Xã Tân Điền
+W|82|Xã Gò Công Đông
+W|82|Phường Cao Lãnh
+W|82|Phường Mỹ Ngãi
+W|82|Phường Mỹ Trà
+W|82|Phường Sa Đéc
+W|82|Xã Tân Hồng
+W|82|Xã Tân Hộ Cơ
+W|82|Xã Tân Thành
+W|82|Xã An Phước
+W|82|Phường An Bình
+W|82|Phường Hồng Ngự
+W|82|Xã Thường Phước
+W|82|Phường Thường Lạc
+W|82|Xã Long Khánh
+W|82|Xã Long Phú Thuận
+W|82|Xã Tràm Chim
+W|82|Xã Tam Nông
+W|82|Xã An Hòa
+W|82|Xã Phú Cường
+W|82|Xã An Long
+W|82|Xã Phú Thọ
+W|82|Xã Tháp Mười
+W|82|Xã Phương Thịnh
+W|82|Xã Trường Xuân
+W|82|Xã Mỹ Quí
+W|82|Xã Đốc Binh Kiều
+W|82|Xã Thanh Mỹ
+W|82|Xã Mỹ Thọ
+W|82|Xã Ba Sao
+W|82|Xã Phong Mỹ
+W|82|Xã Mỹ Hiệp
+W|82|Xã Bình Hàng Trung
+W|82|Xã Thanh Bình
+W|82|Xã Tân Long
+W|82|Xã Tân Thạnh
+W|82|Xã Bình Thành
+W|82|Xã Lấp Vò
+W|82|Xã Mỹ An Hưng
+W|82|Xã Tân Khánh Trung
+W|82|Xã Hòa Long
+W|82|Xã Tân Dương
+W|82|Xã Lai Vung
+W|82|Xã Phong Hòa
+W|82|Xã Phú Hựu
+W|82|Xã Tân Nhuận Đông
+W|82|Xã Tân Phú Trung
+P|86|Vĩnh Long
+W|86|Phường Phú Khương
+W|86|Phường An Hội
+W|86|Phường Sơn Đông
+W|86|Phường Bến Tre
+W|86|Xã Giao Long
+W|86|Xã Phú Túc
+W|86|Xã Tân Phú
+W|86|Phường Phú Tân
+W|86|Xã Tiên Thủy
+W|86|Xã Chợ Lách
+W|86|Xã Phú Phụng
+W|86|Xã Vĩnh Thành
+W|86|Xã Hưng Khánh Trung
+W|86|Xã Mỏ Cày
+W|86|Xã Phước Mỹ Trung
+W|86|Xã Tân Thành Bình
+W|86|Xã Đồng Khởi
+W|86|Xã Nhuận Phú Tân
+W|86|Xã An Định
+W|86|Xã Thành Thới
+W|86|Xã Hương Mỹ
+W|86|Xã Giồng Trôm
+W|86|Xã Lương Hòa
+W|86|Xã Lương Phú
+W|86|Xã Châu Hòa
+W|86|Xã Phước Long
+W|86|Xã Tân Hào
+W|86|Xã Hưng Nhượng
+W|86|Xã Bình Đại
+W|86|Xã Phú Thuận
+W|86|Xã Lộc Thuận
+W|86|Xã Châu Hưng
+W|86|Xã Thạnh Trị
+W|86|Xã Thạnh Phước
+W|86|Xã Thới Thuận
+W|86|Xã Ba Tri
+W|86|Xã Mỹ Chánh Hòa
+W|86|Xã Bảo Thạnh
+W|86|Xã Tân Xuân
+W|86|Xã An Ngãi Trung
+W|86|Xã An Hiệp
+W|86|Xã Tân Thủy
+W|86|Xã Thạnh Phú
+W|86|Xã Quới Điền
+W|86|Xã Đại Điền
+W|86|Xã Thạnh Hải
+W|86|Xã An Qui
+W|86|Xã Thạnh Phong
+W|86|Phường Trà Vinh
+W|86|Phường Nguyệt Hóa
+W|86|Phường Long Đức
+W|86|Xã Càng Long
+W|86|Xã An Trường
+W|86|Xã Tân An
+W|86|Xã Bình Phú
+W|86|Xã Nhị Long
+W|86|Xã Cầu Kè
+W|86|Xã An Phú Tân
+W|86|Xã Phong Thạnh
+W|86|Xã Tam Ngãi
+W|86|Xã Tiểu Cần
+W|86|Xã Hùng Hòa
+W|86|Xã Tập Ngãi
+W|86|Xã Tân Hòa
+W|86|Xã Châu Thành
+W|86|Xã Song Lộc
+W|86|Phường Hòa Thuận
+W|86|Xã Hưng Mỹ
+W|86|Xã Hòa Minh
+W|86|Xã Long Hòa
+W|86|Xã Cầu Ngang
+W|86|Xã Mỹ Long
+W|86|Xã Vinh Kim
+W|86|Xã Nhị Trường
+W|86|Xã Hiệp Mỹ
+W|86|Xã Trà Cú
+W|86|Xã Tập Sơn
+W|86|Xã Lưu Nghiệp Anh
+W|86|Xã Hàm Giang
+W|86|Xã Đại An
+W|86|Xã Đôn Châu
+W|86|Xã Long Hiệp
+W|86|Phường Duyên Hải
+W|86|Xã Long Thành
+W|86|Phường Trường Long Hòa
+W|86|Xã Long Hữu
+W|86|Xã Ngũ Lạc
+W|86|Xã Long Vĩnh
+W|86|Xã Đông Hải
+W|86|Phường Long Châu
+W|86|Phường Phước Hậu
+W|86|Phường Tân Ngãi
+W|86|Xã An Bình
+W|86|Phường Thanh Đức
+W|86|Phường Tân Hạnh
+W|86|Xã Long Hồ
+W|86|Xã Phú Quới
+W|86|Xã Nhơn Phú
+W|86|Xã Bình Phước
+W|86|Xã Cái Nhum
+W|86|Xã Tân Long Hội
+W|86|Xã Trung Thành
+W|86|Xã Quới An
+W|86|Xã Quới Thiện
+W|86|Xã Trung Hiệp
+W|86|Xã Trung Ngãi
+W|86|Xã Hiếu Phụng
+W|86|Xã Hiếu Thành
+W|86|Xã Tam Bình
+W|86|Xã Cái Ngang
+W|86|Xã Hòa Hiệp
+W|86|Xã Song Phú
+W|86|Xã Ngãi Tứ
+W|86|Phường Cái Vồn
+W|86|Phường Bình Minh
+W|86|Xã Tân Lược
+W|86|Xã Mỹ Thuận
+W|86|Xã Tân Quới
+W|86|Phường Đông Thành
+W|86|Xã Trà Ôn
+W|86|Xã Hòa Bình
+W|86|Xã Trà Côn
+W|86|Xã Vĩnh Xuân
+W|86|Xã Lục Sĩ Thành
+P|91|An Giang
+W|91|Phường Bình Đức
+W|91|Phường Mỹ Thới
+W|91|Phường Long Xuyên
+W|91|Xã Mỹ Hòa Hưng
+W|91|Phường Châu Đốc
+W|91|Phường Vĩnh Tế
+W|91|Xã An Phú
+W|91|Xã Khánh Bình
+W|91|Xã Nhơn Hội
+W|91|Xã Phú Hữu
+W|91|Xã Vĩnh Hậu
+W|91|Phường Tân Châu
+W|91|Phường Long Phú
+W|91|Xã Vĩnh Xương
+W|91|Xã Tân An
+W|91|Xã Châu Phong
+W|91|Xã Phú Tân
+W|91|Xã Chợ Vàm
+W|91|Xã Phú Lâm
+W|91|Xã Hòa Lạc
+W|91|Xã Phú An
+W|91|Xã Bình Thạnh Đông
+W|91|Xã Châu Phú
+W|91|Xã Mỹ Đức
+W|91|Xã Vĩnh Thạnh Trung
+W|91|Xã Thạnh Mỹ Tây
+W|91|Xã Bình Mỹ
+W|91|Phường Thới Sơn
+W|91|Phường Chi Lăng
+W|91|Phường Tịnh Biên
+W|91|Xã An Cư
+W|91|Xã Núi Cấm
+W|91|Xã Tri Tôn
+W|91|Xã Ba Chúc
+W|91|Xã Vĩnh Gia
+W|91|Xã Ô Lâm
+W|91|Xã Cô Tô
+W|91|Xã An Châu
+W|91|Xã Cần Đăng
+W|91|Xã Vĩnh An
+W|91|Xã Bình Hòa
+W|91|Xã Vĩnh Hanh
+W|91|Xã Chợ Mới
+W|91|Xã Long Điền
+W|91|Xã Cù Lao Giêng
+W|91|Xã Nhơn Mỹ
+W|91|Xã Long Kiến
+W|91|Xã Hội An
+W|91|Xã Thoại Sơn
+W|91|Xã Phú Hòa
+W|91|Xã Óc Eo
+W|91|Xã Tây Phú
+W|91|Xã Vĩnh Trạch
+W|91|Xã Định Mỹ
+W|91|Phường Rạch Giá
+W|91|Phường Vĩnh Thông
+W|91|Phường Tô Châu
+W|91|Phường Hà Tiên
+W|91|Xã Tiên Hải
+W|91|Xã Kiên Lương
+W|91|Xã Hòa Điền
+W|91|Xã Vĩnh Điều
+W|91|Xã Giang Thành
+W|91|Xã Sơn Hải
+W|91|Xã Hòn Nghệ
+W|91|Xã Hòn Đất
+W|91|Xã Bình Sơn
+W|91|Xã Bình Giang
+W|91|Xã Sơn Kiên
+W|91|Xã Mỹ Thuận
+W|91|Xã Tân Hiệp
+W|91|Xã Tân Hội
+W|91|Xã Thạnh Đông
+W|91|Xã Châu Thành
+W|91|Xã Thạnh Lộc
+W|91|Xã Bình An
+W|91|Xã Giồng Riềng
+W|91|Xã Thạnh Hưng
+W|91|Xã Ngọc Chúc
+W|91|Xã Hòa Hưng
+W|91|Xã Long Thạnh
+W|91|Xã Hòa Thuận
+W|91|Xã Gò Quao
+W|91|Xã Định Hòa
+W|91|Xã Vĩnh Hòa Hưng
+W|91|Xã Vĩnh Tuy
+W|91|Xã An Biên
+W|91|Xã Tây Yên
+W|91|Xã Đông Thái
+W|91|Xã Vĩnh Hòa
+W|91|Xã An Minh
+W|91|Xã Đông Hòa
+W|91|Xã U Minh Thượng
+W|91|Xã Tân Thạnh
+W|91|Xã Đông Hưng
+W|91|Xã Vân Khánh
+W|91|Xã Vĩnh Phong
+W|91|Xã Vĩnh Bình
+W|91|Xã Vĩnh Thuận
+W|91|Đặc khu Phú Quốc
+W|91|Đặc khu Thổ Châu
+W|91|Đặc khu Kiên Hải
+P|92|Thành phố Cần Thơ
+W|92|Phường Cái Khế
+W|92|Phường Ninh Kiều
+W|92|Phường Tân An
+W|92|Phường An Bình
+W|92|Phường Ô Môn
+W|92|Phường Thới Long
+W|92|Phường Phước Thới
+W|92|Phường Bình Thủy
+W|92|Phường Thới An Đông
+W|92|Phường Long Tuyền
+W|92|Phường Cái Răng
+W|92|Phường Hưng Phú
+W|92|Phường Thốt Nốt
+W|92|Phường Tân Lộc
+W|92|Phường Trung Nhứt
+W|92|Phường Thuận Hưng
+W|92|Xã Thạnh An
+W|92|Xã Vĩnh Thạnh
+W|92|Xã Vĩnh Trinh
+W|92|Xã Thạnh Quới
+W|92|Xã Thạnh Phú
+W|92|Xã Trung Hưng
+W|92|Xã Thới Lai
+W|92|Xã Cờ Đỏ
+W|92|Xã Thới Hưng
+W|92|Xã Đông Hiệp
+W|92|Xã Đông Thuận
+W|92|Xã Trường Thành
+W|92|Xã Trường Xuân
+W|92|Xã Phong Điền
+W|92|Xã Trường Long
+W|92|Xã Nhơn Ái
+W|92|Phường Vị Thanh
+W|92|Phường Vị Tân
+W|92|Xã Hỏa Lựu
+W|92|Phường Ngã Bảy
+W|92|Xã Tân Hòa
+W|92|Xã Trường Long Tây
+W|92|Xã Thạnh Xuân
+W|92|Xã Châu Thành
+W|92|Xã Đông Phước
+W|92|Xã Phú Hữu
+W|92|Xã Hòa An
+W|92|Xã Hiệp Hưng
+W|92|Xã Tân Bình
+W|92|Xã Thạnh Hòa
+W|92|Phường Đại Thành
+W|92|Xã Phụng Hiệp
+W|92|Xã Phương Bình
+W|92|Xã Tân Phước Hưng
+W|92|Xã Vị Thủy
+W|92|Xã Vĩnh Thuận Đông
+W|92|Xã Vĩnh Tường
+W|92|Xã Vị Thanh 1
+W|92|Phường Long Mỹ
+W|92|Phường Long Bình
+W|92|Phường Long Phú 1
+W|92|Xã Vĩnh Viễn
+W|92|Xã Lương Tâm
+W|92|Xã Xà Phiên
+W|92|Phường Sóc Trăng
+W|92|Phường Phú Lợi
+W|92|Xã Kế Sách
+W|92|Xã An Lạc Thôn
+W|92|Xã Phong Nẫm
+W|92|Xã Thới An Hội
+W|92|Xã Nhơn Mỹ
+W|92|Xã Đại Hải
+W|92|Xã Mỹ Tú
+W|92|Xã Phú Tâm
+W|92|Xã Hồ Đắc Kiện
+W|92|Xã Long Hưng
+W|92|Xã Thuận Hòa
+W|92|Xã Mỹ Hương
+W|92|Xã An Ninh
+W|92|Xã Mỹ Phước
+W|92|Xã An Thạnh
+W|92|Xã Cù Lao Dung
+W|92|Xã Long Phú
+W|92|Xã Đại Ngãi
+W|92|Xã Trường Khánh
+W|92|Xã Tân Thạnh
+W|92|Xã Trần Đề
+W|92|Xã Liêu Tú
+W|92|Xã Lịch Hội Thượng
+W|92|Phường Mỹ Xuyên
+W|92|Xã Tài Văn
+W|92|Xã Thạnh Thới An
+W|92|Xã Nhu Gia
+W|92|Xã Hòa Tú
+W|92|Xã Ngọc Tố
+W|92|Xã Gia Hòa
+W|92|Phường Ngã Năm
+W|92|Xã Tân Long
+W|92|Phường Mỹ Quới
+W|92|Xã Phú Lộc
+W|92|Xã Lâm Tân
+W|92|Xã Vĩnh Lợi
+W|92|Phường Vĩnh Châu
+W|92|Phường Khánh Hòa
+W|92|Xã Vĩnh Hải
+W|92|Phường Vĩnh Phước
+W|92|Xã Lai Hòa
+P|96|Cà Mau
+W|96|Phường Bạc Liêu
+W|96|Phường Vĩnh Trạch
+W|96|Phường Hiệp Thành
+W|96|Xã Hồng Dân
+W|96|Xã Ninh Quới
+W|96|Xã Vĩnh Lộc
+W|96|Xã Ninh Thạnh Lợi
+W|96|Xã Phước Long
+W|96|Xã Vĩnh Phước
+W|96|Xã Vĩnh Thanh
+W|96|Xã Phong Hiệp
+W|96|Xã Hòa Bình
+W|96|Xã Châu Thới
+W|96|Xã Vĩnh Lợi
+W|96|Xã Hưng Hội
+W|96|Xã Vĩnh Mỹ
+W|96|Xã Vĩnh Hậu
+W|96|Phường Giá Rai
+W|96|Phường Láng Tròn
+W|96|Xã Phong Thạnh
+W|96|Xã Gành Hào
+W|96|Xã Đông Hải
+W|96|Xã Long Điền
+W|96|Xã An Trạch
+W|96|Xã Định Thành
+W|96|Phường An Xuyên
+W|96|Phường Lý Văn Lâm
+W|96|Phường Tân Thành
+W|96|Phường Hòa Thành
+W|96|Xã Nguyễn Phích
+W|96|Xã U Minh
+W|96|Xã Khánh An
+W|96|Xã Khánh Lâm
+W|96|Xã Thới Bình
+W|96|Xã Biển Bạch
+W|96|Xã Trí Phải
+W|96|Xã Tân Lộc
+W|96|Xã Hồ Thị Kỷ
+W|96|Xã Trần Văn Thời
+W|96|Xã Sông Đốc
+W|96|Xã Đá Bạc
+W|96|Xã Khánh Bình
+W|96|Xã Khánh Hưng
+W|96|Xã Cái Nước
+W|96|Xã Lương Thế Trân
+W|96|Xã Tân Hưng
+W|96|Xã Hưng Mỹ
+W|96|Xã Đầm Dơi
+W|96|Xã Tạ An Khương
+W|96|Xã Trần Phán
+W|96|Xã Tân Thuận
+W|96|Xã Quách Phẩm
+W|96|Xã Thanh Tùng
+W|96|Xã Tân Tiến
+W|96|Xã Năm Căn
+W|96|Xã Đất Mới
+W|96|Xã Tam Giang
+W|96|Xã Cái Đôi Vàm
+W|96|Xã Phú Mỹ
+W|96|Xã Phú Tân
+W|96|Xã Nguyễn Việt Khái
+W|96|Xã Tân Ân
+W|96|Xã Phan Ngọc Hiển
+W|96|Xã Đất Mũi

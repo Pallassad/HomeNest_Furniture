@@ -1,0 +1,14 @@
+<%-- Thẻ 1 bài viết, dùng chung cho trang chủ (mục Cảm hứng), danh sách bài và mục
+     "Bài viết khác". Cần biến p (Post) và st (varStatus của c:forEach). --%>
+<a class="tile" href="${ctx}/posts/${p.slug}">
+    <div class="pic ratio-11 post-c${st.index % 4}">
+        <c:choose>
+            <c:when test="${not empty p.thumbnail}"><img src="${fn:startsWith(p.thumbnail, '/') ? ctx : ''}<c:out value='${p.thumbnail}'/>" alt="" loading="lazy"></c:when>
+            <c:otherwise><svg viewBox="0 0 600 600" aria-hidden="true"><use href="#${st.index % 2 == 0 ? 'lounge' : 'shelf'}" x="150" y="140" width="300" height="340"/></svg></c:otherwise>
+        </c:choose>
+    </div>
+    <div class="cap">
+        <div class="t"><c:out value="${p.title}"/></div>
+        <div class="d"><fmt:message key="posts.meta"><fmt:param value="${p.publishedAtText}"/><fmt:param value="${p.readMinutes}"/></fmt:message></div>
+    </div>
+</a>

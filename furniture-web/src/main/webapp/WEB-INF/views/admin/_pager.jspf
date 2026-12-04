@@ -1,0 +1,28 @@
+<%-- Chân bảng có phân trang (F2, F3, F4 – Nguyễn Văn Đăng).
+     Trang gọi đặt trước khi include: ${result} (PageResult) và ${baseUrl} (đường dẫn đã có dấu ?, dựng bằng <c:url> kèm bộ lọc). --%>
+<div class="tfoot">
+    <span>
+        <c:choose>
+            <c:when test="${result.total == 0}"><fmt:message key="users.noResults"/></c:when>
+            <c:otherwise><fmt:message key="users.showing"><fmt:param value="${result.offset + 1}"/><fmt:param value="${result.offset + fn:length(result.items)}"/><fmt:param value="${result.total}"/></fmt:message></c:otherwise>
+        </c:choose>
+    </span>
+    <c:if test="${result.totalPages > 1}">
+        <nav class="pager" aria-label="<fmt:message key='users.pagination'/>">
+            <c:choose>
+                <c:when test="${result.hasPrev}"><a class="pg" href="${baseUrl}&amp;page=${result.page - 1}" aria-label="<fmt:message key='users.previousPage'/>">‹</a></c:when>
+                <c:otherwise><span class="pg off">‹</span></c:otherwise>
+            </c:choose>
+            <c:forEach var="p" begin="1" end="${result.totalPages}">
+                <c:choose>
+                    <c:when test="${p == result.page}"><span class="pg on" aria-current="page">${p}</span></c:when>
+                    <c:otherwise><a class="pg" href="${baseUrl}&amp;page=${p}">${p}</a></c:otherwise>
+                </c:choose>
+            </c:forEach>
+            <c:choose>
+                <c:when test="${result.hasNext}"><a class="pg" href="${baseUrl}&amp;page=${result.page + 1}" aria-label="<fmt:message key='catalog.nextPage'/>">›</a></c:when>
+                <c:otherwise><span class="pg off">›</span></c:otherwise>
+            </c:choose>
+        </nav>
+    </c:if>
+</div>

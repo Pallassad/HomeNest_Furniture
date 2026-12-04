@@ -1,0 +1,100 @@
+/* Thiết kế phòng 3D (Claude, 04/12) – trang /room-planner.
+   Dùng thêm .wrap, .btn, .input, .acc-head có sẵn trong home.css.
+   Khung 3D: mọi phần tử đặt tại gốc .rp-stage (transform-origin 0 0),
+   vị trí / góc quay do room-planner.js ghi vào style. 1px = 1cm trước khi co giãn. */
+.rp { padding-top: 28px; padding-bottom: 64px; }
+.rp-warn { background: #fdecea; color: var(--danger); padding: 10px 14px; border-radius: 8px; margin: 0 0 14px; }
+.rp-layout { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
+.rp-views { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; min-width: 0; }
+
+/* ---------- Cột trái ---------- */
+.rp-side { display: flex; flex-direction: column; gap: 14px; }
+.rp-box { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.rp-box h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; }
+.rp-box p { margin: 8px 0 0; }
+.rp-size { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rp-size label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.rp-size .input { height: 40px; width: 100%; min-width: 0; }
+.rp-size .btn { grid-column: 1 / -1; height: 40px; }
+.rp-corners { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+               margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+.rp-corners .btn:disabled { opacity: .45; }
+.rp-sm { height: 34px; padding: 0 14px; font-size: 13px; }
+.rp-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.rp-sel-name { margin: 0 0 10px !important; font-weight: 500; }
+.rp-range { display: flex; flex-direction: column; gap: 6px; font-size: 13px; margin-bottom: 10px; }
+.rp-range input { width: 100%; accent-color: var(--ink); }
+.rp-zrow { display: grid; grid-template-columns: 1fr 84px; gap: 8px; align-items: center; }
+.rp-zrow .input { height: 34px; padding: 0 8px; }
+.rp-box > .input { width: 100%; height: 40px; }
+.rp-results, .rp-items { list-style: none; margin: 10px 0; padding: 0; display: flex; flex-direction: column;
+                         gap: 6px; max-height: 380px; overflow: auto; }
+.rp-results li, .rp-items li { display: grid; grid-template-columns: 48px 1fr auto; gap: 10px; align-items: center;
+                               padding: 6px; border-radius: 8px; }
+.rp-items li { grid-template-columns: 48px 1fr auto auto; cursor: pointer; }
+.rp-items li:hover { background: var(--soft); }
+.rp-items li.on { background: var(--soft); box-shadow: inset 0 0 0 1px var(--ink); }
+.rp-results li.small, .rp-items li.rp-empty { display: block; }
+.rp-results img, .rp-items img, .rp-noimg { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; background: var(--soft); }
+.rp-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rp-meta b { font-weight: 500; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.rp-var { font: inherit; font-size: 12px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; max-width: 100%; }
+.rp-out { color: var(--tomato); font-style: normal; }
+.rp-ic { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); font-size: 15px; line-height: 1; }
+.rp-ic:hover { background: #fff; border-color: var(--ink); }
+
+/* ---------- Khung xem ---------- */
+.rp-view { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; min-width: 0; }
+.rp-view header { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 10px 14px;
+                  border-bottom: 1px solid var(--line); min-height: 56px; }
+.rp-view header .rp-row { margin-left: auto; }
+
+/* Mặt bằng 2D (SVG). Nét dùng non-scaling-stroke để luôn mảnh như nhau khi phóng to */
+.rp-plan { display: block; width: 100%; height: 540px; touch-action: none; user-select: none; background: #fbfaf8; }
+.rp-bg { fill: url(#rpGrid); }
+.rp-grid { fill: none; stroke: #e7e3dc; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.rp-floor2d { fill: rgba(217, 199, 168, .45); }
+.rp-wall2d { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.rp-hit { stroke: transparent; cursor: move; }
+.rp-hit:hover { stroke: rgba(217, 87, 59, .25); }
+.rp-v { fill: #fff; stroke: var(--tomato); stroke-width: 2; vector-effect: non-scaling-stroke; cursor: grab; }
+.rp-v:hover, .rp-v.on { fill: var(--tomato); }
+.rp-wall2d.on { stroke: var(--tomato); stroke-width: 6; }
+.rp-len { fill: var(--grey); text-anchor: middle; dominant-baseline: middle; pointer-events: none; font-family: var(--sans); }
+.rp-it { cursor: move; }
+.rp-it rect { fill: #fff; stroke: #555; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.rp-it image { opacity: .9; }
+.rp-it .rp-front { stroke: var(--tomato); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.rp-it.on rect { stroke: var(--tomato); stroke-width: 3; }
+.rp-zlab { fill: var(--ink); text-anchor: middle; dominant-baseline: middle; font-family: var(--sans); font-weight: 600;
+           paint-order: stroke; stroke: #fff; stroke-width: 3px; pointer-events: none; }
+
+/* Khung 3D (CSS 3D) */
+.rp-3d { position: relative; height: 540px; overflow: hidden; perspective: 1800px; perspective-origin: 50% 30%;
+         background: linear-gradient(#f7f6f3, #e6e2da); touch-action: none; cursor: grab; user-select: none; }
+.rp-3d:active { cursor: grabbing; }
+.rp-stage { position: absolute; left: 50%; top: 55%; width: 0; height: 0; transform-style: preserve-3d; }
+.rp-stage > div, .rp-f { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; }
+.rp-box3d { width: 0; height: 0; transform-style: preserve-3d; }
+.rp-floor { background-color: #d8c6a6;
+            background-image: linear-gradient(rgba(0, 0, 0, .07) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 0, 0, .07) 1px, transparent 1px);
+            background-size: 50px 50px; }
+.rp-wall, .rp-wall-out, .rp-f { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rp-wall { border: 2px solid rgba(0, 0, 0, .08); }
+.rp-wall-out { background: rgba(255, 255, 255, .05); border: 2px solid rgba(20, 20, 20, .22); }
+.rp-f { background: #fbfaf7 center / contain no-repeat; border: 1px solid rgba(0, 0, 0, .18);
+        display: grid; place-items: center; overflow: hidden; }
+.rp-f.noimg { background-color: #cdbfa8; }
+.rp-f span { font-size: 14px; font-weight: 600; text-align: center; padding: 4px; color: #3b3326; }
+.rp-f.f-left, .rp-f.f-right { filter: brightness(.82); }
+.rp-f.f-back { filter: brightness(.9); }
+.rp-f.f-top { background-image: none !important; background-color: #ebe6dd; }
+.rp-box3d.on .rp-f { border: 3px solid var(--tomato); }
+.rp-shadow { background: rgba(0, 0, 0, .16); filter: blur(6px); }
+
+@media (max-width: 1280px) { .rp-views { grid-template-columns: 1fr; } }
+@media (max-width: 900px) {
+    .rp-layout { grid-template-columns: 1fr; }
+    .rp-plan, .rp-3d { height: 420px; }
+}

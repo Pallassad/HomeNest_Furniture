@@ -1,0 +1,31 @@
+<%-- Thanh trên khu quản trị.
+     Trang gọi đặt trước khi include:
+       <c:set var="crumb" value="Người dùng"/>                     (bắt buộc)
+       <c:set var="crumbHref" value="/admin/users"/>                (khi có cấp con)
+       <c:set var="crumbSub" value="Sửa"/>                          (cấp con) --%>
+<header class="top">
+    <button type="button" class="ib menu-mobile" id="mnavBtn" aria-label="<fmt:message key='topbar.openMenu'/>"><svg class="ic"><use href="#i-panel-left"/></svg></button>
+    <button type="button" class="ib collapse-btn" id="collapseBtn" aria-label="<fmt:message key='topbar.collapseMenu'/>"><svg class="ic"><use href="#i-panel-left"/></svg></button>
+
+    <nav class="crumb" aria-label="<fmt:message key='topbar.breadcrumb'/>">
+        <a class="hide-s" href="${ctx}/admin"><fmt:message key="common.admin"/></a>
+        <svg class="ic sm hide-s"><use href="#i-chevron-right"/></svg>
+        <c:choose>
+            <c:when test="${not empty crumbSub}">
+                <a href="${ctx}${crumbHref}"><c:out value="${crumb}"/></a>
+                <svg class="ic sm"><use href="#i-chevron-right"/></svg>
+                <b><c:out value="${crumbSub}"/></b>
+            </c:when>
+            <c:otherwise><b><c:out value="${crumb}"/></b></c:otherwise>
+        </c:choose>
+    </nav>
+
+    <button type="button" class="search" id="openCmd"><svg class="ic"><use href="#i-search"/></svg><span><fmt:message key="topbar.quickFindPagesActions"/></span><kbd>Ctrl K</kbd></button>
+
+    <div class="top-r">
+        <%@ include file="/WEB-INF/views/common/lang-switch.jspf" %>
+        <button type="button" class="btn pri" data-pop="createPop"><svg class="ic"><use href="#i-plus"/></svg><span class="hide-s"><fmt:message key="topbar.create"/></span></button>
+        <button type="button" class="ib hide-s js-coming-soon" data-feature="<fmt:message key='topbar.userGuide'/>" title="<fmt:message key='topbar.help'/>" aria-label="<fmt:message key='topbar.help'/>"><svg class="ic"><use href="#i-circle-help"/></svg></button>
+        <button type="button" class="ib" title="<fmt:message key='common.notifications'/>" aria-label="<fmt:message key='common.notifications'/>" data-pop="notifPop"><svg class="ic"><use href="#i-bell"/></svg></button>
+    </div>
+</header>

@@ -1,0 +1,6 @@
+<%-- <head> chung cho KHU QUẢN TRỊ --%>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link href="${ctx}/assets/css/fonts.css" rel="stylesheet">
+<link href="${ctx}/assets/css/admin.css" rel="stylesheet">
