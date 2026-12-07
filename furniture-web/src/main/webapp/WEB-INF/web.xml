@@ -47,6 +47,9 @@
         <!-- Trang cá nhân: chỉ cần đăng nhập, mọi vai trò -->
         <url-pattern>/account</url-pattern>
         <url-pattern>/account/*</url-pattern>
+        <!-- Vòng quay may mắn: phải đăng nhập mới quay được -->
+        <url-pattern>/events</url-pattern>
+        <url-pattern>/events/*</url-pattern>
     </filter-mapping>
 
     <!-- Mọi JSP dùng UTF-8 và tự nạp thư viện thẻ JSTL -->

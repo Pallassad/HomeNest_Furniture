@@ -5,6 +5,11 @@
 //  Author			:	Nguyen Ngoc Tuong Vy
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Nguyen Van Dang
+//  Edit date		:	07/12/2026
+//  Content			:	parseTime chuyen sang TextUtil.parseDateTime
+//  ChangedSign		:	@dang
 
 package com.furniture.service;
 
@@ -18,7 +23,6 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -171,11 +175,11 @@ public class BannerService implements BannerServiceLocal {
 		if (order == null) {
 			errors.put("sortOrder", "error.banner.sortOrder");
 		}
-		LocalDateTime start = parseTime(form.getStartAt());
+		LocalDateTime start = TextUtil.parseDateTime(form.getStartAt());
 		if (start == null) {
 			errors.put("startAt", "error.banner.startAt");
 		}
-		LocalDateTime end = parseTime(form.getEndAt());
+		LocalDateTime end = TextUtil.parseDateTime(form.getEndAt());
 		if (form.getEndAt() != null && end == null) {
 			errors.put("endAt", "error.banner.endAt");
 		} else if (end != null && start != null && !end.isAfter(start)) {
@@ -208,23 +212,6 @@ public class BannerService implements BannerServiceLocal {
 			int n = Integer.parseInt(s);
 			return n >= 0 && n <= MAX_ORDER ? n : null;
 		} catch (NumberFormatException e) {
-			return null;
-		}
-	}
-
-	/**
-	 * Đọc thời điểm dạng "yyyy-MM-ddTHH:mm" (ô datetime-local).
-	 * @author Nguyen Ngoc Tuong Vy
-	 * @param s chuỗi thời điểm
-	 * @return thời điểm, hoặc null nếu trống / sai
-	 */
-	private static LocalDateTime parseTime(String s) {
-		if (s == null) {
-			return null;
-		}
-		try {
-			return LocalDateTime.parse(s).withSecond(0).withNano(0);
-		} catch (DateTimeParseException e) {
 			return null;
 		}
 	}

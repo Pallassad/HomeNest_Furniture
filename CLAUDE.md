@@ -3,9 +3,11 @@
 > File này ghi lại **những gì đã làm trong project** và **cách dùng đa ngôn ngữ VI | EN**, để cả nhóm (và Claude ở phiên sau) nắm nhanh.
 > Hướng dẫn cài đặt / chạy xem `README.md`.
 > **Đặc tả đầy đủ đề tài, 12 chức năng, luồng xử lý, hợp đồng EJB và việc còn lại: `HomeNest_Spec.md`. Đọc file đó trước khi code.**
-> Cập nhật lần cuối: 04/12/2026.
+> Cập nhật lần cuối: 07/12/2026.
 
 @HomeNest_Spec.md
+
+> ⚠️ **TRƯỚC KHI NỘP BÀI / DEMO CHÍNH THỨC:** đổi `EventServiceLocal.UNLIMITED_SPINS` từ `true` về **`false`** (file `furniture-ejb/src/main/java/com/furniture/service/EventServiceLocal.java`), rồi Clean and Build lại. Đang để `true` cho dễ test: khách quay vòng quay may mắn không giới hạn, trang `/events` hiện dải "Chế độ thử". Để `false` thì mỗi khách chỉ quay 1 lần / sự kiện.
 
 ---
 
@@ -135,6 +137,7 @@
 | **F4** Phiếu nhập `/admin/stock-receipts`: lập nháp, sửa, duyệt (ADMIN, cộng kho), hủy, in phiếu | ✅ (Đăng) |
 | **F2** Trang khách `/products` (tìm, lọc danh mục / không gian / phong cách / giá, phân trang), chi tiết `/products/{slug}`, khối Hàng mới về trên trang chủ | ✅ (Đăng) |
 | Thiết kế phòng 3D `/room-planner` (vẽ phòng, đặt sản phẩm đúng kích thước, lưu trên trình duyệt) | ✅ (Claude 04/12, chạy thử giao diện bằng Chrome không đầu với dữ liệu giả; chưa chạy trên GlassFish) |
+| Sự kiện vòng quay may mắn: quản trị `/admin/events` (chỉ ADMIN), khách đã đăng nhập quay tại `/events` | ✅ (Đăng 07/12, biên dịch + chạy thử giao diện bằng Chrome không đầu; chưa chạy trên GlassFish) |
 | F2 Combo theo không gian, nút Thêm vào giỏ (chờ F6) | ⏳ Chưa làm (Đăng) |
 | F5–F7 (Nhật) | ⏳ Chưa có code |
 | F8, F9, F10 đánh giá, F12 (Huy) | ⏳ Chưa làm. Thứ tự dự kiến: F9 → F8 → F10 đánh giá + F12 |
@@ -144,6 +147,22 @@
 ---
 
 ## 2. Nhật ký thay đổi
+
+### 07/12/2026 – Ghép vòng quay may mắn vào main (Huy)
+- Bản của Đăng làm trên đúng `main` (`c5973e9`), không có file nào bị sửa đè; ghép nguyên phần của Đăng. Biên dịch toàn bộ `furniture-ejb` + `furniture-web` bằng javac với bản giả API Jakarta EE: không lỗi.
+- Giữ `UNLIMITED_SPINS = true` để test; **nhớ đổi về `false` trước khi nộp** (xem ghi chú đầu file và mục 5).
+- Còn chờ F5: phần thưởng đang là mã dùng chung (`LUCKY5`...), người không quay vẫn gõ được mã. Khi F5 có `CouponService.issuePersonal` thì đổi sang phát mã cá nhân cho người trúng.
+
+### 07/12/2026 – Sự kiện vòng quay may mắn (Nguyễn Văn Đăng)
+- **CSDL** (3 bảng mới, tổng 38): `events` (tên, mô tả, thời gian, bật/tắt), `event_prizes` (2–8 ô quà / sự kiện; `coupon_id` trỏ mã giảm giá có sẵn, `NULL` = ô "Chúc may mắn"; `weight` 1–1000 = tỉ lệ trúng tương đối; xóa theo sự kiện), `event_spins` (lượt quay; `UNIQUE (event_id, user_id)` = mỗi khách 1 lượt / sự kiện; chép `prize_label` để sửa ô quà không làm sai lịch sử). CSDL cũ: chạy **`database/Patch_0712_SuKien.sql`** (chạy lại nhiều lần không sao) – tạo 3 bảng + 5 mã mẫu `LUCKY5`, `LUCKY10`, `LUCKY200K`, `LUCKY500K`, `LUCKY1TR` (hạn 90 ngày từ lúc chạy) + 1 sự kiện mẫu đang chạy tới 31/01/2027 (6 ô, tổng tỉ lệ 100). Muốn thử quay lại: `DELETE FROM event_spins;`.
+- **Quản trị `/admin/events`** (chỉ ADMIN, AuthFilter chặn STAFF; menu Bán hàng → Sự kiện vòng quay): danh sách (ô quà kèm mã và % trúng, số lượt quay, trạng thái dùng chung `banners.state.*`), thêm / sửa (8 dòng ô quà cố định, dòng trống bỏ qua; chữ trên ô để trống thì lấy mã), bật / tắt, xóa (chỉ khi chưa ai quay – `error.event.hasSpins`).
+- **Khách `/events`** (phải đăng nhập: thêm `/events`, `/events/*` vào `AuthFilter` như vùng `/account`; link *Vòng quay may mắn* trên header máy tính + điện thoại, *Phần thưởng của tôi* trong menu tài khoản): mỗi sự kiện đang chạy là 1 thẻ có vòng quay SVG; bấm Quay gửi `POST /events/spin` (JSON). **Server chọn ô trúng** (`SecureRandom` theo `weight`, bỏ ô có mã đã tắt / hết hạn / hết lượt), JS chỉ quay hình tới đúng ô rồi hiện mã + nút Chép mã. Bảng *Phần thưởng của tôi* liệt kê mọi lượt quay. Bấm 2 lần cùng lúc: lượt sau vướng `uq_es_event_user` → "Bạn đã quay sự kiện này rồi".
+- **Hiệu ứng** (bổ sung 07/12): đèn viền nháy (quay thì nháy nhanh, trúng thì sáng vàng), kim nảy + tiếng "tách" mỗi lần 1 ô qua đỉnh (đọc góc quay bằng `requestAnimationFrame`), ô trúng nhấp nháy, pháo giấy (canvas) + chuông khi trúng mã, nút Quay "thở", kết quả bật lên. Âm thanh tạo bằng Web Audio (không có file). Chỉ nhóm ô quà xoay, viền + đèn đứng yên; góc quay cộng dồn nên quay nhiều lần vẫn đúng chiều.
+- **Sửa 07/12:** vòng quay không còn bỏ qua animation khi máy bật *giảm chuyển động* (Windows tắt "Animation effects" là Chrome báo `prefers-reduced-motion`, vòng quay xong ngay chưa tới 1 giây). Kết thúc lượt quay bằng `transitionend` của đúng `transform`, có hẹn giờ dự phòng; `wheel.jsp` nạp `event.css?v=3`, `lucky-wheel.js?v=3` để trình duyệt không dùng bản cũ trong cache.
+- **ĐANG TEST – quay không giới hạn:** `EventServiceLocal.UNLIMITED_SPINS = true`. Lượt mới xóa rồi thay lượt cũ của khách trong sự kiện đó (vẫn giữ `uq_es_event_user`), trang hiện dải "Chế độ thử" và nút *Quay lại*. **Nộp bài / chạy thật: đổi thành `false`.** (+2 khóa i18n `event.again`, `event.testMode`.)
+- Mã trúng chỉ là mã giảm giá thường trong bảng `coupons`; áp mã khi đặt hàng là việc của F5 (`CouponService` vẫn là bản khung).
+- `TextUtil.parseDateTime` (mới, gom `parseTime` của `BannerService`).
+- File mới: `entity/Event`, `EventPrize`, `EventSpin`; `dto/EventForm`; `service/EventService(Local)`; `web/controller/EventServlet`, `admin/AdminEventServlet`; `views/event/wheel.jsp`, `views/admin/events/list.jsp`, `form.jsp`; `assets/js/lucky-wheel.js`, `assets/css/event.css`; `database/Patch_0712_SuKien.sql`. File sửa: `FurnitureShop.sql`, `persistence.xml`, `TextUtil`, `BannerService`, `AuthFilter`, `web.xml`, `admin/_sidebar.jspf`, `admin/_icons.jspf` (icon `i-gift`), `common/site-header.jspf`, 2 file i18n (+79 khóa `event.*`, `events.*`, `error.event.*`, `nav.events`; 1250 khóa mỗi file, 2 file khớp).
 
 ### 04/12/2026 – Thiết kế phòng 3D cho khách (Claude)
 - **Trang mới `/room-planner`** (không cần đăng nhập, mục *Thiết kế phòng 3D* trên header máy tính + điện thoại):
@@ -390,6 +409,8 @@ try {
 
 ## 5. Giới hạn và việc còn lại
 
+- **Trước khi nộp bài: đổi `EventServiceLocal.UNLIMITED_SPINS` về `false`** (đang `true` để test vòng quay không giới hạn).
+- Vòng quay may mắn phát mã giảm giá dùng chung (`LUCKY5`...), ai biết mã cũng dùng được; chờ F5 có phát mã cá nhân.
 - **Dữ liệu trong CSDL không tự song ngữ.** Họ tên, tên sản phẩm, bài viết vẫn giữ nguyên như đã nhập. Ví dụ tài khoản Admin có họ tên là "Quản trị viên", nên bản tiếng Anh hiện "Hello, Quản trị viên". Muốn song ngữ dữ liệu phải thêm cột (`name_en`…), đây là việc lớn và không bắt buộc cho đồ án.
 - Ngày giờ vẫn hiển thị `dd/MM/yyyy HH:mm` ở cả 2 ngôn ngữ (`User.getCreatedAtText()`).
 - Enum `Role` / `UserStatus` vẫn giữ `label` tiếng Việt cho code Java cũ, nhưng JSP đã dùng khóa `role.*` / `status.*`.
