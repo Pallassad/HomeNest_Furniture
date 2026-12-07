@@ -11,10 +11,18 @@
 //  Edit date		:	03/12/2026
 //  Content			:	Them slugify, isSafeUrl (F10, dung chung)
 //  ChangedSign		:	@vy
+//---------------------------- EDIT2 ---------------------------//
+//  Editor			:	Nguyen Van Dang
+//  Edit date		:	07/12/2026
+//  Content			:	Them parseDateTime (gom ban chep o BannerService,
+//						dung chung cho EventService)
+//  ChangedSign		:	@dang
 
 package com.furniture.util;
 
 import java.text.Normalizer;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -130,5 +138,22 @@ public final class TextUtil {
 		}
 		return allowLocal && url.startsWith("/") && !url.startsWith("//")
 				&& !url.startsWith("/\\");
+	}
+
+	/**
+	 * Đọc thời điểm dạng "yyyy-MM-ddTHH:mm" (ô datetime-local), bỏ giây.
+	 * @author Nguyen Van Dang
+	 * @param s chuỗi đã cắt khoảng trắng
+	 * @return thời điểm, hoặc null nếu trống / sai
+	 */
+	public static LocalDateTime parseDateTime(String s) {
+		if (s == null) {
+			return null;
+		}
+		try {
+			return LocalDateTime.parse(s).withSecond(0).withNano(0);
+		} catch (DateTimeParseException e) {
+			return null;
+		}
 	}
 }

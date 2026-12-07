@@ -11,6 +11,12 @@
 //  Edit date		:	03/12/2026
 //  Content			:	Banner trang chu (F10) chi danh cho ADMIN
 //  ChangedSign		:	@vy
+//---------------------------- EDIT2 ---------------------------//
+//  Editor			:	Nguyen Van Dang
+//  Edit date		:	07/12/2026
+//  Content			:	Vong quay /events: chi can dang nhap;
+//						/admin/events chi danh cho ADMIN
+//  ChangedSign		:	@dang
 
 package com.furniture.web.filter;
 
@@ -34,10 +40,11 @@ import java.nio.charset.StandardCharsets;
 /**
  * Bảo vệ khu /admin/* và /account/*:
  *  - Chưa đăng nhập -> chuyển tới /login, đăng nhập xong quay lại đúng trang.
- *  - /account, /account/*: chỉ cần đăng nhập, mọi vai trò đều vào được.
+ *  - /account, /account/*, /events, /events/*: chỉ cần đăng nhập, mọi
+ *    vai trò đều vào được.
  *  - /admin/*: CUSTOMER -> 403.
- *  - /admin/users/*, /admin/showrooms/*, /admin/banners/* chỉ dành cho
- *    ADMIN (STAFF -> 403).
+ *  - /admin/users/*, /admin/showrooms/*, /admin/banners/*,
+ *    /admin/events/* chỉ dành cho ADMIN (STAFF -> 403).
  * @author Nhom 6
  */
 public class AuthFilter implements Filter {
@@ -68,8 +75,10 @@ public class AuthFilter implements Filter {
 					+ URLEncoder.encode(next, StandardCharsets.UTF_8));
 			return;
 		}
+		// @dang: thêm vòng quay /events (khách nào cũng vào được)
 		boolean accountArea = path.equals("/account")
-				|| path.startsWith("/account/");
+				|| path.startsWith("/account/")
+				|| path.equals("/events") || path.startsWith("/events/");
 		if (!accountArea && !user.isCanAccessAdmin()) {
 			forbid(req, resp, I18n.t(req, "error.403.noAdminAccess"));
 			return;
@@ -78,7 +87,8 @@ public class AuthFilter implements Filter {
 		// @vy: thêm /admin/banners
 		boolean adminOnly = path.startsWith("/admin/users")
 				|| path.startsWith("/admin/showrooms")
-				|| path.startsWith("/admin/banners");
+				|| path.startsWith("/admin/banners")
+				|| path.startsWith("/admin/events");
 		if (adminOnly && !user.isAdmin()) {
 			forbid(req, resp, I18n.t(req, "error.403.adminOnly"));
 			return;

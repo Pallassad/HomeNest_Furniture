@@ -1,7 +1,7 @@
 /* =====================================================================
    HOMENEST – CSDL SQL Server (2019 / 2022 / 2025)
    Đồ án Java EE – Nhóm 6 – CUSC Mekong Delta Aptech
-   35 bảng + ràng buộc + 3 tài khoản mẫu
+   38 bảng + ràng buộc + 3 tài khoản mẫu
    Cập nhật 30/11/2026:
      - addresses bỏ cột district (địa chỉ 2 cấp Tỉnh/Thành -> Phường/Xã)
      - Thêm chức năng 11: Đặt lịch Showroom & khảo sát tại nhà
@@ -12,6 +12,10 @@
      - product_variants: cột dimensions (chữ) tách thành length_cm,
        width_cm, height_cm (số nguyên, cm) cho không gian 3D.
        CSDL cũ: chạy Patch_0412_KichThuoc.sql để chuyển dữ liệu.
+   Cập nhật 07/12/2026:
+     - Thêm sự kiện vòng quay may mắn (events, event_prizes,
+       event_spins). CSDL cũ: chạy Patch_0712_SuKien.sql (có cả
+       mã giảm giá + sự kiện mẫu để thử).
    ---------------------------------------------------------------------
    Cách chạy: mở bằng SSMS / Azure Data Studio, bấm Execute (F5).
    Quy ước:
@@ -769,6 +773,55 @@ CREATE INDEX ix_posts_status      ON posts(status, published_at DESC);
 GO
 
 /* =====================================================================
+   SỰ KIỆN – VÒNG QUAY MAY MẮN (thêm 07/12/2026)
+   Admin tạo sự kiện gồm 2–8 ô quà; mỗi ô gắn 1 mã giảm giá có sẵn
+   (coupon_id) hoặc để NULL = ô "Chúc may mắn lần sau".
+   Khách đã đăng nhập quay 1 lần / sự kiện (uq_es_event_user).
+   ===================================================================== */
+
+-- 36. events
+CREATE TABLE events (
+    id           BIGINT IDENTITY(1,1) PRIMARY KEY,
+    title        NVARCHAR(200)   NOT NULL,
+    description  NVARCHAR(1000)  NULL,
+    start_at     DATETIME2       NOT NULL,
+    end_at       DATETIME2       NOT NULL,
+    is_active    BIT             NOT NULL DEFAULT 1,
+    created_at   DATETIME2       NOT NULL DEFAULT SYSDATETIME(),
+    updated_at   DATETIME2       NOT NULL DEFAULT SYSDATETIME(),
+    CONSTRAINT ck_events_time CHECK (end_at > start_at)
+);
+GO
+
+-- 37. event_prizes (ô quà trên vòng quay; weight = tỉ lệ trúng tương đối)
+CREATE TABLE event_prizes (
+    id         BIGINT IDENTITY(1,1) PRIMARY KEY,
+    event_id   BIGINT         NOT NULL,
+    coupon_id  BIGINT         NULL,                     -- NULL = không trúng
+    label      NVARCHAR(100)  NOT NULL,
+    weight     INT            NOT NULL DEFAULT 10,
+    CONSTRAINT fk_ep_event  FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
+    CONSTRAINT fk_ep_coupon FOREIGN KEY (coupon_id) REFERENCES coupons(id),
+    CONSTRAINT ck_ep_weight CHECK (weight BETWEEN 1 AND 1000)
+);
+GO
+
+-- 38. event_spins (lượt quay; chép nhãn ô quà để admin sửa ô quà không mất lịch sử)
+CREATE TABLE event_spins (
+    id           BIGINT IDENTITY(1,1) PRIMARY KEY,
+    event_id     BIGINT         NOT NULL,
+    user_id      BIGINT         NOT NULL,
+    coupon_id    BIGINT         NULL,                   -- NULL = không trúng
+    prize_label  NVARCHAR(100)  NOT NULL,
+    spun_at      DATETIME2      NOT NULL DEFAULT SYSDATETIME(),
+    CONSTRAINT uq_es_event_user UNIQUE (event_id, user_id),
+    CONSTRAINT fk_es_event  FOREIGN KEY (event_id)  REFERENCES events(id),
+    CONSTRAINT fk_es_user   FOREIGN KEY (user_id)   REFERENCES users(id),
+    CONSTRAINT fk_es_coupon FOREIGN KEY (coupon_id) REFERENCES coupons(id)
+);
+GO
+
+/* =====================================================================
    DỮ LIỆU MẪU – 3 TÀI KHOẢN
    Mật khẩu đã băm BCrypt (cost 10, tiền tố $2a$ tương thích jBCrypt)
      Admin / Admin123   → vai trò ADMIN
@@ -797,5 +850,5 @@ GO
 
 -- Kiểm tra nhanh
 SELECT id, username, email, role, status FROM users;
-SELECT COUNT(*) AS so_bang FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE';  -- kỳ vọng 35
+SELECT COUNT(*) AS so_bang FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE';  -- kỳ vọng 38
 GO

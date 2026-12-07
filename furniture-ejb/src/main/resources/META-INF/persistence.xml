@@ -21,6 +21,9 @@
         <class>com.furniture.entity.ComboItem</class>
         <class>com.furniture.entity.Coupon</class>
         <class>com.furniture.entity.CouponUsage</class>
+        <class>com.furniture.entity.Event</class>
+        <class>com.furniture.entity.EventPrize</class>
+        <class>com.furniture.entity.EventSpin</class>
         <class>com.furniture.entity.Order</class>
         <class>com.furniture.entity.OrderItem</class>
         <class>com.furniture.entity.PasswordResetToken</class>
