@@ -41,7 +41,7 @@
                             <a href="${ctx}/account/addresses"><fmt:message key="header.addressBook"/></a>
                             <a href="${ctx}/account/appointments"><fmt:message key="account.nav.appointments"/></a>
                             <a href="${ctx}/events"><fmt:message key="event.mine"/></a>
-                            <button type="button" class="js-coming-soon" data-feature="<fmt:message key='header.myOrders'/>"><fmt:message key="header.myOrders"/></button>
+                            <a href="${ctx}/account/orders"><fmt:message key="header.myOrders"/></a>
                             <button type="button" class="js-coming-soon" data-feature="<fmt:message key='header.consultationHistory'/>"><fmt:message key="header.consultationHistory"/></button>
                             <hr>
                             <form action="${ctx}/logout" method="post">
@@ -52,7 +52,8 @@
                     </div>
                 </c:otherwise>
             </c:choose>
-            <button type="button" class="js-coming-soon" data-feature="<fmt:message key='header.cart'/>"><fmt:message key="header.cart0"/></button>
+            <%-- @nhat: giỏ hàng (F6); cartCount do CartCountFilter / CartServlet ghi --%>
+            <a href="${ctx}/cart"><c:choose><c:when test="${empty sessionScope.cartCount}"><fmt:message key="header.cart"/></c:when><c:otherwise><fmt:message key="header.cartN"><fmt:param value="${sessionScope.cartCount}"/></fmt:message></c:otherwise></c:choose></a>
         </div>
     </div>
 

@@ -1,10 +1,11 @@
 <%-- Chi tiết sản phẩm cho khách (F2 – Nguyễn Văn Đăng). Chỉ hiện biến thể đang bán.
-     Chọn biến thể thì product.js đổi giá, SKU, kích thước, tình trạng kho. Nút Thêm vào giỏ chờ F6 (Nhật). --%>
+     Chọn biến thể thì product.js đổi giá, SKU, kích thước, tình trạng kho. @nhat 08/12: nút Thêm vào giỏ gửi form #pdCart tới /cart/add (F6). --%>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
     <%@ include file="/WEB-INF/views/common/head.jspf" %>
     <link href="${ctx}/assets/css/catalog.css" rel="stylesheet">
+    <link href="${ctx}/assets/css/shop.css" rel="stylesheet">
     <title><c:out value="${product.name}"/> · Homenest</title>
 </head>
 <body>
@@ -12,6 +13,7 @@
 <%@ include file="/WEB-INF/views/common/site-header.jspf" %>
 
 <main class="wrap shop">
+    <%@ include file="/WEB-INF/views/common/flash.jspf" %>
     <nav class="pd-crumb small grey" aria-label="<fmt:message key='topbar.breadcrumb'/>">
         <a class="u" href="${ctx}/products"><fmt:message key="common.products"/></a>
         <c:if test="${not empty product.category.parent}"> / <a class="u" href="${ctx}/products?categoryId=${product.category.parent.id}"><c:out value="${product.category.parent.name}"/></a></c:if>
@@ -53,7 +55,7 @@
                     <c:if test="${v.active}">
                         <fmt:formatNumber var="vPrice" value="${v.price}" maxFractionDigits="0"/>
                         <label class="pd-opt">
-                            <input type="radio" name="variant" value="${v.id}" ${v.id == first.id ? 'checked' : ''}
+                            <input type="radio" name="variant" form="pdCart" value="${v.id}" ${v.id == first.id ? 'checked' : ''}
                                    data-price="${vPrice} ₫" data-sku="<c:out value='${v.sku}'/>" data-stock="${v.stock}"
                                    data-dims="<c:out value='${v.dimensions}'/>"
                                    data-length="${v.lengthCm}" data-width="${v.widthCm}" data-height="${v.heightCm}">
@@ -68,7 +70,13 @@
             </p>
 
             <div class="pd-actions">
-                <button type="button" class="btn btn-ink js-coming-soon" data-feature="<fmt:message key='header.cart'/>"><fmt:message key="home.addCart"/></button>
+                <form id="pdCart" action="${ctx}/cart/add" method="post" class="pd-cart">
+                    <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+                    <input type="hidden" name="back" value="/products/<c:out value='${product.slug}'/>">
+                    <label class="sr-only" for="pdQty"><fmt:message key="cart.qty"/></label>
+                    <input type="number" id="pdQty" name="qty" value="1" min="1" max="99" class="input pd-qty">
+                    <button type="submit" class="btn btn-ink"><fmt:message key="home.addCart"/></button>
+                </form>
                 <a class="btn btn-line" href="${ctx}/appointments/new"><fmt:message key="shop.bookVisit"/></a>
             </div>
 

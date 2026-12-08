@@ -1,0 +1,93 @@
+/* Giỏ hàng, thanh toán, đơn hàng của tôi (F5, F6, F7 – Nguyễn Sĩ Minh Nhật).
+   Dùng chung biến màu của home.css. */
+
+/* Nút thêm vào giỏ trên trang sản phẩm */
+.pd-cart { display: flex; gap: 10px; }
+.pd-qty { width: 84px; text-align: center; }
+
+/* Khung trang */
+.cart-page { max-width: 1200px; margin: 0 auto; padding-top: 32px; padding-bottom: 72px; }
+.cart-page h1 { font-weight: 500; font-size: clamp(28px, 3vw, 36px); letter-spacing: -.03em; margin: 0 0 20px; }
+.cart-page > .alert { margin-bottom: 16px; }
+.cart-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: clamp(20px, 3vw, 40px); align-items: start; }
+
+/* Dòng hàng */
+.cart-lines { display: grid; gap: 12px; }
+.cart-line { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 16px; align-items: center;
+             border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.cart-line.bad { border-color: var(--danger); }
+.cart-thumb { width: 84px; height: 84px; border-radius: 10px; background: var(--soft); overflow: hidden; display: grid; place-items: center; }
+.cart-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.cart-name { font-weight: 500; }
+.cart-name a:hover { text-decoration: underline; }
+.cart-sub { display: block; font-size: 13px; color: var(--grey); margin-top: 2px; }
+.cart-warn { display: block; font-size: 13px; color: var(--danger); margin-top: 4px; }
+.cart-right { display: grid; justify-items: end; gap: 8px; }
+.cart-right b { font-weight: 500; }
+.cart-qty { display: flex; gap: 6px; align-items: center; }
+.cart-qty .input { width: 72px; height: 38px; text-align: center; }
+.cart-qty .btn { height: 38px; padding: 0 12px; font-size: 13px; }
+.cart-del { background: none; border: 0; padding: 0; color: var(--grey); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
+.cart-del:hover { color: var(--danger); }
+
+/* Khối tổng tiền */
+.cart-sum { background: var(--soft); border-radius: 16px; padding: 22px; position: sticky; top: 88px; display: grid; gap: 14px; }
+.cart-sum h2 { margin: 0; font-size: 17px; font-weight: 500; }
+.sum-rows { margin: 0; display: grid; gap: 8px; }
+.sum-rows div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.sum-rows dt { color: var(--grey); }
+.sum-rows dd { margin: 0; text-align: right; }
+.sum-rows .total { border-top: 1px solid #d9d7d1; padding-top: 10px; font-size: 17px; }
+.sum-rows .total dt { color: var(--ink); }
+.sum-rows .total dd { font-weight: 600; }
+.sum-note { font-size: 13px; color: var(--grey); margin: 0; }
+.sum-err { font-size: 13px; color: var(--danger); margin: 0; }
+
+/* Trang thanh toán */
+.co-block { border: 1px solid var(--line); border-radius: 16px; padding: clamp(16px, 2.5vw, 24px); margin-bottom: 16px; }
+.co-block h2 { margin: 0 0 14px; font-size: 18px; font-weight: 500; }
+.co-options { display: grid; gap: 10px; }
+.co-opt { display: flex; gap: 12px; align-items: flex-start; border: 1px solid #cfcfcf; border-radius: 12px; padding: 14px; cursor: pointer; }
+.co-opt:has(input:checked) { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.co-opt input { width: 18px; height: 18px; accent-color: var(--ink); margin: 2px 0 0; flex-shrink: 0; }
+.co-opt b { display: block; font-weight: 500; }
+.co-opt small { display: block; color: var(--grey); font-size: 13px; margin-top: 2px; }
+.co-opt.off { opacity: .55; cursor: not-allowed; }
+.co-coupon { display: flex; gap: 8px; }
+.co-coupon .input { flex: 1; text-transform: uppercase; height: 44px; }
+.co-coupon .btn { height: 44px; }
+.co-items { display: grid; gap: 8px; font-size: 14px; }
+.co-items div { display: flex; justify-content: space-between; gap: 12px; }
+
+/* Đơn hàng của tôi */
+.ord-list { display: grid; gap: 12px; }
+.ord-card { border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 10px; }
+.ord-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ord-top .mono { font-family: ui-monospace, Consolas, monospace; font-weight: 600; letter-spacing: .02em; }
+.ord-st { font-size: 12.5px; border-radius: 20px; padding: 3px 10px; background: var(--soft); }
+.ord-PENDING .ord-st { background: #fdf3dc; color: #5c4307; }
+.ord-CONFIRMED .ord-st, .ord-SHIPPING .ord-st { background: var(--ink); color: #fff; }
+.ord-DELIVERED .ord-st, .ord-RETURNED .ord-st { background: #e8f3ea; color: #174d23; }
+.ord-CANCELLED .ord-st, .ord-RETURN_REQUESTED .ord-st { background: #fbeceb; color: #7a1d17; }
+.ord-meta { display: flex; gap: 8px 20px; flex-wrap: wrap; font-size: 14px; color: var(--grey); }
+.ord-meta b { color: var(--ink); font-weight: 500; }
+.ord-items { display: grid; gap: 10px; }
+.ord-item { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 10px; font-size: 14px; }
+.ord-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.ord-steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 18px; padding: 0; list-style: none; font-size: 13px; }
+.ord-steps li { padding: 6px 12px; border-radius: 20px; background: var(--soft); color: var(--grey); }
+.ord-steps li.done { background: var(--ink); color: #fff; }
+.ord-acts { display: grid; gap: 12px; }
+.ord-acts details summary { cursor: pointer; font-size: 14px; width: max-content; }
+.ord-acts form { display: grid; gap: 8px; margin-top: 10px; max-width: 520px; }
+.ord-acts .btn { justify-self: start; height: 42px; }
+
+@media (max-width: 1000px) {
+    .cart-layout { grid-template-columns: minmax(0, 1fr); }
+    .cart-sum { position: static; }
+}
+@media (max-width: 640px) {
+    .cart-line { grid-template-columns: 64px minmax(0, 1fr); }
+    .cart-thumb { width: 64px; height: 64px; }
+    .cart-right { grid-column: 1 / -1; justify-items: start; grid-auto-flow: column; align-items: center; justify-content: space-between; }
+}

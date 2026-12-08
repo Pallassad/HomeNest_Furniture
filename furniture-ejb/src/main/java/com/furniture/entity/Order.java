@@ -9,6 +9,7 @@
 //  Editor			:	Nguyen Si Minh Nhat
 //  Edit date		:	08/12/2026
 //  Content			:	Them return_reason, shipped_at, tracking_code (F6, F7)
+//						va isCancellable / isReturnable / isAwaitingPayment
 //						va ngay dang chu cho JSP
 //  ChangedSign		:	@nhat
 
@@ -169,6 +170,37 @@ public class Order implements Serializable {
 	@Override
 	public String toString() {
 		return "Order[id=" + id + "]";
+	}
+
+	// @nhat: khách tự hủy (PENDING) / yêu cầu trả (7 ngày sau giao)
+	/**
+	 * Khách còn tự hủy được: đơn đang chờ xác nhận.
+	 * @author Nguyen Si Minh Nhat
+	 * @return true nếu hủy được
+	 */
+	public boolean isCancellable() {
+		return "PENDING".equals(status);
+	}
+
+	/**
+	 * Khách còn yêu cầu trả hàng được: đã giao, chưa quá 7 ngày.
+	 * @author Nguyen Si Minh Nhat
+	 * @return true nếu yêu cầu trả được
+	 */
+	public boolean isReturnable() {
+		return "DELIVERED".equals(status) && deliveredAt != null
+				&& LocalDateTime.now().isBefore(deliveredAt.plusDays(7));
+	}
+
+	/**
+	 * Đơn VNPAY chưa có lần thanh toán thành công.
+	 * @author Nguyen Si Minh Nhat
+	 * @return true nếu còn chờ khách trả tiền qua VNPAY
+	 */
+	public boolean isAwaitingPayment() {
+		return "VNPAY".equals(paymentMethod) && "PENDING".equals(status)
+				&& payments.stream()
+						.noneMatch(p -> "SUCCESS".equals(p.getStatus()));
 	}
 
 	// @nhat: ngày dạng chữ cho JSP

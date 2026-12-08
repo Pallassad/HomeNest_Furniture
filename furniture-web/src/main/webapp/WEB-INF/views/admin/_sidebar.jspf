@@ -49,7 +49,7 @@
             </c:otherwise>
         </c:choose>
         <a class="nav-a ${activeMenu == 'orders' ? 'on' : ''}" href="${ctx}/admin/orders" title="<fmt:message key='common.orders'/>"><svg class="ic"><use href="#i-shopping-bag"/></svg><span><fmt:message key="common.orders"/></span></a>
-        <button type="button" class="nav-a js-coming-soon" data-feature="<fmt:message key='nav.payments'/>" title="<fmt:message key='nav.payments'/>"><svg class="ic"><use href="#i-credit-card"/></svg><span><fmt:message key="nav.payments"/></span></button>
+        <a class="nav-a ${activeMenu == 'payments' ? 'on' : ''}" href="${ctx}/admin/payments" title="<fmt:message key='nav.payments'/>"><svg class="ic"><use href="#i-credit-card"/></svg><span><fmt:message key="nav.payments"/></span></a>
         <a class="nav-a ${activeMenu == 'shipping' ? 'on' : ''}" href="${ctx}/admin/shipping" title="<fmt:message key='nav.shipping'/>"><svg class="ic"><use href="#i-truck"/></svg><span><fmt:message key="nav.shipping"/></span></a>
         <%-- @nhat: cho thuê nội thất --%>
         <a class="nav-a ${activeMenu == 'rentals' ? 'on' : ''}" href="${ctx}/admin/rentals" title="<fmt:message key='nav.rentals'/>"><svg class="ic"><use href="#i-refresh-cw"/></svg><span><fmt:message key="nav.rentals"/></span></a>

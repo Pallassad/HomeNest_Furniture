@@ -9,16 +9,27 @@
 //  Editor			:	Nguyen Si Minh Nhat
 //  Edit date		:	08/12/2026
 //  Content			:	Viet findDeliveredItem va nghiep vu quan tri don:
-//						tim, xem, xac nhan, giao, huy, nhan hang tra
+//						tim, xem, xac nhan, giao, huy, nhan hang tra; dat
+//						hang tu gio, don cua toi, VNPAY, thanh toan
 //  ChangedSign		:	@nhat
 
 package com.furniture.service;
 
+import com.furniture.dto.CheckoutForm;
+import com.furniture.dto.CheckoutSummary;
+import com.furniture.dto.CouponResult;
 import com.furniture.dto.DeliveredItem;
 import com.furniture.dto.PageResult;
+import com.furniture.dto.ShippingQuote;
+import com.furniture.entity.Address;
+import com.furniture.entity.CartItem;
+import com.furniture.entity.Coupon;
 import com.furniture.entity.Order;
 import com.furniture.entity.OrderItem;
 import com.furniture.entity.Payment;
+import com.furniture.entity.ProductVariant;
+import com.furniture.entity.ShippingZone;
+import com.furniture.entity.User;
 import com.furniture.exception.BusinessException;
 import com.furniture.util.CatalogUtil;
 import com.furniture.util.ShopUtil;
@@ -26,9 +37,13 @@ import com.furniture.util.TextUtil;
 
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -52,6 +67,8 @@ public class OrderService implements OrderServiceLocal {
 
 	private static final int MAX_REASON = 500;
 	private static final int MAX_TRACKING = 50;
+	private static final Set<String> PAY_STATUSES =
+			Set.of("PENDING", "SUCCESS", "FAILED", "REFUNDED");
 	private static final Set<String> STATUSES = Set.of("PENDING",
 			"CONFIRMED", "SHIPPING", "DELIVERED", "CANCELLED",
 			"RETURN_REQUESTED", "RETURNED");
@@ -64,6 +81,15 @@ public class OrderService implements OrderServiceLocal {
 
 	@EJB
 	private CouponServiceLocal couponService;
+
+	@EJB
+	private CartServiceLocal cartService;
+
+	@EJB
+	private ShippingServiceLocal shippingService;
+
+	@EJB
+	private AddressServiceLocal addressService;
 
 	/**
 	 * Tạo đơn từ báo giá B2B, dùng đơn giá trong báo giá.
@@ -242,19 +268,9 @@ public class OrderService implements OrderServiceLocal {
 	 */
 	@Override
 	public Order cancel(Long id, String reason) {
-		String why = TextUtil.trimToNull(reason);
-		Order o;
+		String why = reason(reason);
 
-		if (why == null || why.length() > MAX_REASON) {
-			throw BusinessException.field("reason", why == null
-					? "error.order.reasonRequired"
-					: "error.order.reasonTooLong");
-		}
-		o = move(id, "PENDING", "CANCELLED");
-		o.setCancelReason(why);
-		restock(o);
-		couponService.release(o.getId());
-		return o;
+		return doCancel(move(id, "PENDING", "CANCELLED"), why);
 	}
 
 	/**
@@ -274,6 +290,331 @@ public class OrderService implements OrderServiceLocal {
 			}
 		}
 		return o;
+	}
+
+	// ===================== KHÁCH: ĐẶT HÀNG =====================
+
+	/**
+	 * Tóm tắt đơn ở trang thanh toán, không ghi CSDL. Chạy ngoài
+	 * transaction (SUPPORTS) để lỗi mã giảm giá không làm hỏng cả trang.
+	 * @author Nguyen Si Minh Nhat
+	 * @param userId mã khách hàng
+	 * @param addressId địa chỉ chọn, null = địa chỉ mặc định
+	 * @param couponCode mã giảm giá, có thể trống
+	 * @return tóm tắt đơn
+	 */
+	@Override
+	@TransactionAttribute(TransactionAttributeType.SUPPORTS)
+	public CheckoutSummary summarize(Long userId, Long addressId,
+			String couponCode) {
+		CheckoutSummary sum = new CheckoutSummary();
+		Address a = addressId == null ? addressService.getDefault(userId)
+				: addressService.findOwned(addressId, userId);
+		String code = TextUtil.trimToNull(couponCode);
+
+		sum.setItems(cartService.list(userId));
+		sum.setAddress(a);
+		sum.setSubtotal(subtotal(sum.getItems()));
+		sum.setCouponCode(code);
+		if (code != null) {
+			try {
+				sum.setDiscount(couponService.preview(code, userId,
+						sum.getSubtotal()).getDiscount());
+			} catch (BusinessException e) {
+				sum.setCouponError(e.getMessage(), e.getArgs());
+			}
+		}
+		if (a != null) {
+			try {
+				ShippingQuote q = shippingService.quote(a.getProvince(),
+						sum.getSubtotal());
+				sum.setShippingFee(q.getFee());
+				sum.setFreeShip(q.isFreeShip());
+			} catch (BusinessException e) {
+				sum.setShippingError(e.getMessage());
+			}
+		}
+		return sum;
+	}
+
+	/**
+	 * Đặt hàng từ giỏ trong 1 transaction (HomeNest_Spec.md F6).
+	 * @author Nguyen Si Minh Nhat
+	 * @param userId mã khách hàng
+	 * @param form địa chỉ, mã giảm giá, cách thanh toán, ghi chú
+	 * @return đơn vừa tạo
+	 */
+	@Override
+	public Order placeOrder(Long userId, CheckoutForm form) {
+		Address a;
+		List<CartItem> cart;
+		BigDecimal sub;
+		ShippingQuote ship;
+		CouponResult coupon = null;
+		Order o = new Order();
+
+		form.normalize();
+		if (!Set.of("COD", "VNPAY").contains(form.getPaymentMethod())) {
+			throw BusinessException.field("paymentMethod",
+					"error.validation");
+		}
+		if (CatalogUtil.tooLong(form.getNote(), MAX_REASON)) {
+			throw BusinessException.field("note", "error.checkout.note");
+		}
+		a = addressService.findOwned(form.getAddressId(), userId);
+		if (a == null) {
+			throw BusinessException.field("addressId",
+					"error.checkout.address");
+		}
+		cart = cartService.list(userId);
+		if (cart.isEmpty()) {
+			throw new BusinessException("error.cart.empty");
+		}
+		for (CartItem c : cart) {
+			if (!c.isAvailable()) {
+				throw new BusinessException("error.checkout.unavailable",
+						c.getVariant().getSku());
+			}
+		}
+		sub = subtotal(cart);
+		ship = shippingService.quote(a.getProvince(), sub);
+		if (form.getCouponCode() != null) {
+			coupon = couponService.preview(form.getCouponCode(), userId, sub);
+		}
+
+		o.setCode(ShopUtil.nextCode(em, "Orders", "OD"));
+		o.setUser(em.getReference(User.class, userId));
+		o.setStatus("PENDING");
+		o.setPaymentMethod(form.getPaymentMethod());
+		o.setReceiverName(a.getReceiver());
+		o.setReceiverPhone(a.getPhone());
+		o.setProvince(a.getProvince());
+		o.setShippingAddress(a.getFullText());
+		o.setShippingZone(em.getReference(ShippingZone.class,
+				ship.getZoneId()));
+		o.setSubtotal(sub);
+		o.setDiscount(coupon == null ? BigDecimal.ZERO : coupon.getDiscount());
+		o.setShippingFee(ship.getFee());
+		o.setTotal(sub.subtract(o.getDiscount()).add(ship.getFee()));
+		o.setNote(form.getNote());
+		if (coupon != null) {
+			o.setCoupon(em.getReference(Coupon.class, coupon.getCouponId()));
+		}
+		if ("VNPAY".equals(o.getPaymentMethod())
+				&& o.getTotal().signum() <= 0) {
+			throw BusinessException.field("paymentMethod",
+					"error.checkout.zeroVnpay");
+		}
+		for (CartItem c : cart) {
+			o.getItems().add(newItem(o, c));
+		}
+		em.persist(o);
+		em.flush();
+
+		if (coupon != null) {
+			couponService.apply(form.getCouponCode(), userId, o.getId(), sub);
+		}
+		for (CartItem c : cart) {
+			productCatalog.adjustStock(c.getVariant().getId(), -c.getQty());
+			em.remove(c);
+		}
+		if ("VNPAY".equals(o.getPaymentMethod())) {
+			addVnpayPayment(o);
+		}
+		em.flush();
+		return o;
+	}
+
+	// ===================== KHÁCH: ĐƠN CỦA TÔI =====================
+
+	/**
+	 * Đơn của khách, mới nhất trước.
+	 * @author Nguyen Si Minh Nhat
+	 * @param userId mã khách hàng
+	 * @param page trang cần lấy
+	 * @param size số dòng mỗi trang
+	 * @return 1 trang kết quả
+	 */
+	@Override
+	public PageResult<Order> listMine(Long userId, int page, int size) {
+		return PageResult.fetch(
+				em.createQuery("SELECT COUNT(o) FROM Orders o WHERE"
+						+ " o.user.id = :u", Long.class),
+				em.createQuery("SELECT o FROM Orders o WHERE o.user.id = :u"
+						+ " ORDER BY o.createdAt DESC", Order.class),
+				Map.of("u", userId), page, size);
+	}
+
+	/**
+	 * Đơn của khách kèm món và thanh toán.
+	 * @author Nguyen Si Minh Nhat
+	 * @param id mã đơn
+	 * @param userId mã khách hàng
+	 * @return đơn, hoặc null nếu không phải của khách này
+	 */
+	@Override
+	public Order findMine(Long id, Long userId) {
+		Order o = findDetail(id);
+
+		return o != null && o.getUser().getId().equals(userId) ? o : null;
+	}
+
+	/**
+	 * Khách hủy đơn đang chờ xác nhận.
+	 * @author Nguyen Si Minh Nhat
+	 * @param id mã đơn
+	 * @param userId mã khách hàng
+	 * @param reason lý do hủy
+	 * @return đơn sau khi hủy
+	 */
+	@Override
+	public Order cancelMine(Long id, Long userId, String reason) {
+		String why = reason(reason);
+
+		requireMine(id, userId);
+		return doCancel(move(id, "PENDING", "CANCELLED"), why);
+	}
+
+	/**
+	 * Khách yêu cầu trả hàng trong 7 ngày sau khi giao.
+	 * @author Nguyen Si Minh Nhat
+	 * @param id mã đơn
+	 * @param userId mã khách hàng
+	 * @param reason lý do trả hàng
+	 * @return đơn sau khi đổi
+	 */
+	@Override
+	public Order requestReturn(Long id, Long userId, String reason) {
+		String why = reason(reason);
+		Order o = requireMine(id, userId);
+
+		if (!o.isReturnable()) {
+			throw new BusinessException("error.order.returnExpired");
+		}
+		o.setStatus("RETURN_REQUESTED");
+		o.setReturnReason(why);
+		return o;
+	}
+
+	// ===================== VNPAY =====================
+
+	/**
+	 * Tạo lần thanh toán VNPAY mới cho đơn chưa trả tiền.
+	 * @author Nguyen Si Minh Nhat
+	 * @param orderId mã đơn
+	 * @param userId mã khách hàng
+	 * @return lần thanh toán vừa tạo
+	 */
+	@Override
+	public Payment newVnpayPayment(Long orderId, Long userId) {
+		Order o = requireMine(orderId, userId);
+
+		if (!o.isAwaitingPayment()) {
+			throw new BusinessException("error.payment.notAwaiting");
+		}
+		for (Payment p : o.getPayments()) {
+			if ("PENDING".equals(p.getStatus())) {
+				p.setStatus("FAILED");
+			}
+		}
+		return addVnpayPayment(o);
+	}
+
+	/**
+	 * Lần thanh toán theo mã giao dịch, kèm đơn.
+	 * @author Nguyen Si Minh Nhat
+	 * @param txnRef mã giao dịch
+	 * @return lần thanh toán, hoặc null
+	 */
+	@Override
+	public Payment findPayment(String txnRef) {
+		List<Payment> list = txnRef == null ? List.of()
+				: em.createQuery("SELECT p FROM Payment p JOIN FETCH p.order"
+						+ " WHERE p.txnRef = :t", Payment.class)
+						.setParameter("t", txnRef).getResultList();
+
+		return list.isEmpty() ? null : list.get(0);
+	}
+
+	/**
+	 * Ghi kết quả VNPAY; khóa dòng để IPN và trang trả về không ghi 2 lần.
+	 * @author Nguyen Si Minh Nhat
+	 * @param txnRef mã giao dịch
+	 * @param amount số tiền VNPAY báo (đồng)
+	 * @param success true nếu thành công
+	 * @param bankCode mã ngân hàng
+	 * @param raw chuỗi tham số VNPAY gửi về
+	 * @return mã trả lời IPN (00, 01, 02, 04)
+	 */
+	@Override
+	public String confirmVnpay(String txnRef, long amount, boolean success,
+			String bankCode, String raw) {
+		Payment p = findPayment(txnRef);
+
+		if (p == null) {
+			return "01";
+		}
+		p = em.find(Payment.class, p.getId(), LockModeType.PESSIMISTIC_WRITE);
+		if (p.getAmount().longValue() != amount) {
+			return "04";
+		}
+		if (!"PENDING".equals(p.getStatus())) {
+			return "02";
+		}
+		p.setBankCode(CatalogUtil.tooLong(bankCode, 20) ? null : bankCode);
+		p.setRawResponse(raw);
+		if (success && p.getOrder().isAwaitingPayment()) {
+			p.setStatus("SUCCESS");
+			p.setPaidAt(LocalDateTime.now());
+		} else {
+			p.setStatus("FAILED");
+		}
+		return "00";
+	}
+
+	// ===================== QUẢN TRỊ: THANH TOÁN =====================
+
+	/**
+	 * Tìm các lần thanh toán, mới nhất trước.
+	 * @author Nguyen Si Minh Nhat
+	 * @param keyword mã đơn hoặc mã giao dịch
+	 * @param status trạng thái, null = tất cả
+	 * @param page trang cần lấy
+	 * @param size số dòng mỗi trang
+	 * @return 1 trang kết quả
+	 */
+	@Override
+	public PageResult<Payment> searchPayments(String keyword, String status,
+			int page, int size) {
+		StringBuilder where = new StringBuilder(" WHERE 1 = 1");
+		Map<String, Object> params = new HashMap<>();
+		String kw = TextUtil.trimToNull(keyword);
+
+		if (kw != null) {
+			where.append(" AND (LOWER(p.order.code) LIKE :kw ESCAPE '\\'"
+					+ " OR LOWER(p.txnRef) LIKE :kw ESCAPE '\\')");
+			params.put("kw", TextUtil.likePattern(kw));
+		}
+		if (CatalogUtil.isOneOf(PAY_STATUSES, status)) {
+			where.append(" AND p.status = :st");
+			params.put("st", status);
+		}
+		return PageResult.fetch(
+				em.createQuery("SELECT COUNT(p) FROM Payment p" + where,
+						Long.class),
+				em.createQuery("SELECT p FROM Payment p JOIN FETCH p.order"
+						+ where + " ORDER BY p.createdAt DESC", Payment.class),
+				params, page, size);
+	}
+
+	/**
+	 * Đếm lần thanh toán theo trạng thái.
+	 * @author Nguyen Si Minh Nhat
+	 * @return trạng thái -> số lần, "ALL" là tổng
+	 */
+	@Override
+	public Map<String, Long> countPayments() {
+		return ShopUtil.countByStatus(em, "Payment");
 	}
 
 	// ===================== HÀM NỘI BỘ =====================
@@ -310,5 +651,111 @@ public class OrderService implements OrderServiceLocal {
 		for (OrderItem it : items) {
 			productCatalog.adjustStock(it.getVariant().getId(), it.getQty());
 		}
+	}
+
+	/**
+	 * Hủy đơn: ghi lý do, cộng lại kho, hoàn lượt mã giảm giá; tiền đã
+	 * trả qua VNPAY chuyển REFUNDED (hoàn tay), lần chờ trả thì FAILED.
+	 * @author Nguyen Si Minh Nhat
+	 * @param o đơn đã chuyển sang CANCELLED
+	 * @param why lý do hủy
+	 * @return đơn sau khi hủy
+	 */
+	private Order doCancel(Order o, String why) {
+		o.setCancelReason(why);
+		restock(o);
+		couponService.release(o.getId());
+		for (Payment p : o.getPayments()) {
+			if ("SUCCESS".equals(p.getStatus())) {
+				p.setStatus("REFUNDED");
+			} else if ("PENDING".equals(p.getStatus())) {
+				p.setStatus("FAILED");
+			}
+		}
+		return o;
+	}
+
+	/**
+	 * Kiểm lý do (hủy / trả hàng): bắt buộc, tối đa 500 ký tự.
+	 * @author Nguyen Si Minh Nhat
+	 * @param reason lý do khách / nhân viên nhập
+	 * @return lý do đã cắt khoảng trắng
+	 */
+	private static String reason(String reason) {
+		String why = TextUtil.trimToNull(reason);
+
+		if (why == null || why.length() > MAX_REASON) {
+			throw BusinessException.field("reason", why == null
+					? "error.order.reasonRequired"
+					: "error.order.reasonTooLong");
+		}
+		return why;
+	}
+
+	/**
+	 * Đơn của khách, không phải thì báo không tìm thấy.
+	 * @author Nguyen Si Minh Nhat
+	 * @param id mã đơn
+	 * @param userId mã khách hàng
+	 * @return đơn
+	 */
+	private Order requireMine(Long id, Long userId) {
+		Order o = findMine(id, userId);
+
+		if (o == null) {
+			throw new BusinessException("error.order.notFound");
+		}
+		return o;
+	}
+
+	/**
+	 * Tổng tiền hàng theo giá hiện tại.
+	 * @author Nguyen Si Minh Nhat
+	 * @param cart các dòng giỏ
+	 * @return tổng tiền
+	 */
+	private static BigDecimal subtotal(List<CartItem> cart) {
+		return cart.stream().map(CartItem::getLineTotal)
+				.reduce(BigDecimal.ZERO, BigDecimal::add);
+	}
+
+	/**
+	 * Dòng đơn chụp lại tên, mô tả, SKU, đơn giá lúc mua.
+	 * @author Nguyen Si Minh Nhat
+	 * @param o đơn
+	 * @param c dòng giỏ
+	 * @return dòng đơn
+	 */
+	private static OrderItem newItem(Order o, CartItem c) {
+		ProductVariant v = c.getVariant();
+		OrderItem it = new OrderItem();
+
+		it.setOrder(o);
+		it.setVariant(v);
+		it.setProductName(v.getProduct().getName());
+		it.setVariantDesc(TextUtil.trimToNull(v.getLabel()));
+		it.setSku(v.getSku());
+		it.setUnitPrice(v.getPrice());
+		it.setQty(c.getQty());
+		return it;
+	}
+
+	/**
+	 * Thêm 1 lần thanh toán VNPAY PENDING, mã giao dịch = mã đơn + số lần.
+	 * @author Nguyen Si Minh Nhat
+	 * @param o đơn
+	 * @return lần thanh toán
+	 */
+	private Payment addVnpayPayment(Order o) {
+		Payment p = new Payment();
+
+		p.setOrder(o);
+		p.setMethod("VNPAY");
+		p.setAmount(o.getTotal());
+		p.setStatus("PENDING");
+		p.setTxnRef(o.getCode() + "-" + (o.getPayments().size() + 1));
+		o.getPayments().add(p);
+		em.persist(p);
+		return p;
 	}
 }

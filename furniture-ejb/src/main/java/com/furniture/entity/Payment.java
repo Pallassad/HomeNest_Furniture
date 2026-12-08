@@ -5,6 +5,11 @@
 //  Author			:	Nhom 6
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Nguyen Si Minh Nhat
+//  Edit date		:	08/12/2026
+//  Content			:	Them ngay dang chu cho trang Thanh toan (F6)
+//  ChangedSign		:	@nhat
 
 package com.furniture.entity;
 
@@ -12,6 +17,7 @@ import jakarta.persistence.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 
 
@@ -25,6 +31,8 @@ import java.util.Objects;
 public class Payment implements Serializable {
 
 	private static final long serialVersionUID = 1L;
+	private static final DateTimeFormatter DISPLAY =
+			DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -105,6 +113,15 @@ public class Payment implements Serializable {
 	@Override
 	public String toString() {
 		return "Payment[id=" + id + "]";
+	}
+
+	// @nhat: ngày dạng chữ cho JSP
+	public String getCreatedAtText() {
+		return createdAt == null ? "" : createdAt.format(DISPLAY);
+	}
+
+	public String getPaidAtText() {
+		return paidAt == null ? "" : paidAt.format(DISPLAY);
 	}
 
 	// ---- Getter / Setter ----

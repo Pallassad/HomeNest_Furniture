@@ -139,9 +139,10 @@
 | Thiết kế phòng 3D `/room-planner` (vẽ phòng, đặt sản phẩm đúng kích thước, lưu trên trình duyệt) | ✅ (Claude 04/12, chạy thử giao diện bằng Chrome không đầu với dữ liệu giả; chưa chạy trên GlassFish) |
 | Sự kiện vòng quay may mắn: quản trị `/admin/events` (chỉ ADMIN), khách đã đăng nhập quay tại `/events` | ✅ (Đăng 07/12, biên dịch + chạy thử giao diện bằng Chrome không đầu; chưa chạy trên GlassFish) |
 | F2 Combo theo không gian, nút Thêm vào giỏ (chờ F6) | ⏳ Chưa làm (Đăng) |
-| **F5** Mã giảm giá `/admin/coupons` (STAFF xem, ADMIN thêm / sửa / bật tắt / xóa); `CouponService.preview / apply / release` chạy thật | ✅ (Claude 08/12, biên dịch bằng javac; chưa chạy trên GlassFish) |
-| **F6** Quản trị đơn hàng `/admin/orders`: tab trạng thái, tìm, chi tiết, xác nhận → giao → đã giao, hủy (lý do, cộng kho, hoàn mã), nhận hàng trả; `findDeliveredItem` chạy thật | ✅ (Claude 08/12, như trên). **Chưa có** giỏ hàng / đặt hàng phía khách (`placeOrder`), `createFromQuote` |
-| **F7** Vùng giao hàng `/admin/shipping` (ADMIN sửa, 34 tỉnh tick chọn); `ShippingService.quote` chạy thật; 4 vùng mẫu phủ 34 tỉnh | ✅ (Claude 08/12, như trên) |
+| **F5** Mã giảm giá `/admin/coupons` (STAFF xem, ADMIN thêm / sửa / bật tắt / xóa); `CouponService.preview / apply / release` chạy thật; khách nhập mã ở trang thanh toán | ✅ (Claude 08/12, chạy thật trên GlassFish) |
+| **F6** Quản trị đơn hàng `/admin/orders`: tab trạng thái, tìm, chi tiết, xác nhận → giao → đã giao, hủy (lý do, cộng kho, hoàn mã), nhận hàng trả; `findDeliveredItem` chạy thật | ✅ (Claude 08/12, chạy thật) |
+| **F6** Phía khách: giỏ hàng `/cart`, thanh toán `/checkout` (địa chỉ, mã giảm giá, COD / VNPAY), đơn của tôi `/account/orders` (hủy khi chờ xác nhận, yêu cầu trả trong 7 ngày, trả lại VNPAY); quản trị `/admin/payments` | ✅ (Claude 08/12 tối, chạy thật với COD). VNPAY chỉ bật khi có JVM option (mục 2); `createFromQuote` chờ F9 |
+| **F7** Vùng giao hàng `/admin/shipping` (ADMIN sửa, 34 tỉnh tick chọn); `ShippingService.quote` chạy thật; 4 vùng mẫu phủ 34 tỉnh; phí giao tính ở trang thanh toán | ✅ (Claude 08/12, chạy thật) |
 | Cho thuê nội thất `/admin/rentals`: hợp đồng thuê theo tháng (lập, giữ đồ, giao, nhận lại, hoàn cọc, hủy, lọc quá hạn) + `/admin/rentals/items` giá thuê từng biến thể (ADMIN) | ✅ (Claude 08/12, như trên). Chức năng **ngoài 12 chức năng của đặc tả**, cần nhóm chốt |
 | F8, F9, F10 đánh giá, F12 (Huy) | ⏳ Chưa làm. Thứ tự dự kiến: F9 → F8 → F10 đánh giá + F12 |
 
@@ -150,6 +151,18 @@
 ---
 
 ## 2. Nhật ký thay đổi
+
+### 08/12/2026 tối – F6 phía khách: giỏ hàng, thanh toán, VNPAY, đơn của tôi (Claude, phần của Nhật)
+- Không đổi CSDL (dùng các bảng `cart_items`, `orders`, `order_items`, `payments` có sẵn).
+- **Giỏ hàng** `/cart`: nút *Thêm vào giỏ* ở trang chi tiết sản phẩm chạy thật (chọn phiên bản + số lượng), sửa số lượng, xóa; báo hết hàng / không đủ hàng; tối đa 99 / dòng. Nút *Giỏ (n)* trên đầu trang đếm số món (`CartCountFilter`, lưu trong session). `/cart`, `/checkout` bắt đăng nhập (`AuthFilter`, `web.xml`).
+- **Thanh toán** `/checkout`: chọn địa chỉ trong sổ địa chỉ (đổi địa chỉ tự tính lại phí giao), nhập mã giảm giá (nút *Áp dụng* tính lại, báo lỗi ngay dưới ô), COD hoặc VNPAY, ghi chú. `OrderService.placeOrder` làm trong 1 transaction đúng đặc tả: kiểm giá / tồn, tính phí giao, áp mã (`CouponService.apply`), lưu đơn PENDING mã `OD20261208-0001`, trừ kho, xóa giỏ.
+- **VNPAY** (sandbox, bản 2.1.0, ký HMAC-SHA512): `/checkout/vnpay-return` (khách quay về), `/payment/vnpay-ipn` (VNPAY gọi, trả JSON `RspCode`). Mỗi đơn tối đa 1 dòng `payments` SUCCESS; trả lỗi thì bấm *Thanh toán lại*. **Muốn bật:** GlassFish → Configurations → server-config → JVM Settings → JVM Options thêm `-Dhomenest.vnpay.tmnCode=...`, `-Dhomenest.vnpay.hashSecret=...` (tài khoản test ở sandbox.vnpayment.vn), khởi động lại GlassFish. Chưa cấu hình thì ô VNPAY bị khóa. IPN chỉ chạy khi web có địa chỉ công khai (localhost thì dựa vào trang quay về).
+- **Đơn của tôi** `/account/orders`: danh sách, chi tiết có thanh tiến độ; hủy khi PENDING (cộng kho, hoàn mã, thanh toán VNPAY → REFUNDED); yêu cầu trả hàng trong 7 ngày sau khi giao.
+- **Quản trị** `/admin/payments`: tab trạng thái, tìm theo mã đơn / mã giao dịch, báo VNPAY chưa cấu hình. Menu *Thanh toán* thành link thật.
+- File mới: `dto/CheckoutForm`, `CheckoutSummary`; `controller/CartServlet`, `CheckoutServlet`, `VnpayIpnServlet`, `AccountOrderServlet`, `admin/AdminPaymentServlet`; `filter/CartCountFilter`; `util/Vnpay`; JSP `shop/cart|checkout`, `account/orders|order-view`, `admin/payments/list`; `assets/css/shop.css`, `assets/js/checkout.js`.
+- File sửa: `entity/CartItem`, `Order`, `Payment`; `CartService(Local)` (hết bản khung), `OrderService(Local)`; `AuthFilter`, `web.xml`; `product/detail.jsp`, `common/site-header.jspf`, `account/_nav.jspf`, `admin/_sidebar.jspf`; 2 file i18n (thêm khóa `cart.*`, `checkout.*`, `account.orders.*`, `payment.admin.*`, `error.cart|checkout|vnpay.*`, 2 file khớp).
+- **Chạy thật 08/12 tối (máy Nhật):** User thêm 2 phiên bản Ergo Pro, sửa số lượng, xóa dòng; trang thanh toán khóa nút *Đặt hàng* khi chưa có địa chỉ; thêm địa chỉ HCM → miễn phí giao; mã sai báo *Mã giảm giá không tồn tại*; TEST10 giảm 200.000; đặt OD20261208-0001 (kho Đen 12 → 10, giỏ về 0). Đặt OD20261208-0002 rồi hủy (kho Bàn trà về lại 6). Admin xác nhận → giao (mã vận đơn) → đã giao → `/admin/payments` có 1 dòng COD đã thanh toán; khách yêu cầu trả → admin nhận hàng trả → kho về 12, thanh toán *Đã hoàn tiền*. IPN chữ ký sai trả `97`. Chữ ký VNPAY đối chiếu đúng với mẫu Python.
+- **Sửa sau khi chạy thật:** nhập mã giảm giá sai ở trang thanh toán ra lỗi 500 (lỗi `BusinessException` của `CouponService` làm hỏng transaction của `summarize`) → `summarize` chạy `SUPPORTS`; nút *Áp dụng* không gửi token CSRF lên URL; chi tiết đơn hiện ghi chú và chữ *Miễn phí*.
 
 ### 08/12/2026 – F5, F6, F7 khu quản trị + cho thuê nội thất (Claude, phần của Nhật)
 - **Bắt buộc chạy CSDL:** CSDL đang có chạy `database/Patch_0812_MuaHang_ThueNoiThat.sql` (chạy lại nhiều lần được). Tạo mới: `FurnitureShop.sql` → `SeedData_F2_F4.sql` → `SanPhamMau_2.sql` → patch này (để có giá thuê mẫu). Tổng 41 bảng.
@@ -428,6 +441,7 @@ try {
 
 - **Trước khi nộp bài: đổi `EventServiceLocal.UNLIMITED_SPINS` về `false`** (đang `true` để test vòng quay không giới hạn).
 - Vòng quay may mắn phát mã giảm giá dùng chung (`LUCKY5`...), ai biết mã cũng dùng được; chờ F5 có phát mã cá nhân.
+- VNPAY cần JVM option `homenest.vnpay.tmnCode` / `hashSecret` mới bật (xem nhật ký 08/12 tối). `OrderService.createFromQuote` (đơn từ báo giá) chờ F9.
 - **Dữ liệu trong CSDL không tự song ngữ.** Họ tên, tên sản phẩm, bài viết vẫn giữ nguyên như đã nhập. Ví dụ tài khoản Admin có họ tên là "Quản trị viên", nên bản tiếng Anh hiện "Hello, Quản trị viên". Muốn song ngữ dữ liệu phải thêm cột (`name_en`…), đây là việc lớn và không bắt buộc cho đồ án.
 - Ngày giờ vẫn hiển thị `dd/MM/yyyy HH:mm` ở cả 2 ngôn ngữ (`User.getCreatedAtText()`).
 - Enum `Role` / `UserStatus` vẫn giữ `label` tiếng Việt cho code Java cũ, nhưng JSP đã dùng khóa `role.*` / `status.*`.
@@ -435,7 +449,7 @@ try {
 - Nhãn task VS Code (`.vscode/tasks.json`) và README vẫn viết tiếng Việt (tài liệu nội bộ của nhóm).
 - **Khách vãng lai** đặt lịch không nhận được email báo thay đổi, vì bảng `appointments` không lưu email. Họ chỉ nhận email lúc đặt.
 - Lịch PENDING đã quá giờ hẹn chưa được tự xử lý (chưa có nhãn "Quá hạn").
-- Nút "Giỏ hàng" trên trang khách vẫn là nút mẫu, chờ F6. Ô Tìm kiếm chuyển sang trang `/products`.
+- Ô Tìm kiếm chuyển sang trang `/products`.
 - Khoảng 20 dòng trong code F2–F4 còn dài hơn 80 ký tự (chuẩn CUSC), Đăng nên sửa khi làm tiếp.
 - **Thiết kế phòng 3D:** chỉ lưu 1 phòng trên mỗi trình duyệt, chưa lưu vào tài khoản, chưa xuất / chia sẻ được; chưa có cửa đi / cửa sổ; chưa có trọng lực (đồ nâng lên vẫn lơ lửng, không tự rơi xuống mặt đồ bên dưới khi kéo ra chỗ trống); va chạm kiểm theo khối hộp nên đồ có chân / gầm (bàn, ghế) cũng không cho đồ khác lọt vào gầm; khối 3D là hộp chữ nhật (đồ tròn cũng là hộp). Khung 3D dùng CSS 3D nên hơn khoảng 100 món sẽ chậm. Chưa có nút "Đặt thử trong phòng 3D" ở trang chi tiết sản phẩm (đã có sẵn `data-length|width|height` để làm).
 - **Mật khẩu `sa` cũ (`123456`) vẫn nằm trong lịch sử Git** của repo public. Cần đổi mật khẩu `sa` trên SQL Server.
