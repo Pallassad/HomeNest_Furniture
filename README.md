@@ -2,8 +2,8 @@
 
 Đồ án nhóm 6 – CUSC Mekong Delta Aptech.
 
-Phần đã làm: **Trang chủ, Đăng nhập, Đăng ký, Quản lý người dùng (CRUD)**.
-Các chức năng khác (sản phẩm, đơn hàng, AI…) mới chỉ là nút bấm, khi bấm sẽ hiện thông báo "đang phát triển".
+Phần đã làm và phần còn lại của từng người: xem **`CLAUDE.md` mục 1 (Tiến độ)** và **mục 5 (Việc còn lại)**.
+Chức năng nào chưa làm thì nút bấm hiện thông báo "đang phát triển".
 
 | Công nghệ | Phiên bản |
 | --- | --- |
@@ -127,6 +127,16 @@ Các thành phần có sẵn trong `admin.css`: `.btn` (`.pri`, `.ghost`, `.sm`,
 
 ### 2.1 SQL Server
 1. Chạy file `database/FurnitureShop.sql` bằng SSMS. Script sẽ tạo database `FurnitureShop`, 35 bảng và 3 tài khoản mẫu (Admin, Staff, User).
+   Sau đó chạy tiếp, theo đúng thứ tự (các file patch chạy lại nhiều lần không sao):
+
+   | Thứ tự | File | Để làm gì |
+   | --- | --- | --- |
+   | 1 | `database/FurnitureShop.sql` | Tạo CSDL, bảng, tài khoản mẫu |
+   | 2 | `database/SeedData_F2_F4.sql` | Sản phẩm, nhà cung cấp, phiếu nhập mẫu (F2–F4) |
+   | 3 | `database/SanPhamMau_2.sql` | Thêm sản phẩm mẫu |
+   | 4 | `database/Patch_0812_MuaHang_ThueNoiThat.sql` | Mã giảm giá cá nhân, cột giao hàng của đơn, 4 vùng giao phủ 34 tỉnh, 3 bảng cho thuê + giá thuê mẫu. Cuối file có câu kiểm tra: phải ra **41 bảng** |
+
+   **CSDL đã tạo từ trước:** chỉ chạy các file patch còn thiếu (`Patch_0212.sql`, `Patch_0412_KichThuoc.sql`, `Patch_0712_SuKien.sql`, `Patch_0812_MuaHang_ThueNoiThat.sql`).
 2. Bật đăng nhập bằng tài khoản SQL: SSMS → chuột phải tên server → **Properties → Security → SQL Server and Windows Authentication mode**. Đặt mật khẩu cho `sa` và bật (Enable) tài khoản này. Sau đó **khởi động lại dịch vụ SQL Server**.
 3. Bật TCP/IP: mở **SQL Server Configuration Manager → SQL Server Network Configuration → Protocols for MSSQLSERVER**, chuyển **TCP/IP** sang **Enabled**. Trong **IP Addresses → IPAll**, đặt **TCP Port = 1433**. Khởi động lại dịch vụ.
    > Nếu bạn cài bản Express (`SQLEXPRESS`), mặc định nó dùng cổng động. Phải đặt cổng 1433 ở bước này, nếu không GlassFish sẽ không kết nối được.
@@ -153,7 +163,24 @@ Các thành phần có sẵn trong `admin.css`: `.btn` (`.pri`, `.ghost`, `.sm`,
    - GlassFish đổi dấu `-` trong tên thuộc tính thành dấu `.`, nên `mail-smtp-password` trở thành `mail.smtp.password` mà `MailService` đọc. **Tuyệt đối không ghi mật khẩu SMTP vào file nào trong repo** (repo là public).
    - **Link trong email quên mật khẩu** lấy địa chỉ gốc từ biến môi trường `HOMENEST_BASE_URL` (VD `http://localhost:8080/furniture-web`). Chạy trên máy mình có thể bỏ qua: web tự lấy theo địa chỉ đang mở. Khi đưa lên server thật **nên đặt** biến này (rồi khởi động lại GlassFish), vì header `Host` do trình duyệt gửi có thể bị giả để link trỏ sang trang lạ.
 
-### 2.3 Antigravity
+### 2.3 VNPAY sandbox (không bắt buộc, chưa bật thì chỉ thanh toán COD)
+1. Đăng ký tài khoản test tại https://sandbox.vnpayment.vn/devreg/
+   - Ô *Địa chỉ website* không nhận `localhost`: điền tạm một địa chỉ công khai, ví dụ `https://homenest-<tên>.example.com`.
+   - Ô *IPN URL* điền tạm `https://homenest-<tên>.example.com/furniture/payment/vnpay-ipn`. Hai ô này chỉ để đăng ký, không ảnh hưởng khi chạy trên máy: mỗi lần thanh toán, code tự gửi link quay về `http://localhost:8080/furniture/checkout/vnpay-return`.
+   - Báo "Email hoặc website đã được đăng ký": tìm lại thư cũ của VNPAY (cả mục Spam), hoặc đổi website / email khác.
+2. VNPAY gửi qua email **TmnCode** và **HashSecret**. **Không ghi 2 giá trị này vào file nào trong repo** (repo public).
+3. Mở http://localhost:4848 (hoặc NetBeans → Services → Servers → chuột phải GlassFish → *View Domain Admin Console*) → **Configurations → server-config → JVM Settings → JVM Options** → bấm *Add JVM Option* 2 lần, dán:
+   ```
+   -Dhomenest.vnpay.tmnCode=MA_CUA_BAN
+   -Dhomenest.vnpay.hashSecret=CHUOI_BI_MAT_CUA_BAN
+   ```
+   → **Save** → khởi động lại GlassFish. Không bắt buộc: `-Dhomenest.vnpay.payUrl=...` (mặc định là link sandbox).
+4. Kiểm tra: trang `/admin/payments` không còn dòng *VNPAY chưa cấu hình*, ô VNPAY ở trang thanh toán chọn được.
+5. Thẻ test: *Thẻ nội địa* → ngân hàng **NCB**, số thẻ `9704198526191432198`, tên `NGUYEN VAN A`, ngày phát hành `07/15`, OTP `123456`.
+
+JVM option chỉ lưu trên máy đã thêm. Ai muốn dùng VNPAY thì tự thêm trên máy mình (cả nhóm dùng chung 1 cặp mã test được).
+
+### 2.4 Antigravity
 Cài các extension: **Extension Pack for Java**, **Maven for Java**.
 Project đã có sẵn các task trong `.vscode/tasks.json`. Mở bằng `Ctrl+Shift+P → Tasks: Run Task`:
 - `1. Build (mvn clean package)`
@@ -162,10 +189,18 @@ Project đã có sẵn các task trong `.vscode/tasks.json`. Mở bằng `Ctrl+S
 
 ## 3. Chạy
 
+**Bằng lệnh:**
 ```bash
 mvn clean package
 asadmin deploy --force=true --name furniture furniture-ear/target/furniture-ear.ear
 ```
+
+**Bằng NetBeans:**
+1. Mở project cha `Furniture Shop (parent)`.
+2. GlassFish **đang tắt**: chuột phải project cha → **Clean and Build**.
+   GlassFish **đang chạy**: chỉ **Build** (Run → Build Project). Clean lúc này hay lỗi vì file `.jar` trong `furniture-ear/target/gfdeploy` đang bị GlassFish giữ.
+3. Chuột phải **Furniture Shop - EAR** → **Run**. Sau mỗi lần Run, session cũ mất, phải đăng nhập lại.
+
 Mở **http://localhost:8080/furniture**
 
 | Tài khoản | Mật khẩu | Sau khi đăng nhập |
@@ -173,6 +208,12 @@ Mở **http://localhost:8080/furniture**
 | `Admin` | `Admin123` | Vào trang quản trị `/admin` |
 | `Staff` | `Staff123` | Vào trang quản trị `/admin` với quyền nhân viên (không vào được `/admin/users`) |
 | `User` | `User123` | Về trang chủ khách hàng |
+
+**Dữ liệu cần tạo trước khi thử mua hàng / thuê:**
+- **Địa chỉ:** đăng nhập `User` → *Sổ địa chỉ* → thêm 1 địa chỉ, tick *mặc định*. Chưa có địa chỉ thì nút *Đặt hàng* và *Gửi yêu cầu thuê* bị khóa.
+- **Mã giảm giá:** đăng nhập `Admin` → *Mã giảm giá* → *Thêm mã*, ví dụ `TEST10`: giảm 10%, tối đa 200.000, đơn tối thiểu 1.000.000. Ô *Chỉ dành cho khách* (tên đăng nhập hoặc email) để mã chỉ 1 người dùng được.
+- **Tồn kho:** biến thể phải có tồn kho > 0 mới thêm vào giỏ được. Kho cộng qua *Phiếu nhập* khi phiếu được duyệt.
+- **Đồ cho thuê:** *Cho thuê → Sản phẩm cho thuê* (ADMIN) đặt giá thuê / tháng, cọc, số tháng tối thiểu, số món cho từng SKU. Patch 0812 đã tạo sẵn 5 món (sofa Oslo, sofa Milano).
 
 ## 4. Luồng chức năng
 
@@ -187,6 +228,32 @@ Mở **http://localhost:8080/furniture**
 | `/admin/users/new` | Chỉ ADMIN | Tạo tài khoản, được chọn vai trò (đây là "Register" của admin) |
 | `/admin/users/edit?id=` | Chỉ ADMIN | Sửa thông tin, đổi vai trò/trạng thái, đặt lại mật khẩu |
 | Nút khóa / xóa | Chỉ ADMIN | Khóa / mở khóa, xóa (có hỏi xác nhận) |
+
+### Mua hàng, vận chuyển, cho thuê (F5, F6, F7 – Nhật)
+
+| URL | Ai vào được | Chức năng |
+| --- | --- | --- |
+| `/products/{slug}` | Mọi người | Nút *Thêm vào giỏ*; khối *Thuê theo tháng* nếu món đó có cho thuê |
+| `/cart` | Đã đăng nhập | Giỏ hàng: sửa số lượng (1–99), xóa. Đầu trang hiện *Giỏ (n)* |
+| `/checkout` | Đã đăng nhập | Chọn địa chỉ (phí giao tự tính lại), nhập mã giảm giá, COD / VNPAY, ghi chú, đặt hàng |
+| `/checkout/vnpay-return` | VNPAY đưa khách về | Kiểm chữ ký, ghi kết quả thanh toán |
+| `/payment/vnpay-ipn` | VNPAY gọi server | Chỉ tới được khi web có địa chỉ công khai |
+| `/account/orders` | Đã đăng nhập | Đơn của tôi: tiến độ, hủy khi *Chờ xác nhận*, yêu cầu trả trong 7 ngày sau khi giao, *Thanh toán lại* VNPAY |
+| `/rentals` | Mọi người | Nội thất cho thuê theo tháng |
+| `/account/rentals/new?rv=` | Đã đăng nhập | Form thuê: số lượng, ngày bắt đầu, số tháng, địa chỉ; tính thử tiền thuê + cọc + phí giao; gửi thì lập hợp đồng *Chờ xác nhận* |
+| `/account/rentals` | Đã đăng nhập | Thuê của tôi: tiến độ, hủy khi *Chờ xác nhận*, *Báo trả đồ* khi đang thuê |
+| `/admin/coupons` | STAFF xem, ADMIN sửa | Mã giảm giá: tab trạng thái, thêm, sửa, bật tắt, xóa (mã đã dùng thì chỉ tắt) |
+| `/admin/orders` | ADMIN, STAFF | Xác nhận → giao (mã vận đơn) → đã giao → nhận hàng trả; hủy có lý do |
+| `/admin/payments` | ADMIN, STAFF | Các lần thanh toán COD / VNPAY, tìm theo mã đơn / mã giao dịch |
+| `/admin/shipping` | STAFF xem, ADMIN sửa | Vùng giao, phí, mức miễn phí; tick 34 tỉnh cho từng vùng |
+| `/admin/rentals` | ADMIN, STAFF | Hợp đồng thuê: lập cho khách, xác nhận (giữ đồ) → giao → khách trả → nhận về (phí hư hỏng, hoàn cọc); hủy; tab *Quá hạn* |
+| `/admin/rentals/items` | Chỉ ADMIN | Giá thuê, cọc, thuê tối thiểu, số món cho từng SKU |
+
+- **Đặt hàng** chạy trong 1 transaction: kiểm giá / tồn kho → phí giao → áp mã → lưu đơn `PENDING` (mã `OD20261208-0001`) → trừ kho qua `ProductCatalog.adjustStock` → xóa giỏ. Lỗi ở đâu thì hủy cả đơn.
+- **Mã giảm giá:** mỗi khách dùng 1 mã 1 lần; mã có chủ thì chỉ chủ dùng được; hủy đơn thì hoàn lượt.
+- **Thanh toán:** COD ghi 1 dòng `payments` SUCCESS khi admin bấm *Đã giao xong*. VNPAY: mỗi lần trả tạo 1 dòng (mã giao dịch = mã đơn + số lần, ví dụ `OD20261208-0003-1`). Mỗi đơn tối đa 1 lần SUCCESS. Hủy / trả hàng thì SUCCESS thành REFUNDED.
+- **Phí giao:** theo vùng của tỉnh nhận; miễn phí khi tiền hàng ≥ mức miễn phí của vùng.
+- **Cho thuê:** kho cho thuê tách riêng kho bán; chỉ trừ khi nhân viên *xác nhận*, cộng lại khi hủy hợp đồng đã giữ đồ hoặc khi nhận đồ về. Khách trả tiền khi nhận đồ. Hoàn cọc = cọc − phí hư hỏng.
 
 ### Quy tắc nghiệp vụ đã cài
 - Mật khẩu băm BCrypt, dài 6–72 ký tự, phải có cả chữ và số.
@@ -204,8 +271,6 @@ Mở **http://localhost:8080/furniture**
 - **XSS**: mọi dữ liệu người dùng nhập đều được in ra qua `<c:out>`.
 - **Open redirect**: tham số `?next=` chỉ nhận đường dẫn nội bộ.
 - **Phân quyền**: `AuthFilter` chặn toàn bộ `/admin/*`. Trang quản trị không lưu cache, nên đăng xuất xong bấm Back sẽ không xem lại được.
-
-Mua hàng, thanh toán VNPAY, vận chuyển, mã giảm giá, cho thuê nội thất (phần của Nhật): xem **`docs/HuongDan_MuaHang_ThueNoiThat.md`** (cách chạy, dữ liệu để thử, việc còn thiếu).
 
 ## 5. Thêm chức năng mới (cho các thành viên khác)
 1. Entity → `furniture-ejb/.../entity/`, rồi khai báo `<class>` trong `persistence.xml`.
@@ -226,3 +291,9 @@ Mua hàng, thanh toán VNPAY, vận chuyển, mã giảm giá, cho thuê nội t
 | Đăng nhập `Admin/Admin123` báo sai | Chưa chạy phần INSERT cuối file `database/FurnitureShop.sql` |
 | `Invalid column name 'warranty_months'` (hoặc thiếu bảng `showrooms`, `appointments`, `warranty_claims`) | CSDL tạo từ `FurnitureShop.sql` bản trước 02/12. Chạy `database/Patch_0212.sql` (không mất dữ liệu, chạy lại nhiều lần được) |
 | Chữ tiếng Việt bị lỗi dấu | Cột trong CSDL phải là `NVARCHAR` (script đã dùng sẵn) |
+| `Invalid column name 'return_reason'` / thiếu bảng `rentals`, `rental_variants` | Chưa chạy `database/Patch_0812_MuaHang_ThueNoiThat.sql` |
+| Clean and Build báo không xóa được file trong `furniture-ear/target/gfdeploy` | GlassFish đang giữ file. Chỉ dùng **Build**, hoặc tắt GlassFish rồi mới Clean |
+| Trang thanh toán: nút *Đặt hàng* bị khóa | Khách chưa có địa chỉ: vào *Sổ địa chỉ* thêm 1 địa chỉ |
+| Ô VNPAY bị khóa, ghi *Cửa hàng chưa bật thanh toán VNPAY* | Chưa thêm 2 JVM option VNPAY hoặc chưa khởi động lại GlassFish (mục 2.3) |
+| VNPAY báo *Sai chữ ký* / *Invalid signature* | `hashSecret` sai hoặc thừa dấu cách khi dán vào JVM option |
+| Đã chép code mới nhưng web vẫn chạy bản cũ | Build project cha rồi Run lại **EAR**, không chỉ deploy riêng phần web |

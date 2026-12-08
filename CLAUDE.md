@@ -449,12 +449,53 @@ try {
 
 ## 5. Giới hạn và việc còn lại
 
+### 5.1 F5, F6, F7 và cho thuê (Nhật) – còn thiếu
+
+Cách chạy, bật VNPAY, dữ liệu để thử: `README.md` mục 2.1, 2.3, 3, 4. Nhánh: `nhat/f5-f7-cho-thue` (chưa gộp vào `main`).
+
+| # | Việc | Cách làm |
+| --- | --- | --- |
+| 1 | **Danh sách yêu thích (`wishlists`, F6)** chưa có chức năng | Entity `Wishlist` + `WishlistFacade` đã sinh sẵn. Cần: nút tim ở trang sản phẩm / thẻ sản phẩm, trang `/account/wishlist`, nút *Thêm vào giỏ* từ danh sách. Làm giống `CartService`: thêm `WishlistService` @Stateless, servlet dưới `/account/wishlist` để `AuthFilter` tự chặn. |
+| 2 | **Vòng quay phát mã dùng chung** (`LUCKY5`...), ai biết mã cũng dùng được | Thêm `Coupon CouponService.issuePersonal(Long templateCouponId, Long userId)`: chép điều kiện của mã mẫu, sinh mã mới không trùng (ví dụ `LUCKY5-7KQ2`), `usage_limit = 1`, gán `user_id` (cột đã có). Sau đó Đăng gọi trong `EventService.spin` khi trúng thưởng và hiện mã mới cho khách. Code của Đăng không sửa thẳng bảng `coupons`. |
+| 3 | **`OrderService.createFromQuote(quoteId)`** đang ném `error.notImplemented` | Chờ F9 có bảng `quote_requests`, `quote_items` và entity. Khi làm: dùng giá trong báo giá (không đọc lại giá bán), trừ kho qua `adjustStock`, đơn `PENDING`, COD; ghi `order_id` vào báo giá và chuyển báo giá sang `CONVERTED` trong cùng transaction. |
+| 4 | **Combo theo không gian: nút *Thêm vào giỏ*** (F2 của Đăng) | Giỏ hàng đã chạy. Gọi `CartService.addItems(userId, lines)` (tách combo thành từng biến thể) hoặc gửi form `POST /cart/add` với `variantId`, `qty`, `back`. |
+
+**Đã làm nhưng còn giới hạn:**
+- VNPAY chỉ bật khi có JVM option `homenest.vnpay.tmnCode` / `hashSecret` (README mục 2.3).
+- **VNPAY IPN** (VNPAY tự gọi về server) chỉ tới được khi web có địa chỉ công khai. Chạy trên máy thì đơn cập nhật nhờ trang quay về `/checkout/vnpay-return`, demo không ảnh hưởng.
+- **Hoàn tiền VNPAY** chỉ ghi `REFUNDED` trong CSDL, không gọi API hoàn tiền của VNPAY. Ghi rõ trong báo cáo.
+- Chưa chạy thử: hủy một đơn VNPAY **đã trả** (phải ra *Đã hoàn tiền*). Code đã có ở `OrderService.doCancel`.
+- **Khách chưa đăng nhập không đặt hàng được** (đặc tả mục 12 còn để mở). Hiện bắt đăng nhập ở `/cart`, `/checkout`. Nhóm cần chốt và sửa câu chữ trang đăng nhập nếu cần.
+- **Cho thuê không trả tiền online:** khách trả tiền thuê, cọc, phí giao khi nhận đồ.
+- **Cho thuê nằm ngoài 12 chức năng của đặc tả:** cả nhóm cần đồng ý giữ lại và ghi vào báo cáo.
+- Dữ liệu mẫu: sofa Milano có 2 phiên bản cùng tên *Kem · Da PU* (khác SKU) nên `/rentals` hiện 2 dòng giống nhau. Sửa tên 1 phiên bản ở trang quản trị Sản phẩm.
+
+**Việc với nhóm:** tạo Pull Request `nhat/f5-f7-cho-thue` → `main`; gộp xong báo cả nhóm chạy `Patch_0812_MuaHang_ThueNoiThat.sql`; báo Đăng mục 2 và 4 ở bảng trên.
+
+### 5.2 Hàm F5, F6, F7 cho nhóm khác gọi (`@Local`)
+
+| Hàm | Ai gọi | Làm gì |
+| --- | --- | --- |
+| `CartServiceLocal.addItems(userId, List<CartLine>)` | F8 (AI), F2 (combo) | Thêm nhiều món vào giỏ, cộng dồn nếu đã có |
+| `CouponServiceLocal.preview(code, userId, subtotal)` | F6 | Kiểm mã và tính tiền giảm, **không ghi CSDL** |
+| `CouponServiceLocal.apply(code, userId, orderId, subtotal)` | F6 | Gọi trong transaction đặt hàng; khóa dòng mã, tăng lượt dùng |
+| `CouponServiceLocal.release(orderId)` | F6 | Hoàn lượt khi hủy đơn |
+| `ShippingServiceLocal.quote(province, amount)` | F6, cho thuê | Phí giao theo tỉnh, có cờ miễn phí |
+| `OrderServiceLocal.findDeliveredItem(orderItemId, userId)` | F10 (đánh giá), F12 (bảo hành) | Món thuộc khách này và đơn đã giao; trả ngày giao |
+| `OrderServiceLocal.createFromQuote(quoteId)` | F9 | **Chưa làm** (mục 5.1 số 3) |
+
+File chính: `service/CouponService`, `ShippingService`, `CartService`, `OrderService`, `RentalService`; `web/util/Vnpay` (ký HMAC-SHA512); `web/filter/CartCountFilter`; servlet `Cart`, `Checkout`, `VnpayIpn`, `AccountOrder`, `RentalCatalog`, `AccountRental`, `admin/AdminCoupon|Order|Payment|Shipping|Rental`; JSP `shop/*`, `account/orders|order-view|rentals|rental-new|rental-view`, `admin/coupons|orders|payments|shipping|rentals/*`; `assets/css/shop.css`, `assets/js/checkout.js`, `rental.js`.
+
+### 5.3 Bẫy kỹ thuật đã gặp (đọc trước khi sửa code)
+
+- **`BusinessException` có `rollback = true`.** EJB gọi EJB khác mà bên kia ném lỗi thì transaction bị đánh dấu hủy, kể cả khi bên gọi đã `catch`. Hàm chỉ đọc mà cần bắt lỗi để hiện lên trang (ví dụ `OrderService.summarize`, `RentalService.preview`) phải đặt `@TransactionAttribute(TransactionAttributeType.SUPPORTS)`, nếu không trang báo lỗi 500.
+- **Xóa / sửa hàng loạt bằng JPQL không cập nhật cache của EclipseLink.** Sau `DELETE` / `UPDATE` hàng loạt gọi `em.getEntityManagerFactory().getCache().evict(TenEntity.class)` (xem `ShippingService.moveProvinces`).
+- **Nút tính lại (GET) nằm trong form POST** thì token `_csrf` bị đưa lên URL. `checkout.js`, `rental.js` tắt ô `_csrf` trước khi gửi GET.
+- **So sánh `BigDecimal` trong EL** bằng `== 0` sai khi số có phần thập phân (`0.00`). Dùng `${x.signum() == 0}`.
+- **`data-confirm`:** trang khách dùng `confirm()` của trình duyệt, trang quản trị dùng hộp riêng trong `admin.js` (nút xác nhận lấy chữ từ `data-confirm-ok`). Test tự động phải bấm nút trong hộp đó.
+- **Query có tham số tùy chọn:** không `setParameter` cho tham số không có trong câu JPQL (EclipseLink báo lỗi). Xem `RentalService.listRentable`.
+
 - **Trước khi nộp bài: đổi `EventServiceLocal.UNLIMITED_SPINS` về `false`** (đang `true` để test vòng quay không giới hạn).
-- **F5, F6, F7, cho thuê (Nhật): cách chạy, việc còn thiếu và bẫy đã gặp ghi đủ trong `docs/HuongDan_MuaHang_ThueNoiThat.md`.** Tóm tắt việc còn thiếu:
-  - Danh sách yêu thích (`wishlists`, F6) chưa có chức năng.
-  - Vòng quay may mắn phát mã giảm giá dùng chung (`LUCKY5`...), ai biết mã cũng dùng được; cần `CouponService.issuePersonal` rồi Đăng gọi trong `EventService.spin`.
-  - `OrderService.createFromQuote` (đơn từ báo giá) chờ F9.
-  - VNPAY cần JVM option `homenest.vnpay.tmnCode` / `hashSecret` mới bật; IPN chỉ chạy khi web có địa chỉ công khai; hoàn tiền VNPAY chỉ ghi trạng thái.
 - **Dữ liệu trong CSDL không tự song ngữ.** Họ tên, tên sản phẩm, bài viết vẫn giữ nguyên như đã nhập. Ví dụ tài khoản Admin có họ tên là "Quản trị viên", nên bản tiếng Anh hiện "Hello, Quản trị viên". Muốn song ngữ dữ liệu phải thêm cột (`name_en`…), đây là việc lớn và không bắt buộc cho đồ án.
 - Ngày giờ vẫn hiển thị `dd/MM/yyyy HH:mm` ở cả 2 ngôn ngữ (`User.getCreatedAtText()`).
 - Enum `Role` / `UserStatus` vẫn giữ `label` tiếng Việt cho code Java cũ, nhưng JSP đã dùng khóa `role.*` / `status.*`.
@@ -475,6 +516,15 @@ try {
 ---
 
 ## 6. Kiểm tra đã chạy
+
+**Kịch bản kiểm tra nhanh F5–F7 + cho thuê (chạy lại sau mỗi lần sửa phần này):**
+1. `User`: thêm 2 phiên bản vào giỏ → sửa số lượng → xóa 1 dòng → *Giỏ (n)* đúng.
+2. Thanh toán: nhập mã sai (báo lỗi dưới ô, không 500) → mã đúng (thấy dòng giảm giá) → đặt COD → giỏ về 0, kho giảm.
+3. Đặt đơn thứ 2 rồi tự hủy → kho cộng lại.
+4. `Admin`: đơn 1 xác nhận → giao → đã giao → `/admin/payments` có dòng COD *Đã thanh toán*.
+5. `User` yêu cầu trả → `Admin` nhận hàng trả → kho về như cũ, thanh toán *Đã hoàn tiền*.
+6. Cho thuê: `/rentals` → Thuê → thử 2 tháng (báo tối thiểu) → gửi → `Admin` xác nhận (kho cho thuê giảm) → giao → `User` báo trả → `Admin` nhận về với phí hư hỏng → hoàn cọc đúng, kho về đủ.
+7. Có VNPAY: đặt đơn VNPAY → trả bằng thẻ test → đơn *Đã thanh toán*, `/admin/payments` có mã giao dịch.
 
 **04/12 (Claude, thiết kế phòng 3D + tách trang danh mục + kích thước 3 cột, chưa chạy trên GlassFish):** `room-planner.js` qua `node --check`; mở trang bằng Chrome không đầu với JSON sản phẩm giả: thêm 4 sản phẩm, kéo đồ, kéo góc thành tường chéo, bấm đôi thêm góc, xem 3D góc mặc định và từ trên: không lỗi JS, dữ liệu lưu vào `localStorage`. Buổi chiều: kéo giường ra ngoài theo đường chéo thì dừng đúng ở góc (79.5, 99.5) = sát 2 tường; nhập độ cao 999 cho kệ cao 160 trong phòng 270 thì bị giới hạn 110; PageUp ×8 nâng bàn 40 cm; kéo 1 góc vào trong làm phòng hẹp lại thì cả 4 món tự dồn vào trong, không món nào bị báo ngoài phòng. Nút góc: chưa chọn gì bấm Thêm góc thì tường trên (dài nhất, 500 cm) được chia đôi tại (250, 0); chọn tường phải rồi Thêm góc thì có góc (500, 200), kéo vào 130 cm thành phòng lõm 6 góc, 3D dựng đúng; chọn góc rồi Xóa góc còn 5 góc. Sửa lỗi buổi chiều: kéo 1 góc thành tường chéo rồi gõ dài 700 (không Enter) thì phòng giãn ra mà góc chéo vẫn giữ (405,330 → 567,330); gõ cao 300 + Enter không làm phòng thành chữ nhật; cuộn phóng to 6 nấc tại kệ sách ở góc thì kệ gần như đứng yên dưới con trỏ (lệch ~7 px); Shift + kéo dời được khung nhìn. Va chạm: thêm 4 món rồi kéo mỗi món đâm vào món khác: kiểm lại từng cặp bằng script Python (cùng công thức SAT) không cặp nào lấn nhau; bàn nâng 85 cm kéo lên trên sofa được, hạ về 0 thì dừng ở 82 cm. `ProductVariant` + `VariantForm` biên dịch và chạy thử bằng javac với bản giả JPA. SQL patch chưa chạy thử (không có SQL Server). Đối chiếu khóa: mọi khóa dùng trong JSP mới có trong cả 2 file.
 
