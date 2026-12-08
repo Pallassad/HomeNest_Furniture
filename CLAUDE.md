@@ -3,7 +3,7 @@
 > File này ghi lại **những gì đã làm trong project** và **cách dùng đa ngôn ngữ VI | EN**, để cả nhóm (và Claude ở phiên sau) nắm nhanh.
 > Hướng dẫn cài đặt / chạy xem `README.md`.
 > **Đặc tả đầy đủ đề tài, 12 chức năng, luồng xử lý, hợp đồng EJB và việc còn lại: `HomeNest_Spec.md`. Đọc file đó trước khi code.**
-> Cập nhật lần cuối: 07/12/2026.
+> Cập nhật lần cuối: 08/12/2026.
 
 @HomeNest_Spec.md
 
@@ -139,7 +139,10 @@
 | Thiết kế phòng 3D `/room-planner` (vẽ phòng, đặt sản phẩm đúng kích thước, lưu trên trình duyệt) | ✅ (Claude 04/12, chạy thử giao diện bằng Chrome không đầu với dữ liệu giả; chưa chạy trên GlassFish) |
 | Sự kiện vòng quay may mắn: quản trị `/admin/events` (chỉ ADMIN), khách đã đăng nhập quay tại `/events` | ✅ (Đăng 07/12, biên dịch + chạy thử giao diện bằng Chrome không đầu; chưa chạy trên GlassFish) |
 | F2 Combo theo không gian, nút Thêm vào giỏ (chờ F6) | ⏳ Chưa làm (Đăng) |
-| F5–F7 (Nhật) | ⏳ Chưa có code |
+| **F5** Mã giảm giá `/admin/coupons` (STAFF xem, ADMIN thêm / sửa / bật tắt / xóa); `CouponService.preview / apply / release` chạy thật | ✅ (Claude 08/12, biên dịch bằng javac; chưa chạy trên GlassFish) |
+| **F6** Quản trị đơn hàng `/admin/orders`: tab trạng thái, tìm, chi tiết, xác nhận → giao → đã giao, hủy (lý do, cộng kho, hoàn mã), nhận hàng trả; `findDeliveredItem` chạy thật | ✅ (Claude 08/12, như trên). **Chưa có** giỏ hàng / đặt hàng phía khách (`placeOrder`), `createFromQuote` |
+| **F7** Vùng giao hàng `/admin/shipping` (ADMIN sửa, 34 tỉnh tick chọn); `ShippingService.quote` chạy thật; 4 vùng mẫu phủ 34 tỉnh | ✅ (Claude 08/12, như trên) |
+| Cho thuê nội thất `/admin/rentals`: hợp đồng thuê theo tháng (lập, giữ đồ, giao, nhận lại, hoàn cọc, hủy, lọc quá hạn) + `/admin/rentals/items` giá thuê từng biến thể (ADMIN) | ✅ (Claude 08/12, như trên). Chức năng **ngoài 12 chức năng của đặc tả**, cần nhóm chốt |
 | F8, F9, F10 đánh giá, F12 (Huy) | ⏳ Chưa làm. Thứ tự dự kiến: F9 → F8 → F10 đánh giá + F12 |
 
 **Tài khoản mẫu:** `Admin` / `Admin123` (vào `/admin`) · `Staff` / `Staff123` (nhân viên, vào `/admin` nhưng không vào Người dùng, Showroom) · `User` / `User123` (khách). Mật khẩu phân biệt hoa/thường. CSDL tạo từ trước 02/12 thì chỉ chạy riêng lệnh `INSERT` tài khoản Staff ở cuối file SQL.
@@ -147,6 +150,20 @@
 ---
 
 ## 2. Nhật ký thay đổi
+
+### 08/12/2026 – F5, F6, F7 khu quản trị + cho thuê nội thất (Claude, phần của Nhật)
+- **Bắt buộc chạy CSDL:** CSDL đang có chạy `database/Patch_0812_MuaHang_ThueNoiThat.sql` (chạy lại nhiều lần được). Tạo mới: `FurnitureShop.sql` → `SeedData_F2_F4.sql` → `SanPhamMau_2.sql` → patch này (để có giá thuê mẫu). Tổng 41 bảng.
+- CSDL: `coupons.user_id` (mã cá nhân, `NULL` = dùng chung); `orders.return_reason`, `shipped_at`, `tracking_code` (+ CHECK); 4 vùng giao mẫu phủ 34 tỉnh (kho ở Cần Thơ); 3 bảng mới `rental_variants`, `rentals`, `rental_items`.
+- **F5** `/admin/coupons`: tab Đang dùng được / Sắp diễn ra / Hết hạn / Đã tắt, tìm, thêm, sửa, bật/tắt, xóa (mã đã dùng hoặc gắn vào vòng quay thì chỉ tắt). STAFF chỉ xem. `preview` / `apply` (khóa dòng coupon) / `release` chạy thật; mỗi khách 1 mã 1 lần; mã có chủ chỉ chủ dùng được. Chưa có `issuePersonal` cho vòng quay (chỉ cần tạo mã với ô *Chỉ dành cho khách*).
+- **F6** `/admin/orders`: danh sách theo trạng thái, chi tiết đơn, đổi trạng thái đúng vòng đời của đặc tả. Hủy cộng lại kho qua `ProductCatalog.adjustStock` và `CouponService.release`; giao xong đơn COD ghi 1 dòng `payments` SUCCESS; nhận hàng trả cộng kho + `REFUNDED`. Danh sách đang trống vì **chưa có giỏ hàng / đặt hàng phía khách**.
+- **F7** `/admin/shipping`: bảng phí theo vùng, cảnh báo tỉnh chưa có vùng; form tick 34 tỉnh (tick tỉnh của vùng khác thì chuyển sang). `ShippingService.quote` chạy thật.
+- **Cho thuê** `/admin/rentals`: nhân viên lập hợp đồng cho khách có tài khoản (tối đa 5 SKU, gộp SKU trùng, tự tính tiền thuê × tháng, cọc, phí giao theo vùng); vòng đời PENDING → CONFIRMED (giữ đồ, trừ `available_qty`) → RENTING (đã giao + thu tiền) → RETURNING → RETURNED (nhập phí hư hỏng, hoàn cọc, đồ về kho); hủy khi PENDING / CONFIRMED. Tab *Quá hạn* = đang thuê đã qua `end_date`. `/admin/rentals/items`: giá thuê / cọc / thuê tối thiểu / số món cho từng SKU (ADMIN sửa).
+- Menu Bán hàng: Mã giảm giá, Đơn hàng, Vận chuyển thành link thật; thêm *Cho thuê*. Thanh toán vẫn là nút mẫu.
+- File mới: `entity/Rental`, `RentalItem`, `RentalVariant`; `dto/CouponForm`, `ZoneForm`, `RentalForm`, `RentalVariantForm`; `service/RentalService(Local)`; `util/ShopUtil` (tìm khách theo tên đăng nhập / email, sinh mã `RT20261208-0001`, đếm theo trạng thái); `controller/admin/AdminCouponServlet`, `AdminShippingServlet`, `AdminOrderServlet`, `AdminRentalServlet`; JSP `admin/coupons/list|form`, `admin/shipping/list|form`, `admin/orders/list|view|_statusClass.jspf`, `admin/rentals/list|view|form|items|item-form`; `database/Patch_0812_MuaHang_ThueNoiThat.sql`.
+- File sửa: `entity/Coupon` (`user`, `getState()`), `entity/Order` (3 cột mới), `CouponService(Local)`, `ShippingService(Local)`, `OrderService(Local)` (hết bản khung, trừ `createFromQuote`), `persistence.xml` (+3 entity), `admin/_sidebar.jspf`, `FurnitureShop.sql`, 2 file i18n (+250 khóa `coupon.*`, `shipping.*`, `order.*`, `payment.*`, `rental.*`, `error.coupon|shipping|order|rental.*`, `nav.rentals`; 1492 khóa mỗi file, 2 file khớp).
+- Kiểm tra: biên dịch toàn bộ `furniture-ejb` + `furniture-web` bằng javac với Jakarta EE API; đối chiếu mọi khóa i18n dùng trong JSP / Java mới có trong cả 2 file.
+- **Chạy thật 08/12 chiều (NetBeans 32 + GlassFish 7.1.1 + SQL Server 2025, máy Nhật):** Clean and Build thành công; chạy patch (34 tỉnh, 41 bảng) + `SeedData_F2_F4.sql`. Mã giảm giá: thêm TEST10 (tự chữ HOA, chủ @User, đúng tab), nhập sai báo đúng 4 ô (mã trùng, khách không có, % > 100, kết thúc trước bắt đầu). Vận chuyển: chuyển Cà Mau qua lại 2 vùng. Cho thuê: lập RT20261208-0001 (2 Oslo + 1 Milano, 3 tháng: thuê 7.485.000, cọc 14.970.000, miễn phí giao), xác nhận → kho 1/3 và 2/3, giao, khách trả, nhận về với phí hư hỏng 1.000.000 → hoàn cọc 13.970.000, kho về 3/3; thuê 1 tháng báo lỗi thuê tối thiểu. Đơn hàng: trang mở đúng, chưa có đơn để thử đổi trạng thái.
+- **Sửa sau khi chạy thật:** `ShippingService.moveProvinces` – lệnh DELETE hàng loạt không cập nhật cache của EclipseLink nên vùng cũ vẫn hiện tỉnh vừa chuyển đi; thêm `getCache().evict(ShippingZone.class)`. `rentals/form.jsp`: nhãn ô số lượng thiếu khoảng trắng (`Số lượng1`).
 
 ### 07/12/2026 – Ghép vòng quay may mắn vào main (Huy)
 - Bản của Đăng làm trên đúng `main` (`c5973e9`), không có file nào bị sửa đè; ghép nguyên phần của Đăng. Biên dịch toàn bộ `furniture-ejb` + `furniture-web` bằng javac với bản giả API Jakarta EE: không lỗi.

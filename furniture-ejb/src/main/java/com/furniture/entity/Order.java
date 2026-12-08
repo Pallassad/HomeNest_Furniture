@@ -5,6 +5,12 @@
 //  Author			:	Nhom 6
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Nguyen Si Minh Nhat
+//  Edit date		:	08/12/2026
+//  Content			:	Them return_reason, shipped_at, tracking_code (F6, F7)
+//						va ngay dang chu cho JSP
+//  ChangedSign		:	@nhat
 
 package com.furniture.entity;
 
@@ -12,6 +18,7 @@ import jakarta.persistence.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -27,6 +34,8 @@ import java.util.Objects;
 public class Order implements Serializable {
 
 	private static final long serialVersionUID = 1L;
+	private static final DateTimeFormatter DISPLAY =
+			DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -83,6 +92,16 @@ public class Order implements Serializable {
 
 	@Column(name = "cancel_reason", length = 500)
 	private String cancelReason;
+
+	// @nhat: lý do trả hàng, thông tin giao hàng (F7)
+	@Column(name = "return_reason", length = 500)
+	private String returnReason;
+
+	@Column(name = "shipped_at")
+	private LocalDateTime shippedAt;
+
+	@Column(name = "tracking_code", length = 50)
+	private String trackingCode;
 
 	@Column(name = "delivered_at")
 	private LocalDateTime deliveredAt;
@@ -150,6 +169,29 @@ public class Order implements Serializable {
 	@Override
 	public String toString() {
 		return "Order[id=" + id + "]";
+	}
+
+	// @nhat: ngày dạng chữ cho JSP
+	public String getCreatedAtText() {
+		return format(createdAt);
+	}
+
+	public String getShippedAtText() {
+		return format(shippedAt);
+	}
+
+	public String getDeliveredAtText() {
+		return format(deliveredAt);
+	}
+
+	/**
+	 * Định dạng ngày giờ "dd/MM/yyyy HH:mm".
+	 * @author Nguyen Si Minh Nhat
+	 * @param t thời điểm, có thể null
+	 * @return chuỗi, rỗng khi null
+	 */
+	private static String format(LocalDateTime t) {
+		return t == null ? "" : t.format(DISPLAY);
 	}
 
 	// ---- Getter / Setter ----
@@ -283,6 +325,30 @@ public class Order implements Serializable {
 
 	public void setCancelReason(String cancelReason) {
 		this.cancelReason = cancelReason;
+	}
+
+	public String getReturnReason() {
+		return returnReason;
+	}
+
+	public void setReturnReason(String returnReason) {
+		this.returnReason = returnReason;
+	}
+
+	public LocalDateTime getShippedAt() {
+		return shippedAt;
+	}
+
+	public void setShippedAt(LocalDateTime shippedAt) {
+		this.shippedAt = shippedAt;
+	}
+
+	public String getTrackingCode() {
+		return trackingCode;
+	}
+
+	public void setTrackingCode(String trackingCode) {
+		this.trackingCode = trackingCode;
 	}
 
 	public LocalDateTime getDeliveredAt() {

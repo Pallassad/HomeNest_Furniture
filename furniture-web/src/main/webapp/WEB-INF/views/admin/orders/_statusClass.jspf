@@ -1,0 +1,9 @@
+<%-- Màu nhãn trạng thái dùng chung cho đơn hàng và hợp đồng thuê (F6 – Nguyễn Sĩ Minh Nhật).
+     Trước khi include: <c:set var="stValue" value="${...status}"/>. Sau đó dùng ${stCls}. --%>
+<c:choose>
+    <c:when test="${stValue == 'DELIVERED' or stValue == 'RENTING'}"><c:set var="stCls" value="good"/></c:when>
+    <c:when test="${stValue == 'PENDING' or stValue == 'RETURNING'}"><c:set var="stCls" value="warning"/></c:when>
+    <c:when test="${stValue == 'RETURN_REQUESTED'}"><c:set var="stCls" value="critical"/></c:when>
+    <c:when test="${stValue == 'CANCELLED' or stValue == 'RETURNED'}"><c:set var="stCls" value="serious"/></c:when>
+    <c:otherwise><c:set var="stCls" value="info"/></c:otherwise>
+</c:choose>
