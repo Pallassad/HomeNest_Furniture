@@ -144,6 +144,7 @@
 | **F6** Phía khách: giỏ hàng `/cart`, thanh toán `/checkout` (địa chỉ, mã giảm giá, COD / VNPAY), đơn của tôi `/account/orders` (hủy khi chờ xác nhận, yêu cầu trả trong 7 ngày, trả lại VNPAY); quản trị `/admin/payments` | ✅ (Claude 08/12 tối, chạy thật với COD và VNPAY sandbox). VNPAY chỉ bật khi có JVM option (mục 2); `createFromQuote` chờ F9 |
 | **F7** Vùng giao hàng `/admin/shipping` (ADMIN sửa, 34 tỉnh tick chọn); `ShippingService.quote` chạy thật; 4 vùng mẫu phủ 34 tỉnh; phí giao tính ở trang thanh toán | ✅ (Claude 08/12, chạy thật) |
 | Cho thuê nội thất `/admin/rentals`: hợp đồng thuê theo tháng (lập, giữ đồ, giao, nhận lại, hoàn cọc, hủy, lọc quá hạn) + `/admin/rentals/items` giá thuê từng biến thể (ADMIN) | ✅ (Claude 08/12, như trên). Chức năng **ngoài 12 chức năng của đặc tả**, cần nhóm chốt |
+| Cho thuê phía khách: `/rentals`, khối *Thuê theo tháng* ở trang sản phẩm, gửi yêu cầu `/account/rentals/new`, *Thuê nội thất của tôi* `/account/rentals` (hủy khi chờ xác nhận, báo trả đồ) | ✅ (Claude 08/12 tối, chạy thật) |
 | F8, F9, F10 đánh giá, F12 (Huy) | ⏳ Chưa làm. Thứ tự dự kiến: F9 → F8 → F10 đánh giá + F12 |
 
 **Tài khoản mẫu:** `Admin` / `Admin123` (vào `/admin`) · `Staff` / `Staff123` (nhân viên, vào `/admin` nhưng không vào Người dùng, Showroom) · `User` / `User123` (khách). Mật khẩu phân biệt hoa/thường. CSDL tạo từ trước 02/12 thì chỉ chạy riêng lệnh `INSERT` tài khoản Staff ở cuối file SQL.
@@ -151,6 +152,15 @@
 ---
 
 ## 2. Nhật ký thay đổi
+
+### 08/12/2026 tối – Cho thuê nội thất phía khách (Claude, phần của Nhật)
+- Không đổi CSDL. Khách tự thuê, nhân viên vẫn xử lý ở `/admin/rentals` như cũ.
+- `/rentals` (không cần đăng nhập): các món đang cho thuê (giá / tháng, cọc, thuê tối thiểu, còn bao nhiêu món), 4 bước cách thuê; mục *Thuê nội thất* trên menu đầu trang. Trang chi tiết sản phẩm có khối *Thuê theo tháng* nếu sản phẩm có cho thuê.
+- `/account/rentals/new?rv=`: chọn số lượng, ngày bắt đầu, số tháng, địa chỉ trong sổ địa chỉ, ghi chú; tính thử tiền thuê, cọc, phí giao (đổi gì cũng tự tính lại); gửi thì lập hợp đồng PENDING, trả tiền khi nhận đồ.
+- `/account/rentals`: danh sách + chi tiết có thanh tiến độ; khách hủy khi PENDING, *Báo trả đồ* khi RENTING (→ RETURNING); báo quá hạn. Mục *Thuê nội thất của tôi* ở menu trái và menu tài khoản.
+- `RentalService`: tách `create` thành `build` (dùng chung cho nhân viên và khách); thêm `listRentable`, `findRentable`, `preview` (SUPPORTS), `request`, `listMine`, `findMine`, `cancelMine`, `requestReturnMine`.
+- File mới: `dto/RentalRequest`, `controller/RentalCatalogServlet`, `AccountRentalServlet`, JSP `shop/rentals`, `account/rentals|rental-new|rental-view`, `assets/js/rental.js`. File sửa: `RentalService(Local)`, `ProductServlet` (EDIT1 @nhat, gửi `rentals`), `product/detail.jsp`, `common/site-header.jspf`, `account/_nav.jspf`, `shop.css`, 2 file i18n (+50 khóa `rental.shop|pd|new|mine.*`, 2 file khớp).
+- **Chạy thật 08/12 tối:** User mở `/rentals`, bấm Thuê → đăng nhập → quay về form; 2 tháng báo *phải thuê ít nhất 3 tháng*, 5 món báo *chỉ còn 3 món*; gửi RT20261208-0002 (2 sofa Oslo Be, 6 tháng: thuê 7.500.000, cọc 7.500.000, giao 300.000). Gửi RT20261208-0003 rồi tự hủy (kho không đổi). Admin xác nhận (kho 1/3) → giao; khách báo trả → admin nhận về, phí hư hỏng 500.000 → hoàn cọc 7.000.000, kho về 3/3. Khách hủy hợp đồng đang thuê bị từ chối; người khác mở hợp đồng không phải của mình thì báo *Không tìm thấy*.
 
 ### 08/12/2026 tối – F6 phía khách: giỏ hàng, thanh toán, VNPAY, đơn của tôi (Claude, phần của Nhật)
 - Không đổi CSDL (dùng các bảng `cart_items`, `orders`, `order_items`, `payments` có sẵn).

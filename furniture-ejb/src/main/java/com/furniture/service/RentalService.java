@@ -11,8 +11,10 @@ package com.furniture.service;
 
 import com.furniture.dto.PageResult;
 import com.furniture.dto.RentalForm;
+import com.furniture.dto.RentalRequest;
 import com.furniture.dto.RentalVariantForm;
 import com.furniture.dto.ShippingQuote;
+import com.furniture.entity.Address;
 import com.furniture.entity.ProductVariant;
 import com.furniture.entity.Rental;
 import com.furniture.entity.RentalItem;
@@ -28,9 +30,12 @@ import com.furniture.util.VnAdmin;
 
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.TypedQuery;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -72,6 +77,9 @@ public class RentalService implements RentalServiceLocal {
 
 	@EJB
 	private ShippingServiceLocal shippingService;
+
+	@EJB
+	private AddressServiceLocal addressService;
 
 	// ===================== SẢN PHẨM CHO THUÊ =====================
 
@@ -290,8 +298,31 @@ public class RentalService implements RentalServiceLocal {
 	 */
 	@Override
 	public Rental create(RentalForm form) {
-		Map<String, String> errors = new LinkedHashMap<>();
 		User customer;
+		Rental r;
+
+		form.normalize();
+		customer = ShopUtil.findUser(em, form.getCustomer());
+		if (customer == null) {
+			throw BusinessException.field("customer",
+					"error.rental.customer");
+		}
+		r = build(customer, form);
+		em.persist(r);
+		em.flush();
+		return r;
+	}
+
+	/**
+	 * Dựng hợp đồng PENDING (chưa lưu): kiểm địa chỉ, ngày, các món, rồi
+	 * tính tiền thuê, cọc và phí giao.
+	 * @author Nguyen Si Minh Nhat
+	 * @param customer khách thuê
+	 * @param form dữ liệu form (đã normalize)
+	 * @return hợp đồng chưa lưu
+	 */
+	private Rental build(User customer, RentalForm form) {
+		Map<String, String> errors = new LinkedHashMap<>();
 		LocalDate start;
 		Integer months;
 		String phone;
@@ -300,11 +331,6 @@ public class RentalService implements RentalServiceLocal {
 		BigDecimal deposit = BigDecimal.ZERO;
 		ShippingQuote ship;
 
-		form.normalize();
-		customer = ShopUtil.findUser(em, form.getCustomer());
-		if (customer == null) {
-			errors.put("customer", "error.rental.customer");
-		}
 		if (form.getReceiverName() == null
 				|| form.getReceiverName().length() > MAX_NAME) {
 			errors.put("receiverName", "error.rental.receiver");
@@ -368,8 +394,6 @@ public class RentalService implements RentalServiceLocal {
 		r.setShippingFee(ship.getFee());
 		r.setTotal(r.getRentTotal().add(deposit).add(ship.getFee()));
 		r.setNote(form.getNote());
-		em.persist(r);
-		em.flush();
 		return r;
 	}
 
@@ -467,7 +491,201 @@ public class RentalService implements RentalServiceLocal {
 		return r;
 	}
 
+	// ===================== KHÁCH TỰ THUÊ =====================
+
+	/**
+	 * Các món đang cho thuê (sản phẩm đang bán), kèm ảnh sản phẩm.
+	 * @author Nguyen Si Minh Nhat
+	 * @param productId chỉ lấy của 1 sản phẩm, null = tất cả
+	 * @return danh sách theo tên sản phẩm
+	 */
+	@Override
+	public List<RentalVariant> listRentable(Long productId) {
+		TypedQuery<RentalVariant> q = em.createQuery("SELECT r FROM"
+				+ " RentalVariant r JOIN FETCH r.variant v JOIN FETCH"
+				+ " v.product p WHERE r.status = 'ACTIVE'"
+				+ " AND v.status = 'ACTIVE' AND p.status = 'ACTIVE'"
+				+ (productId == null ? "" : " AND p.id = :p")
+				+ " ORDER BY p.name, v.sku", RentalVariant.class);
+		List<RentalVariant> list;
+
+		if (productId != null) {
+			q.setParameter("p", productId);
+		}
+		list = q.getResultList();
+
+		list.forEach(r -> r.getVariant().getProduct().getImages().size());
+		return list;
+	}
+
+	/**
+	 * 1 món đang cho thuê cho khách xem.
+	 * @author Nguyen Si Minh Nhat
+	 * @param id mã rental_variants
+	 * @return món cho thuê, hoặc null nếu không có / ngừng cho thuê
+	 */
+	@Override
+	public RentalVariant findRentable(Long id) {
+		RentalVariant r = findVariant(id);
+
+		if (r == null || !r.isActive() || !r.getVariant().isActive()
+				|| !r.getVariant().getProduct().isActive()) {
+			return null;
+		}
+		r.getVariant().getProduct().getImages().size();
+		return r;
+	}
+
+	/**
+	 * Tính thử hợp đồng của khách (không ghi CSDL). Chạy ngoài
+	 * transaction để lỗi kiểm tra không làm hỏng trang.
+	 * @author Nguyen Si Minh Nhat
+	 * @param userId mã khách
+	 * @param req yêu cầu thuê
+	 * @return hợp đồng chưa lưu
+	 */
+	@Override
+	@TransactionAttribute(TransactionAttributeType.SUPPORTS)
+	public Rental preview(Long userId, RentalRequest req) {
+		return build(em.find(User.class, userId), toForm(userId, req));
+	}
+
+	/**
+	 * Khách gửi yêu cầu thuê: lập hợp đồng PENDING.
+	 * @author Nguyen Si Minh Nhat
+	 * @param userId mã khách
+	 * @param req yêu cầu thuê
+	 * @return hợp đồng vừa lập
+	 */
+	@Override
+	public Rental request(Long userId, RentalRequest req) {
+		Rental r = build(em.find(User.class, userId), toForm(userId, req));
+
+		em.persist(r);
+		em.flush();
+		return r;
+	}
+
+	/**
+	 * Hợp đồng thuê của khách, mới nhất trước.
+	 * @author Nguyen Si Minh Nhat
+	 * @param userId mã khách
+	 * @param page trang cần lấy
+	 * @param size số dòng mỗi trang
+	 * @return 1 trang kết quả
+	 */
+	@Override
+	public PageResult<Rental> listMine(Long userId, int page, int size) {
+		PageResult<Rental> res = PageResult.fetch(
+				em.createQuery("SELECT COUNT(r) FROM Rental r"
+						+ " WHERE r.user.id = :u", Long.class),
+				em.createQuery("SELECT r FROM Rental r WHERE r.user.id = :u"
+						+ " ORDER BY r.createdAt DESC", Rental.class),
+				Map.<String, Object>of("u", userId), page, size);
+
+		res.getItems().forEach(r -> r.getItems().size());
+		return res;
+	}
+
+	/**
+	 * 1 hợp đồng của khách kèm các món.
+	 * @author Nguyen Si Minh Nhat
+	 * @param id mã hợp đồng
+	 * @param userId mã khách
+	 * @return hợp đồng, hoặc null nếu không phải của khách
+	 */
+	@Override
+	public Rental findMine(Long id, Long userId) {
+		Rental r = findDetail(id);
+
+		return r != null && r.getUser().getId().equals(userId) ? r : null;
+	}
+
+	/**
+	 * Khách tự hủy khi hợp đồng còn chờ xác nhận.
+	 * @author Nguyen Si Minh Nhat
+	 * @param id mã hợp đồng
+	 * @param userId mã khách
+	 * @param reason lý do hủy
+	 * @return hợp đồng sau khi hủy
+	 */
+	@Override
+	public Rental cancelMine(Long id, Long userId, String reason) {
+		Rental r = requireMine(id, userId);
+
+		if (!"PENDING".equals(r.getStatus())) {
+			throw new BusinessException("error.rental.cannotCancel",
+					r.getCode());
+		}
+		return cancel(id, reason);
+	}
+
+	/**
+	 * Khách báo trả đồ khi đang thuê.
+	 * @author Nguyen Si Minh Nhat
+	 * @param id mã hợp đồng
+	 * @param userId mã khách
+	 * @return hợp đồng sau khi đổi
+	 */
+	@Override
+	public Rental requestReturnMine(Long id, Long userId) {
+		requireMine(id, userId);
+		return startReturn(id);
+	}
+
 	// ===================== HÀM NỘI BỘ =====================
+
+	/**
+	 * Đổi yêu cầu của khách thành form hợp đồng: người nhận và nơi giao
+	 * lấy từ sổ địa chỉ, 1 dòng SKU.
+	 * @author Nguyen Si Minh Nhat
+	 * @param userId mã khách
+	 * @param req yêu cầu thuê
+	 * @return form đã normalize
+	 */
+	private RentalForm toForm(Long userId, RentalRequest req) {
+		Address a = addressService.findOwned(req.getAddressId(), userId);
+		RentalVariant rv = findRentable(req.getRentalVariantId());
+		RentalForm f = new RentalForm();
+
+		req.normalize();
+		if (rv == null) {
+			throw new BusinessException("error.rental.variantNotFound");
+		}
+		if (a == null) {
+			throw BusinessException.field("addressId",
+					"error.checkout.address");
+		}
+		f.setReceiverName(a.getReceiver());
+		f.setReceiverPhone(a.getPhone());
+		f.setProvince(a.getProvince());
+		f.setAddress(TextUtil.trimToNull(a.getDetail()) == null
+				? a.getWard() : a.getDetail() + ", " + a.getWard());
+		f.setStartDate(req.getStartDate());
+		f.setMonths(req.getMonths());
+		f.setNote(req.getNote());
+		f.getLines().set(0, new RentalForm.Line(rv.getVariant().getSku(),
+				req.getQty()));
+		f.normalize();
+		return f;
+	}
+
+	/**
+	 * Lấy hợp đồng của khách, không phải của khách thì báo lỗi.
+	 * @author Nguyen Si Minh Nhat
+	 * @param id mã hợp đồng
+	 * @param userId mã khách
+	 * @return hợp đồng
+	 */
+	private Rental requireMine(Long id, Long userId) {
+		Rental r = findMine(id, userId);
+
+		if (r == null) {
+			throw new BusinessException("error.rental.notFound");
+		}
+		return r;
+	}
+
 
 	/**
 	 * Tạo 1 dòng hàng từ dòng form: kiểm SKU đang cho thuê, số lượng,

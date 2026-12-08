@@ -1,7 +1,8 @@
 <%-- Đầu trang khách. Mục có class js-coming-soon là nút mẫu, bấm sẽ báo "đang phát triển".
      03/12 (Đăng): Sản phẩm, Tìm kiếm trỏ về trang /products.
      04/12 (Claude): thêm mục Thiết kế phòng 3D (/room-planner).
-     07/12 (Đăng): thêm mục Vòng quay may mắn (/events, phải đăng nhập). --%>
+     07/12 (Đăng): thêm mục Vòng quay may mắn (/events, phải đăng nhập).
+     08/12 (@nhat): thêm Thuê nội thất (/rentals) và Thuê nội thất của tôi. --%>
 <div class="notice"><fmt:message key="header.notice"/>&#32;<b><fmt:message key="header.7DayReturns"/></b></div>
 
 <header class="header">
@@ -12,6 +13,7 @@
             <a href="${ctx}/posts"><fmt:message key="common.inspiration"/></a>
             <button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.businessQuotes'/>"><fmt:message key="header.business"/></button>
             <a href="${ctx}/showrooms"><fmt:message key="showroom.nav"/></a>
+            <a href="${ctx}/rentals"><fmt:message key="rental.nav"/></a>
             <a href="${ctx}/room-planner"><fmt:message key="planner.nav"/></a>
             <a href="${ctx}/events"><fmt:message key="event.nav"/></a>
         </nav>
@@ -42,6 +44,7 @@
                             <a href="${ctx}/account/appointments"><fmt:message key="account.nav.appointments"/></a>
                             <a href="${ctx}/events"><fmt:message key="event.mine"/></a>
                             <a href="${ctx}/account/orders"><fmt:message key="header.myOrders"/></a>
+                            <a href="${ctx}/account/rentals"><fmt:message key="rental.mine.nav"/></a>
                             <button type="button" class="js-coming-soon" data-feature="<fmt:message key='header.consultationHistory'/>"><fmt:message key="header.consultationHistory"/></button>
                             <hr>
                             <form action="${ctx}/logout" method="post">
@@ -64,6 +67,7 @@
         <a href="${ctx}/posts"><fmt:message key="common.inspiration"/></a>
         <button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.businessQuotes'/>"><fmt:message key="header.business"/></button>
         <a href="${ctx}/showrooms"><fmt:message key="showroom.nav"/></a>
+        <a href="${ctx}/rentals"><fmt:message key="rental.nav"/></a>
         <a href="${ctx}/room-planner"><fmt:message key="planner.nav"/></a>
         <a href="${ctx}/events"><fmt:message key="event.nav"/></a>
         <a href="${ctx}/appointments/new"><fmt:message key="appt.nav.book"/></a>

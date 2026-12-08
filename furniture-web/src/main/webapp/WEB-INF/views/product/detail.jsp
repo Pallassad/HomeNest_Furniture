@@ -1,5 +1,5 @@
 <%-- Chi tiết sản phẩm cho khách (F2 – Nguyễn Văn Đăng). Chỉ hiện biến thể đang bán.
-     Chọn biến thể thì product.js đổi giá, SKU, kích thước, tình trạng kho. @nhat 08/12: nút Thêm vào giỏ gửi form #pdCart tới /cart/add (F6). --%>
+     Chọn biến thể thì product.js đổi giá, SKU, kích thước, tình trạng kho. @nhat 08/12: nút Thêm vào giỏ gửi form #pdCart tới /cart/add (F6); khối Thuê theo tháng (rentals) dẫn tới /account/rentals/new. --%>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -79,6 +79,27 @@
                 </form>
                 <a class="btn btn-line" href="${ctx}/appointments/new"><fmt:message key="shop.bookVisit"/></a>
             </div>
+
+            <c:if test="${not empty rentals}">
+                <section class="pd-rent">
+                    <h2><fmt:message key="rental.pd.heading"/></h2>
+                    <p class="small grey" style="margin:0"><fmt:message key="rental.pd.lead"/></p>
+                    <c:forEach var="r" items="${rentals}">
+                        <fmt:formatNumber var="dep" value="${r.deposit}" maxFractionDigits="0"/>
+                        <div class="pd-rent-row">
+                            <div>
+                                <b><c:out value="${empty r.variant.label ? r.variant.sku : r.variant.label}"/></b>
+                                <div class="small"><fmt:formatNumber value="${r.monthlyPrice}" maxFractionDigits="0"/> ₫ <fmt:message key="rental.perMonth"/></div>
+                                <div class="small grey"><fmt:message key="rental.depositShort"><fmt:param value="${dep}"/></fmt:message> · <fmt:message key="rental.minShort"><fmt:param value="${r.minMonths}"/></fmt:message></div>
+                            </div>
+                            <c:choose>
+                                <c:when test="${r.availableQty > 0}"><a class="btn btn-line" href="${ctx}/account/rentals/new?rv=${r.id}"><fmt:message key="rental.rentNow"/></a></c:when>
+                                <c:otherwise><span class="small grey"><fmt:message key="rental.none"/></span></c:otherwise>
+                            </c:choose>
+                        </div>
+                    </c:forEach>
+                </section>
+            </c:if>
 
             <dl class="pd-facts">
                 <div><dt>SKU</dt><dd id="pdSku"><c:out value="${first.sku}"/></dd></div>

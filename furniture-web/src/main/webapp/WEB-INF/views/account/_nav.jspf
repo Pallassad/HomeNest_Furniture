@@ -1,4 +1,4 @@
-<%-- Menu trái trang cá nhân. Servlet đặt accountTab = profile | orders | password | addresses | appointments để tô đậm mục đang xem. --%>
+<%-- Menu trái trang cá nhân. Servlet đặt accountTab = profile | orders | rentals | password | addresses | appointments để tô đậm mục đang xem. --%>
 <aside class="acc-side">
     <div class="acc-who">
         <div class="acc-av" aria-hidden="true"><c:out value="${sessionScope.currentUser.initials}"/></div>
@@ -10,6 +10,7 @@
     <nav class="acc-nav" aria-label="<fmt:message key='account.nav.label'/>">
         <a href="${ctx}/account" class="${accountTab == 'profile' ? 'on' : ''}" ${accountTab == 'profile' ? 'aria-current="page"' : ''}><fmt:message key="account.nav.profile"/></a>
         <a href="${ctx}/account/orders" class="${accountTab == 'orders' ? 'on' : ''}" ${accountTab == 'orders' ? 'aria-current="page"' : ''}><fmt:message key="header.myOrders"/></a>
+        <a href="${ctx}/account/rentals" class="${accountTab == 'rentals' ? 'on' : ''}" ${accountTab == 'rentals' ? 'aria-current="page"' : ''}><fmt:message key="rental.mine.nav"/></a>
         <a href="${ctx}/account/addresses" class="${accountTab == 'addresses' ? 'on' : ''}" ${accountTab == 'addresses' ? 'aria-current="page"' : ''}><fmt:message key="account.nav.addresses"/></a>
         <a href="${ctx}/account/appointments" class="${accountTab == 'appointments' ? 'on' : ''}" ${accountTab == 'appointments' ? 'aria-current="page"' : ''}><fmt:message key="account.nav.appointments"/></a>
         <a href="${ctx}/account/password" class="${accountTab == 'password' ? 'on' : ''}" ${accountTab == 'password' ? 'aria-current="page"' : ''}><fmt:message key="account.nav.password"/></a>

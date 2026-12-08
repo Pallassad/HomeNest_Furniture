@@ -10,12 +10,14 @@ package com.furniture.service;
 
 import com.furniture.dto.PageResult;
 import com.furniture.dto.RentalForm;
+import com.furniture.dto.RentalRequest;
 import com.furniture.dto.RentalVariantForm;
 import com.furniture.entity.Rental;
 import com.furniture.entity.RentalVariant;
 
 import jakarta.ejb.Local;
 
+import java.util.List;
 import java.util.Map;
 
 
@@ -143,4 +145,80 @@ public interface RentalServiceLocal {
 	 * @return hợp đồng sau khi đổi
 	 */
 	Rental cancel(Long id, String reason);
+
+	// ===================== KHÁCH TỰ THUÊ =====================
+
+	/**
+	 * Các món đang cho thuê (sản phẩm đang bán), kèm ảnh sản phẩm.
+	 * @author Nguyen Si Minh Nhat
+	 * @param productId chỉ lấy của 1 sản phẩm, null = tất cả
+	 * @return danh sách theo tên sản phẩm
+	 */
+	List<RentalVariant> listRentable(Long productId);
+
+	/**
+	 * 1 món đang cho thuê cho khách xem.
+	 * @author Nguyen Si Minh Nhat
+	 * @param id mã rental_variants
+	 * @return món cho thuê, hoặc null nếu không có / ngừng cho thuê
+	 */
+	RentalVariant findRentable(Long id);
+
+	/**
+	 * Tính thử hợp đồng của khách (không ghi CSDL) để hiện tiền thuê,
+	 * cọc và phí giao trước khi gửi.
+	 * @author Nguyen Si Minh Nhat
+	 * @param userId mã khách
+	 * @param req yêu cầu thuê
+	 * @return hợp đồng chưa lưu
+	 */
+	Rental preview(Long userId, RentalRequest req);
+
+	/**
+	 * Khách gửi yêu cầu thuê: lập hợp đồng PENDING chờ nhân viên xác
+	 * nhận và giữ đồ.
+	 * @author Nguyen Si Minh Nhat
+	 * @param userId mã khách
+	 * @param req yêu cầu thuê
+	 * @return hợp đồng vừa lập
+	 */
+	Rental request(Long userId, RentalRequest req);
+
+	/**
+	 * Hợp đồng thuê của khách, mới nhất trước.
+	 * @author Nguyen Si Minh Nhat
+	 * @param userId mã khách
+	 * @param page trang cần lấy
+	 * @param size số dòng mỗi trang
+	 * @return 1 trang kết quả
+	 */
+	PageResult<Rental> listMine(Long userId, int page, int size);
+
+	/**
+	 * 1 hợp đồng của khách kèm các món.
+	 * @author Nguyen Si Minh Nhat
+	 * @param id mã hợp đồng
+	 * @param userId mã khách
+	 * @return hợp đồng, hoặc null nếu không phải của khách
+	 */
+	Rental findMine(Long id, Long userId);
+
+	/**
+	 * Khách tự hủy khi hợp đồng còn chờ xác nhận.
+	 * @author Nguyen Si Minh Nhat
+	 * @param id mã hợp đồng
+	 * @param userId mã khách
+	 * @param reason lý do hủy
+	 * @return hợp đồng sau khi hủy
+	 */
+	Rental cancelMine(Long id, Long userId, String reason);
+
+	/**
+	 * Khách báo trả đồ khi đang thuê (RENTING -> RETURNING).
+	 * @author Nguyen Si Minh Nhat
+	 * @param id mã hợp đồng
+	 * @param userId mã khách
+	 * @return hợp đồng sau khi đổi
+	 */
+	Rental requestReturnMine(Long id, Long userId);
 }

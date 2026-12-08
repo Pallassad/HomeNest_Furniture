@@ -1,4 +1,4 @@
-/* Giỏ hàng, thanh toán, đơn hàng của tôi (F5, F6, F7 – Nguyễn Sĩ Minh Nhật).
+/* Giỏ hàng, thanh toán, đơn hàng của tôi, thuê nội thất (F5, F6, F7 – Nguyễn Sĩ Minh Nhật).
    Dùng chung biến màu của home.css. */
 
 /* Nút thêm vào giỏ trên trang sản phẩm */
@@ -82,9 +82,32 @@
 .ord-acts form { display: grid; gap: 8px; margin-top: 10px; max-width: 520px; }
 .ord-acts .btn { justify-self: start; height: 42px; }
 
+/* Thuê nội thất (08/12) */
+.rent-lead { max-width: 640px; margin: -8px 0 20px; }
+.rent-steps { list-style: none; padding: 0; margin: 0 0 32px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.rent-steps li { background: var(--soft); border-radius: 14px; padding: 14px; font-size: 14px; display: flex; gap: 10px; align-items: flex-start; }
+.rent-steps b { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 12px; }
+.rent-card .pic { display: flex; }
+.rent-card .price { margin-top: 6px; font-weight: 500; }
+.rent-card .name a:hover { text-decoration: underline; }
+.rent-btn { margin-top: 10px; height: 40px; width: 100%; }
+.rent-btn.off { opacity: .55; cursor: not-allowed; }
+.rent-period { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 12px; }
+.rent-period label { display: grid; gap: 6px; }
+.pd-rent { margin-top: 24px; border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.pd-rent h2 { margin: 0 0 4px; font-size: 17px; font-weight: 500; }
+.pd-rent-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.pd-rent-row .btn { height: 38px; flex-shrink: 0; }
+.ord-RENTING .ord-st { background: var(--ink); color: #fff; }
+.ord-RETURNING .ord-st { background: #fdf3dc; color: #5c4307; }
+.ord-OVERDUE .ord-st { background: #fbeceb; color: #7a1d17; }
+
 @media (max-width: 1000px) {
     .cart-layout { grid-template-columns: minmax(0, 1fr); }
     .cart-sum { position: static; }
+}
+@media (max-width: 760px) {
+    .rent-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
     .cart-line { grid-template-columns: 64px minmax(0, 1fr); }
