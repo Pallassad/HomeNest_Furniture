@@ -205,6 +205,8 @@ Mở **http://localhost:8080/furniture**
 - **Open redirect**: tham số `?next=` chỉ nhận đường dẫn nội bộ.
 - **Phân quyền**: `AuthFilter` chặn toàn bộ `/admin/*`. Trang quản trị không lưu cache, nên đăng xuất xong bấm Back sẽ không xem lại được.
 
+Mua hàng, thanh toán VNPAY, vận chuyển, mã giảm giá, cho thuê nội thất (phần của Nhật): xem **`docs/HuongDan_MuaHang_ThueNoiThat.md`** (cách chạy, dữ liệu để thử, việc còn thiếu).
+
 ## 5. Thêm chức năng mới (cho các thành viên khác)
 1. Entity → `furniture-ejb/.../entity/`, rồi khai báo `<class>` trong `persistence.xml`.
 2. Service `@Stateless` → `furniture-ejb/.../service/`. Lỗi nghiệp vụ thì ném `BusinessException("error.xxx")` (khóa, không phải câu chữ).

@@ -450,8 +450,11 @@ try {
 ## 5. Giới hạn và việc còn lại
 
 - **Trước khi nộp bài: đổi `EventServiceLocal.UNLIMITED_SPINS` về `false`** (đang `true` để test vòng quay không giới hạn).
-- Vòng quay may mắn phát mã giảm giá dùng chung (`LUCKY5`...), ai biết mã cũng dùng được; chờ F5 có phát mã cá nhân.
-- VNPAY cần JVM option `homenest.vnpay.tmnCode` / `hashSecret` mới bật (xem nhật ký 08/12 tối). `OrderService.createFromQuote` (đơn từ báo giá) chờ F9.
+- **F5, F6, F7, cho thuê (Nhật): cách chạy, việc còn thiếu và bẫy đã gặp ghi đủ trong `docs/HuongDan_MuaHang_ThueNoiThat.md`.** Tóm tắt việc còn thiếu:
+  - Danh sách yêu thích (`wishlists`, F6) chưa có chức năng.
+  - Vòng quay may mắn phát mã giảm giá dùng chung (`LUCKY5`...), ai biết mã cũng dùng được; cần `CouponService.issuePersonal` rồi Đăng gọi trong `EventService.spin`.
+  - `OrderService.createFromQuote` (đơn từ báo giá) chờ F9.
+  - VNPAY cần JVM option `homenest.vnpay.tmnCode` / `hashSecret` mới bật; IPN chỉ chạy khi web có địa chỉ công khai; hoàn tiền VNPAY chỉ ghi trạng thái.
 - **Dữ liệu trong CSDL không tự song ngữ.** Họ tên, tên sản phẩm, bài viết vẫn giữ nguyên như đã nhập. Ví dụ tài khoản Admin có họ tên là "Quản trị viên", nên bản tiếng Anh hiện "Hello, Quản trị viên". Muốn song ngữ dữ liệu phải thêm cột (`name_en`…), đây là việc lớn và không bắt buộc cho đồ án.
 - Ngày giờ vẫn hiển thị `dd/MM/yyyy HH:mm` ở cả 2 ngôn ngữ (`User.getCreatedAtText()`).
 - Enum `Role` / `UserStatus` vẫn giữ `label` tiếng Việt cho code Java cũ, nhưng JSP đã dùng khóa `role.*` / `status.*`.
