@@ -38,7 +38,7 @@
 
         <%-- F5 Mã giảm giá · F6 Đơn hàng, thanh toán · F7 Vận chuyển (Nhật) --%>
         <div class="grp"><fmt:message key="nav.sales"/></div>
-        <button type="button" class="nav-a js-coming-soon" data-feature="<fmt:message key='common.coupons'/>" title="<fmt:message key='common.coupons'/>"><svg class="ic"><use href="#i-ticket-percent"/></svg><span><fmt:message key="common.coupons"/></span></button>
+        <a class="nav-a ${activeMenu == 'coupons' ? 'on' : ''}" href="${ctx}/admin/coupons" title="<fmt:message key='common.coupons'/>"><svg class="ic"><use href="#i-ticket-percent"/></svg><span><fmt:message key="common.coupons"/></span></a>
         <%-- 07/12 (Đăng): sự kiện vòng quay may mắn, chỉ ADMIN --%>
         <c:choose>
             <c:when test="${sessionScope.currentUser.admin}">
@@ -48,9 +48,11 @@
                 <span class="nav-a" style="opacity:.45;cursor:not-allowed" title="<fmt:message key='nav.administratorsOnly'/>"><svg class="ic"><use href="#i-gift"/></svg><span><fmt:message key="nav.events"/></span><svg class="ic sm" style="margin-left:auto"><use href="#i-lock"/></svg></span>
             </c:otherwise>
         </c:choose>
-        <button type="button" class="nav-a js-coming-soon" data-feature="<fmt:message key='common.orders'/>" title="<fmt:message key='common.orders'/>"><svg class="ic"><use href="#i-shopping-bag"/></svg><span><fmt:message key="common.orders"/></span></button>
-        <button type="button" class="nav-a js-coming-soon" data-feature="<fmt:message key='nav.payments'/>" title="<fmt:message key='nav.payments'/>"><svg class="ic"><use href="#i-credit-card"/></svg><span><fmt:message key="nav.payments"/></span></button>
-        <button type="button" class="nav-a js-coming-soon" data-feature="<fmt:message key='nav.shipping'/>" title="<fmt:message key='nav.shipping'/>"><svg class="ic"><use href="#i-truck"/></svg><span><fmt:message key="nav.shipping"/></span></button>
+        <a class="nav-a ${activeMenu == 'orders' ? 'on' : ''}" href="${ctx}/admin/orders" title="<fmt:message key='common.orders'/>"><svg class="ic"><use href="#i-shopping-bag"/></svg><span><fmt:message key="common.orders"/></span></a>
+        <a class="nav-a ${activeMenu == 'payments' ? 'on' : ''}" href="${ctx}/admin/payments" title="<fmt:message key='nav.payments'/>"><svg class="ic"><use href="#i-credit-card"/></svg><span><fmt:message key="nav.payments"/></span></a>
+        <a class="nav-a ${activeMenu == 'shipping' ? 'on' : ''}" href="${ctx}/admin/shipping" title="<fmt:message key='nav.shipping'/>"><svg class="ic"><use href="#i-truck"/></svg><span><fmt:message key="nav.shipping"/></span></a>
+        <%-- @nhat: cho thuê nội thất --%>
+        <a class="nav-a ${activeMenu == 'rentals' ? 'on' : ''}" href="${ctx}/admin/rentals" title="<fmt:message key='nav.rentals'/>"><svg class="ic"><use href="#i-refresh-cw"/></svg><span><fmt:message key="nav.rentals"/></span></a>
 
         <%-- F8 Tư vấn AI (Huy) · F9 Báo giá doanh nghiệp (Vy) --%>
         <div class="grp"><fmt:message key="nav.consulting"/></div>
