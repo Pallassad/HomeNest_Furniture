@@ -5,6 +5,12 @@
 //  Author			:	Nhom 6
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Nguyen Si Minh Nhat
+//  Edit date		:	08/12/2026
+//  Content			:	Them chu ma ca nhan (user_id), trang thai hien thi,
+//						ngay dang chu cho JSP (F5)
+//  ChangedSign		:	@nhat
 
 package com.furniture.entity;
 
@@ -12,6 +18,7 @@ import jakarta.persistence.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 
 
@@ -25,6 +32,8 @@ import java.util.Objects;
 public class Coupon implements Serializable {
 
 	private static final long serialVersionUID = 1L;
+	private static final DateTimeFormatter DISPLAY =
+			DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -63,6 +72,11 @@ public class Coupon implements Serializable {
 
 	@Column(name = "is_active", nullable = false)
 	private Boolean active = true;
+
+	// @nhat: mã cá nhân, NULL = mã dùng chung
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "user_id")
+	private User user;
 
 	@Version
 	@Column(name = "version", nullable = false)
@@ -117,6 +131,40 @@ public class Coupon implements Serializable {
 	@Override
 	public String toString() {
 		return "Coupon[id=" + id + "]";
+	}
+
+	// @nhat: tiện ích cho JSP và CouponService
+	/**
+	 * Trạng thái để hiển thị: OFF (đã tắt), UPCOMING (chưa tới ngày),
+	 * EXPIRED (hết hạn), USED_UP (hết lượt), RUNNING (đang dùng được).
+	 * @author Nguyen Si Minh Nhat
+	 * @return mã trạng thái
+	 */
+	public String getState() {
+		LocalDateTime now = LocalDateTime.now();
+
+		if (!Boolean.TRUE.equals(active)) {
+			return "OFF";
+		}
+		if (now.isBefore(startAt)) {
+			return "UPCOMING";
+		}
+		if (!now.isBefore(endAt)) {
+			return "EXPIRED";
+		}
+		return usedCount >= usageLimit ? "USED_UP" : "RUNNING";
+	}
+
+	public boolean isPercent() {
+		return "PERCENT".equals(type);
+	}
+
+	public String getStartAtText() {
+		return startAt == null ? "" : startAt.format(DISPLAY);
+	}
+
+	public String getEndAtText() {
+		return endAt == null ? "" : endAt.format(DISPLAY);
 	}
 
 	// ---- Getter / Setter ----
@@ -210,6 +258,14 @@ public class Coupon implements Serializable {
 
 	public void setActive(Boolean active) {
 		this.active = active;
+	}
+
+	public User getUser() {
+		return user;
+	}
+
+	public void setUser(User user) {
+		this.user = user;
 	}
 
 	public Integer getVersion() {
