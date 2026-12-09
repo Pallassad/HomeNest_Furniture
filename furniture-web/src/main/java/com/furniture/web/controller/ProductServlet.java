@@ -6,6 +6,12 @@
 //  Author			:	Nguyen Van Dang
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Nguyen Si Minh Nhat
+//  Edit date		:	08/12/2026
+//  Content			:	Trang chi tiet gui kem cac mon cho thue cua san pham
+//						(rentals) de khach thue theo thang
+//  ChangedSign		:	@nhat
 
 package com.furniture.web.controller;
 
@@ -13,6 +19,7 @@ import com.furniture.dto.ProductFilter;
 import com.furniture.entity.Product;
 import com.furniture.service.CategoryServiceLocal;
 import com.furniture.service.ProductServiceLocal;
+import com.furniture.service.RentalServiceLocal;
 import com.furniture.util.TextUtil;
 import com.furniture.web.util.WebUtils;
 
@@ -50,6 +57,10 @@ public class ProductServlet extends HttpServlet {
 	@EJB
 	private CategoryServiceLocal categoryService;
 
+	// @nhat: món cho thuê của sản phẩm (khối Thuê theo tháng)
+	@EJB
+	private RentalServiceLocal rentalService;
+
 	/**
 	 * Danh sách hoặc chi tiết theo đường dẫn.
 	 * @author Nguyen Van Dang
@@ -73,6 +84,7 @@ public class ProductServlet extends HttpServlet {
 		}
 		req.setAttribute("product", p);
 		req.setAttribute("related", productService.related(p, RELATED));
+		req.setAttribute("rentals", rentalService.listRentable(p.getId()));
 		req.getRequestDispatcher(DIR + "detail.jsp").forward(req, resp);
 	}
 

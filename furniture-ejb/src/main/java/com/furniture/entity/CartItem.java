@@ -5,11 +5,18 @@
 //  Author			:	Nhom 6
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Nguyen Si Minh Nhat
+//  Edit date		:	08/12/2026
+//  Content			:	Them tien ich cho trang gio hang: thanh tien, con mua
+//						duoc khong (F6)
+//  ChangedSign		:	@nhat
 
 package com.furniture.entity;
 
 import jakarta.persistence.*;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -90,6 +97,26 @@ public class CartItem implements Serializable {
 	@Override
 	public String toString() {
 		return "CartItem[id=" + id + "]";
+	}
+
+	// @nhat: tiện ích cho trang giỏ hàng (giá luôn đọc từ biến thể)
+	/**
+	 * Thành tiền theo giá hiện tại của biến thể.
+	 * @author Nguyen Si Minh Nhat
+	 * @return giá x số lượng
+	 */
+	public BigDecimal getLineTotal() {
+		return variant.getPrice().multiply(BigDecimal.valueOf(qty));
+	}
+
+	/**
+	 * Biến thể và sản phẩm còn bán và đủ hàng cho số lượng trong giỏ.
+	 * @author Nguyen Si Minh Nhat
+	 * @return true nếu đặt mua được
+	 */
+	public boolean isAvailable() {
+		return variant.isActive() && variant.getProduct().isActive()
+				&& variant.getStock() >= qty;
 	}
 
 	// ---- Getter / Setter ----

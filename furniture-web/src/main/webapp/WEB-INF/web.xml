@@ -50,6 +50,11 @@
         <!-- Vòng quay may mắn: phải đăng nhập mới quay được -->
         <url-pattern>/events</url-pattern>
         <url-pattern>/events/*</url-pattern>
+        <!-- @nhat: giỏ hàng, thanh toán (F6) -->
+        <url-pattern>/cart</url-pattern>
+        <url-pattern>/cart/*</url-pattern>
+        <url-pattern>/checkout</url-pattern>
+        <url-pattern>/checkout/*</url-pattern>
     </filter-mapping>
 
     <!-- Mọi JSP dùng UTF-8 và tự nạp thư viện thẻ JSTL -->

@@ -34,6 +34,9 @@
         <class>com.furniture.entity.ProductVariant</class>
         <class>com.furniture.entity.QuoteItem</class>
         <class>com.furniture.entity.QuoteRequest</class>
+        <class>com.furniture.entity.Rental</class>
+        <class>com.furniture.entity.RentalItem</class>
+        <class>com.furniture.entity.RentalVariant</class>
         <class>com.furniture.entity.Review</class>
         <class>com.furniture.entity.ShippingZone</class>
         <class>com.furniture.entity.ShippingZoneProvince</class>
