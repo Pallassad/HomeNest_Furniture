@@ -17,6 +17,12 @@
 //  Content			:	Vong quay /events: chi can dang nhap;
 //						/admin/events chi danh cho ADMIN
 //  ChangedSign		:	@dang
+//---------------------------- EDIT3 ---------------------------//
+//  Editor			:	Nguyen Si Minh Nhat
+//  Edit date		:	08/12/2026
+//  Content			:	Gio hang /cart va thanh toan /checkout: chi can dang nhap
+//						(F6)
+//  ChangedSign		:	@nhat
 
 package com.furniture.web.filter;
 
@@ -40,7 +46,8 @@ import java.nio.charset.StandardCharsets;
 /**
  * Bảo vệ khu /admin/* và /account/*:
  *  - Chưa đăng nhập -> chuyển tới /login, đăng nhập xong quay lại đúng trang.
- *  - /account, /account/*, /events, /events/*: chỉ cần đăng nhập, mọi
+ *  - /account, /account/*, /events, /events/*, /cart, /cart/*,
+ *    /checkout, /checkout/*: chỉ cần đăng nhập, mọi
  *    vai trò đều vào được.
  *  - /admin/*: CUSTOMER -> 403.
  *  - /admin/users/*, /admin/showrooms/*, /admin/banners/*,
@@ -78,7 +85,10 @@ public class AuthFilter implements Filter {
 		// @dang: thêm vòng quay /events (khách nào cũng vào được)
 		boolean accountArea = path.equals("/account")
 				|| path.startsWith("/account/")
-				|| path.equals("/events") || path.startsWith("/events/");
+				|| path.equals("/events") || path.startsWith("/events/")
+				// @nhat: giỏ hàng, thanh toán
+				|| path.equals("/cart") || path.startsWith("/cart/")
+				|| path.equals("/checkout") || path.startsWith("/checkout/");
 		if (!accountArea && !user.isCanAccessAdmin()) {
 			forbid(req, resp, I18n.t(req, "error.403.noAdminAccess"));
 			return;
