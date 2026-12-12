@@ -15,6 +15,11 @@
 //  Edit date		:	04/12/2026
 //  Content			:	Bien the: kich thuoc tach dai / ngang / cao (cm)
 //  ChangedSign		:	@claude
+//---------------------------- EDIT3 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	09/12/2026
+//  Content			:	PUBLIC thanh package-private de ProductCatalog.findVisible dung chung (F10)
+//  ChangedSign		:	@vy
 
 package com.furniture.service;
 
@@ -69,7 +74,7 @@ public class ProductService implements ProductServiceLocal {
 	private static final int MAX_WARRANTY = 120;
 	private static final Set<String> STATUSES = Set.of("ACTIVE", "HIDDEN");
 	/** Điều kiện để khách thấy sản phẩm (dùng chung cho các câu đọc). */
-	private static final String PUBLIC = " WHERE p.status = 'ACTIVE'"
+	static final String PUBLIC = " WHERE p.status = 'ACTIVE'"
 			+ " AND p.category.status = 'ACTIVE' AND EXISTS (SELECT v FROM"
 			+ " ProductVariant v WHERE v.product = p AND v.status = 'ACTIVE'";
 

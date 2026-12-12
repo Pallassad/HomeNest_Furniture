@@ -1,5 +1,6 @@
 <%-- Sản phẩm cho thuê (Nguyễn Sĩ Minh Nhật): giá thuê / tháng, cọc, kho cho thuê từng biến thể.
-     STAFF xem; thêm, sửa, mở/ngừng cho thuê chỉ ADMIN. --%>
+     STAFF xem; thêm, sửa, mở/ngừng cho thuê chỉ ADMIN.
+     10/12 (@huy): tên / mã người dùng nhập trong fmt:param bọc fn:escapeXml (chống XSS). --%>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -64,7 +65,7 @@
                                 <td><span class="st ${r.active ? 'good' : 'warning'}"><fmt:message key="rental.item.${r.active ? 'on' : 'off'}"/></span></td>
                                 <c:if test="${isAdmin}">
                                     <td class="act">
-                                        <button type="button" class="row-btn" data-pop="rMenu${r.id}" aria-label="<fmt:message key='users.actionsFor'><fmt:param value='${r.variant.sku}'/></fmt:message>"><svg class="ic"><use href="#i-ellipsis"/></svg></button>
+                                        <button type="button" class="row-btn" data-pop="rMenu${r.id}" aria-label="<fmt:message key='users.actionsFor'><fmt:param value='${fn:escapeXml(r.variant.sku)}'/></fmt:message>"><svg class="ic"><use href="#i-ellipsis"/></svg></button>
                                         <div class="pop" id="rMenu${r.id}">
                                             <a href="${ctx}/admin/rentals/items/edit?id=${r.id}"><svg class="ic"><use href="#i-pencil"/></svg><fmt:message key="product.admin.edit"/></a>
                                             <form action="${ctx}/admin/rentals/items/toggle" method="post">

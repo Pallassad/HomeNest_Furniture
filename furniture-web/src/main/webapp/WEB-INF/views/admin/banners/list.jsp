@@ -57,7 +57,7 @@
                                 </td>
                                 <td><span class="st ${state == 'LIVE' ? 'good' : (state == 'SCHEDULED' ? 'info' : 'warning')}"><fmt:message key="banners.state.${state}"/></span></td>
                                 <td class="act">
-                                    <button type="button" class="row-btn" data-pop="bnMenu${b.id}" aria-label="<fmt:message key='banners.admin.actionsFor'><fmt:param value='${b.title}'/></fmt:message>"><svg class="ic"><use href="#i-ellipsis"/></svg></button>
+                                    <button type="button" class="row-btn" data-pop="bnMenu${b.id}" aria-label="<fmt:message key='banners.admin.actionsFor'><fmt:param value='${fn:escapeXml(b.title)}'/></fmt:message>"><svg class="ic"><use href="#i-ellipsis"/></svg></button>
                                     <div class="pop" id="bnMenu${b.id}">
                                         <a href="${ctx}/admin/banners/edit?id=${b.id}"><svg class="ic"><use href="#i-pencil"/></svg><fmt:message key="banners.admin.edit"/></a>
                                         <form action="${ctx}/admin/banners/toggle" method="post">
@@ -70,7 +70,7 @@
                                             <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                             <input type="hidden" name="id" value="${b.id}">
                                             <button type="submit" class="danger"
-                                                    data-confirm="<fmt:message key='banners.admin.confirmDelete.title'><fmt:param value='${b.title}'/></fmt:message>|<fmt:message key='banners.admin.confirmDelete.msg'/>"
+                                                    data-confirm="<fmt:message key='banners.admin.confirmDelete.title'><fmt:param value='${fn:escapeXml(b.title)}'/></fmt:message>|<fmt:message key='banners.admin.confirmDelete.msg'/>"
                                                     data-confirm-ok="<fmt:message key='banners.admin.delete'/>">
                                                 <svg class="ic"><use href="#i-x"/></svg><fmt:message key="banners.admin.delete"/>
                                             </button>

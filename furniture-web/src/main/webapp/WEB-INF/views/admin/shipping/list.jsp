@@ -1,4 +1,5 @@
-<%-- Vùng giao hàng và phí giao (F7 – Nguyễn Sĩ Minh Nhật, UC27). STAFF xem; thêm, sửa, xóa chỉ ADMIN. --%>
+<%-- Vùng giao hàng và phí giao (F7 – Nguyễn Sĩ Minh Nhật, UC27). STAFF xem; thêm, sửa, xóa chỉ ADMIN.
+     10/12 (@huy): tên / mã người dùng nhập trong fmt:param bọc fn:escapeXml (chống XSS). --%>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -55,7 +56,7 @@
                                 <td class="wrap-cell"><c:forEach var="p" items="${z.provinces}" varStatus="st"><c:out value="${p.province}"/>${st.last ? '' : ', '}</c:forEach></td>
                                 <c:if test="${isAdmin}">
                                     <td class="act">
-                                        <button type="button" class="row-btn" data-pop="zMenu${z.id}" aria-label="<fmt:message key='users.actionsFor'><fmt:param value='${z.name}'/></fmt:message>"><svg class="ic"><use href="#i-ellipsis"/></svg></button>
+                                        <button type="button" class="row-btn" data-pop="zMenu${z.id}" aria-label="<fmt:message key='users.actionsFor'><fmt:param value='${fn:escapeXml(z.name)}'/></fmt:message>"><svg class="ic"><use href="#i-ellipsis"/></svg></button>
                                         <div class="pop" id="zMenu${z.id}">
                                             <a href="${ctx}/admin/shipping/edit?id=${z.id}"><svg class="ic"><use href="#i-pencil"/></svg><fmt:message key="product.admin.edit"/></a>
                                             <hr>
@@ -63,7 +64,7 @@
                                                 <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                                 <input type="hidden" name="id" value="${z.id}">
                                                 <button type="submit" class="danger"
-                                                        data-confirm="<fmt:message key='shipping.confirmDelete.title'><fmt:param value='${z.name}'/></fmt:message>|<fmt:message key='shipping.confirmDelete.msg'/>"
+                                                        data-confirm="<fmt:message key='shipping.confirmDelete.title'><fmt:param value='${fn:escapeXml(z.name)}'/></fmt:message>|<fmt:message key='shipping.confirmDelete.msg'/>"
                                                         data-confirm-ok="<fmt:message key='catalog.delete'/>">
                                                     <svg class="ic"><use href="#i-x"/></svg><fmt:message key="catalog.delete"/>
                                                 </button>

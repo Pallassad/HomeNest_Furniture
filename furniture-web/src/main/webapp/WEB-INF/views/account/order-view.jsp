@@ -1,5 +1,6 @@
 <%-- Chi tiết đơn của tôi (F6, F7 – Nguyễn Sĩ Minh Nhật).
-     PENDING: khách hủy (lý do bắt buộc) · DELIVERED trong 7 ngày: yêu cầu trả hàng · đơn VNPAY chưa trả: nút Thanh toán lại. --%>
+     PENDING: khách hủy (lý do bắt buộc) · DELIVERED trong 7 ngày: yêu cầu trả hàng · đơn VNPAY chưa trả: nút Thanh toán lại.
+     10/12 (@huy): tên / mã người dùng nhập trong fmt:param bọc fn:escapeXml (chống XSS). --%>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -84,7 +85,7 @@
                                 <label for="cancelReason" class="small"><fmt:message key="order.cancelReason"/></label>
                                 <textarea id="cancelReason" name="reason" rows="2" maxlength="500" required class="input ta"></textarea>
                                 <button type="submit" class="btn btn-line appt-del"
-                                        data-confirm="<fmt:message key='account.orders.confirmCancel'><fmt:param value='${order.code}'/></fmt:message>"><fmt:message key="order.action.cancel"/></button>
+                                        data-confirm="<fmt:message key='account.orders.confirmCancel'><fmt:param value='${fn:escapeXml(order.code)}'/></fmt:message>"><fmt:message key="order.action.cancel"/></button>
                             </form>
                         </details>
                     </c:if>

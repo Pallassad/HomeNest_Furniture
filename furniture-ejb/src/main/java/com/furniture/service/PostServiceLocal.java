@@ -5,12 +5,19 @@
 //  Author			:	Nguyen Ngoc Tuong Vy
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	09/12/2026
+//  Content			:	Gan khong gian, san pham vao bai; loc bai (F10)
+//  ChangedSign		:	@vy
 
 package com.furniture.service;
 
 import com.furniture.dto.PageResult;
 import com.furniture.dto.PostForm;
 import com.furniture.entity.Post;
+import com.furniture.entity.Product;
+import com.furniture.entity.Space;
 
 import jakarta.ejb.Local;
 
@@ -25,6 +32,9 @@ import java.util.List;
  */
 @Local
 public interface PostServiceLocal {
+
+	/** Số sản phẩm tối đa gắn vào 1 bài (2 hàng x 4 thẻ). */
+	int MAX_PRODUCTS = 8;
 
 	/**
 	 * Tìm bài viết cho trang quản trị (mọi trạng thái), mới sửa trước.
@@ -41,11 +51,35 @@ public interface PostServiceLocal {
 	/**
 	 * Bài đã đăng cho trang khách, mới đăng trước.
 	 * @author Nguyen Ngoc Tuong Vy
+	 * @param spaceId chỉ lấy bài của không gian này, null = tất cả
 	 * @param page trang cần lấy (từ 1)
 	 * @param size số bài mỗi trang
 	 * @return 1 trang kết quả
 	 */
-	PageResult<Post> listPublished(int page, int size);
+	PageResult<Post> listPublished(Long spaceId, int page, int size);
+
+	/**
+	 * Mã các sản phẩm đã gắn vào bài (kể cả sản phẩm nay đang ẩn).
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @param postId mã bài
+	 * @return danh sách mã sản phẩm
+	 */
+	List<Long> productIds(Long postId);
+
+	/**
+	 * Sản phẩm đã gắn mà khách đang xem được, xếp theo tên.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @param postId mã bài
+	 * @return danh sách sản phẩm, rỗng nếu không có
+	 */
+	List<Product> visibleProducts(Long postId);
+
+	/**
+	 * Các không gian đang có bài đã đăng (cho nút lọc ở /posts).
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @return danh sách không gian
+	 */
+	List<Space> listPublishedSpaces();
 
 	/**
 	 * Vài bài mới đăng nhất (trang chủ, cuối trang đọc bài).

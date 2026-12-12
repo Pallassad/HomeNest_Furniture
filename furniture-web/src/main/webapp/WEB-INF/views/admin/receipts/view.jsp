@@ -1,5 +1,6 @@
 <%-- Chi tiết phiếu nhập (F4 – Nguyễn Văn Đăng).
-     DRAFT: người lập / ADMIN sửa, hủy; chỉ ADMIN duyệt (UC25, cộng tồn kho). Mọi trạng thái đều in được. --%>
+     DRAFT: người lập / ADMIN sửa, hủy; chỉ ADMIN duyệt (UC25, cộng tồn kho). Mọi trạng thái đều in được.
+     10/12 (@huy): tên / mã người dùng nhập trong fmt:param bọc fn:escapeXml (chống XSS). --%>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -94,7 +95,7 @@
                                             <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                             <input type="hidden" name="id" value="${receipt.id}">
                                             <button type="submit" class="btn pri"
-                                                    data-confirm="<fmt:message key='receipt.confirm.title'><fmt:param value='${receipt.code}'/></fmt:message>|<fmt:message key='receipt.confirm.msg'/>"
+                                                    data-confirm="<fmt:message key='receipt.confirm.title'><fmt:param value='${fn:escapeXml(receipt.code)}'/></fmt:message>|<fmt:message key='receipt.confirm.msg'/>"
                                                     data-confirm-ok="<fmt:message key='receipt.confirmBtn'/>"><svg class="ic"><use href="#i-check"/></svg><fmt:message key="receipt.confirmBtn"/></button>
                                         </form>
                                     </c:if>
@@ -104,7 +105,7 @@
                                             <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                             <input type="hidden" name="id" value="${receipt.id}">
                                             <button type="submit" class="btn ghost"
-                                                    data-confirm="<fmt:message key='receipt.cancel.title'><fmt:param value='${receipt.code}'/></fmt:message>|<fmt:message key='receipt.cancel.msg'/>"
+                                                    data-confirm="<fmt:message key='receipt.cancel.title'><fmt:param value='${fn:escapeXml(receipt.code)}'/></fmt:message>|<fmt:message key='receipt.cancel.msg'/>"
                                                     data-confirm-ok="<fmt:message key='receipt.cancelBtn'/>"><svg class="ic"><use href="#i-x"/></svg><fmt:message key="receipt.cancelBtn"/></button>
                                         </form>
                                     </c:if>

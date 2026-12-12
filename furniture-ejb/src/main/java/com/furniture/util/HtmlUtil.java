@@ -40,7 +40,7 @@ public final class HtmlUtil {
 	 * Lọc HTML theo danh sách thẻ an toàn.
 	 * @author Nguyen Ngoc Tuong Vy
 	 * @param html HTML gốc, có thể null
-	 * @return HTML đã lọc (chuỗi rỗng nếu null)
+	 * @return HTML đã lọc, không còn ảnh thiếu src (rỗng nếu null)
 	 */
 	public static String clean(String html) {
 		if (html == null) {
@@ -48,7 +48,12 @@ public final class HtmlUtil {
 		}
 		Document.OutputSettings out = new Document.OutputSettings()
 				.prettyPrint(false);
-		return Jsoup.clean(html, BASE, SAFE, out).trim();
+		Document doc = Jsoup.parseBodyFragment(
+				Jsoup.clean(html, BASE, SAFE, out));
+		doc.outputSettings(out);
+		// jsoup gỡ src lạ (data:, file:) nhưng để lại thẻ img rỗng
+		doc.select("img:not([src])").remove();
+		return doc.body().html().trim();
 	}
 
 	/**

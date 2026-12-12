@@ -71,7 +71,7 @@
                                 <td class="num mono"><fmt:formatNumber value="${p.viewCount}"/></td>
                                 <td><c:out value="${p.author.fullName}"/></td>
                                 <td class="act">
-                                    <button type="button" class="row-btn" data-pop="postMenu${p.id}" aria-label="<fmt:message key='posts.admin.actionsFor'><fmt:param value='${p.title}'/></fmt:message>"><svg class="ic"><use href="#i-ellipsis"/></svg></button>
+                                    <button type="button" class="row-btn" data-pop="postMenu${p.id}" aria-label="<fmt:message key='posts.admin.actionsFor'><fmt:param value='${fn:escapeXml(p.title)}'/></fmt:message>"><svg class="ic"><use href="#i-ellipsis"/></svg></button>
                                     <div class="pop" id="postMenu${p.id}">
                                         <a href="${ctx}/admin/posts/edit?id=${p.id}"><svg class="ic"><use href="#i-pencil"/></svg><fmt:message key="posts.admin.edit"/></a>
                                         <c:if test="${p.published}">
@@ -88,7 +88,7 @@
                                             <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                             <input type="hidden" name="id" value="${p.id}">
                                             <button type="submit" class="danger"
-                                                    data-confirm="<fmt:message key='posts.admin.confirmDelete.title'><fmt:param value='${p.title}'/></fmt:message>|<fmt:message key='${delMsg}'/>"
+                                                    data-confirm="<fmt:message key='posts.admin.confirmDelete.title'><fmt:param value='${fn:escapeXml(p.title)}'/></fmt:message>|<fmt:message key='${delMsg}'/>"
                                                     data-confirm-ok="<fmt:message key='posts.admin.delete'/>">
                                                 <svg class="ic"><use href="#i-x"/></svg><fmt:message key="posts.admin.delete"/>
                                             </button>

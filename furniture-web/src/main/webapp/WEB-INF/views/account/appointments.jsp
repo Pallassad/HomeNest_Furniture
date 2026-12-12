@@ -88,7 +88,7 @@
                                         <textarea id="reason${a.id}" name="reason" rows="2" maxlength="500" required class="input ta"
                                                   placeholder="<fmt:message key='appt.cancelReasonPlaceholder'/>"></textarea>
                                         <button type="submit" class="btn btn-line appt-del"
-                                                data-confirm="<fmt:message key='appt.confirmCancel'><fmt:param value='${a.code}'/></fmt:message>"><fmt:message key="appt.cancelSubmit"/></button>
+                                                data-confirm="<fmt:message key='appt.confirmCancel'><fmt:param value='${fn:escapeXml(a.code)}'/></fmt:message>"><fmt:message key="appt.cancelSubmit"/></button>
                                     </form>
                                 </details>
                             </div>

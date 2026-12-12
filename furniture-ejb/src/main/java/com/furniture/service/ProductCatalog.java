@@ -11,12 +11,18 @@
 //  Edit date		:	03/12/2026
 //  Content			:	Viet nghiep vu that cho 4 method (thay ban khung)
 //  ChangedSign		:	@nvdang
+//---------------------------- EDIT2 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	09/12/2026
+//  Content			:	Them findVisible cho bai viet gan san pham (F10)
+//  ChangedSign		:	@vy
 
 package com.furniture.service;
 
 import com.furniture.dto.AdviceProduct;
 import com.furniture.dto.CartLine;
 import com.furniture.entity.ComboItem;
+import com.furniture.entity.Product;
 import com.furniture.entity.ProductVariant;
 import com.furniture.exception.BusinessException;
 import com.furniture.util.TextUtil;
@@ -28,6 +34,7 @@ import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.List;
 
 
@@ -147,5 +154,23 @@ public class ProductCatalog implements ProductCatalogLocal {
 		}
 		return items.stream().map(i -> new CartLine(i.getVariant().getId(),
 				i.getQty())).toList();
+	}
+
+	/**
+	 * Sản phẩm khách đang xem được trong các mã cho trước, xếp theo
+	 * tên. Nhóm 4 (F10) gọi.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @param productIds các mã sản phẩm cần kiểm tra
+	 * @return sản phẩm khách thấy được, rỗng nếu không có mã nào
+	 */
+	@Override
+	public List<Product> findVisible(Collection<Long> productIds) {
+		if (productIds == null || productIds.isEmpty()) {
+			return List.of();
+		}
+		return em.createQuery("SELECT p FROM Product p"
+				+ ProductService.PUBLIC + ") AND p.id IN :ids"
+				+ " ORDER BY p.name", Product.class)
+				.setParameter("ids", productIds).getResultList();
 	}
 }

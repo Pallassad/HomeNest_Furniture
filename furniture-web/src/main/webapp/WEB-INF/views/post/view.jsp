@@ -5,6 +5,7 @@
 <head>
     <%@ include file="/WEB-INF/views/common/head.jspf" %>
     <title><c:out value="${post.title}"/> · Homenest</title>
+    <link href="${ctx}/assets/css/catalog.css" rel="stylesheet">
     <c:if test="${not empty post.summary}"><meta name="description" content="<c:out value='${post.summary}'/>"></c:if>
 </head>
 <body>
@@ -22,12 +23,29 @@
                 <fmt:param value="${post.viewCount}"/>
             </fmt:message>
         </p>
+        <c:if test="${not empty post.space}">
+            <p><a class="post-space" href="${ctx}/posts?spaceId=${post.space.id}"><c:out value="${post.space.name}"/></a></p>
+        </c:if>
         <c:if test="${not empty post.summary}"><p class="article-lead"><c:out value="${post.summary}"/></p></c:if>
         <c:if test="${not empty post.thumbnail}">
             <img class="article-cover" src="${fn:startsWith(post.thumbnail, '/') ? ctx : ''}<c:out value='${post.thumbnail}'/>" alt="">
         </c:if>
         <div class="article-body">${body}</div>
     </article>
+
+    <c:if test="${not empty products}">
+        <section class="sec">
+            <div class="sec-head">
+                <h2><fmt:message key="posts.products"/></h2>
+                <c:if test="${not empty post.space}">
+                    <a href="${ctx}/products?spaceId=${post.space.id}" class="u"><fmt:message key="posts.spaceShop"><fmt:param><c:out value="${post.space.name}"/></fmt:param></fmt:message></a>
+                </c:if>
+            </div>
+            <div class="products">
+                <c:forEach var="p" items="${products}"><%@ include file="/WEB-INF/views/product/_card.jspf" %></c:forEach>
+            </div>
+        </section>
+    </c:if>
 
     <c:if test="${not empty related}">
         <section class="sec">

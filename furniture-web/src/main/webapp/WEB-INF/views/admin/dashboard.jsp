@@ -17,7 +17,7 @@
 
             <div class="ph">
                 <div>
-                    <h1><fmt:message key="dash.greeting"><fmt:param value="${sessionScope.currentUser.fullName}"/></fmt:message></h1>
+                    <h1><fmt:message key="dash.greeting"><fmt:param value="${fn:escapeXml(sessionScope.currentUser.fullName)}"/></fmt:message></h1>
                     <p><fmt:message key="dash.introBefore"/>&#32;<span class="sample" style="margin:0"><fmt:message key="dash.sampleData"/></span> <fmt:message key="dash.introAfter"/></p>
                 </div>
                 <div class="ph-act">

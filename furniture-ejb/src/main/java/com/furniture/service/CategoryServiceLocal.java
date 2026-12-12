@@ -6,6 +6,11 @@
 //  Author			:	Nguyen Van Dang
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Pham Nhut Gia Huy
+//  Edit date		:	10/12/2026
+//  Content			:	Them listShopSpaces cho menu Khong gian
+//  ChangedSign		:	@huy
 
 package com.furniture.service;
 
@@ -53,6 +58,13 @@ public interface CategoryServiceLocal {
 	 * @return danh sách không gian
 	 */
 	List<Space> listSpaces();
+
+	/**
+	 * Không gian có ít nhất 1 sản phẩm khách thấy được (cho menu).
+	 * @author Pham Nhut Gia Huy
+	 * @return danh sách không gian xếp theo nhóm rồi tên
+	 */
+	List<Space> listShopSpaces();
 
 	/**
 	 * Tìm 1 danh mục / thương hiệu / không gian theo mã.

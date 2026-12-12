@@ -1,4 +1,5 @@
-<%-- Nút Sửa / Xóa của 1 dòng (danh mục, thương hiệu, không gian). Trang gọi đặt trước: rowType, rowId, rowName, isAdmin; servlet đặt basePath (/admin/categories|brands|spaces). --%>
+<%-- Nút Sửa / Xóa của 1 dòng (danh mục, thương hiệu, không gian). Trang gọi đặt trước: rowType, rowId, rowName, isAdmin; servlet đặt basePath (/admin/categories|brands|spaces).
+     10/12 (@huy): tên / mã người dùng nhập trong fmt:param bọc fn:escapeXml (chống XSS). --%>
 <div class="inv-actions" style="justify-content:flex-end">
     <a class="btn sm" href="${ctx}${basePath}?id=${rowId}"><svg class="ic"><use href="#i-pencil"/></svg><fmt:message key="product.admin.edit"/></a>
     <c:if test="${isAdmin}">
@@ -6,7 +7,7 @@
             <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
             <input type="hidden" name="id" value="${rowId}">
             <button type="submit" class="btn sm ghost" aria-label="<fmt:message key='catalog.delete'/>"
-                    data-confirm="<fmt:message key='catalog.confirmDelete.title'><fmt:param value='${rowName}'/></fmt:message>|<fmt:message key='catalog.confirmDelete.${rowType}'/>"
+                    data-confirm="<fmt:message key='catalog.confirmDelete.title'><fmt:param value='${fn:escapeXml(rowName)}'/></fmt:message>|<fmt:message key='catalog.confirmDelete.${rowType}'/>"
                     data-confirm-ok="<fmt:message key='catalog.delete'/>"><svg class="ic"><use href="#i-x"/></svg></button>
         </form>
     </c:if>
