@@ -45,7 +45,7 @@
                                 <td class="mono"><c:out value="${s.hoursText}"/></td>
                                 <td><span class="st ${s.active ? 'good' : 'warning'}"><fmt:message key="showroom.status.${s.status}"/></span></td>
                                 <td class="act">
-                                    <button type="button" class="row-btn" data-pop="srMenu${s.id}" aria-label="<fmt:message key='showroom.admin.actionsFor'><fmt:param value='${s.name}'/></fmt:message>"><svg class="ic"><use href="#i-ellipsis"/></svg></button>
+                                    <button type="button" class="row-btn" data-pop="srMenu${s.id}" aria-label="<fmt:message key='showroom.admin.actionsFor'><fmt:param value='${fn:escapeXml(s.name)}'/></fmt:message>"><svg class="ic"><use href="#i-ellipsis"/></svg></button>
                                     <div class="pop" id="srMenu${s.id}">
                                         <a href="${ctx}/admin/showrooms/edit?id=${s.id}"><svg class="ic"><use href="#i-pencil"/></svg><fmt:message key="showroom.admin.edit"/></a>
                                         <a href="${ctx}/admin/appointments?showroomId=${s.id}"><svg class="ic"><use href="#i-calendar"/></svg><fmt:message key="showroom.admin.viewAppts"/></a>
@@ -59,7 +59,7 @@
                                             <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                             <input type="hidden" name="id" value="${s.id}">
                                             <button type="submit" class="danger"
-                                                    data-confirm="<fmt:message key='showroom.admin.confirmDelete.title'><fmt:param value='${s.name}'/></fmt:message>|<fmt:message key='showroom.admin.confirmDelete.msg'/>"
+                                                    data-confirm="<fmt:message key='showroom.admin.confirmDelete.title'><fmt:param value='${fn:escapeXml(s.name)}'/></fmt:message>|<fmt:message key='showroom.admin.confirmDelete.msg'/>"
                                                     data-confirm-ok="<fmt:message key='showroom.admin.delete'/>">
                                                 <svg class="ic"><use href="#i-x"/></svg><fmt:message key="showroom.admin.delete"/>
                                             </button>

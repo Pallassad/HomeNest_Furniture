@@ -13,7 +13,8 @@
     <div class="wrap page-flash"><%@ include file="/WEB-INF/views/common/flash.jspf" %></div>
 </c:if>
 
-<%-- Banner (hero), "Cảm hứng" (F10) và "Mới về" (F2) lấy từ CSDL; chưa có dữ liệu
+<%-- 10/12 (@huy): ô Không gian văn phòng link tới không gian văn phòng đầu tiên có hàng.
+     Banner (hero), "Cảm hứng" (F10) và "Mới về" (F2) lấy từ CSDL; chưa có dữ liệu
      thì hiện bản MẪU bên dưới. --%>
 <main>
   <!-- ============ HERO: banner do Admin quản lý (F10), chưa có thì dùng cảnh mẫu ============ -->
@@ -100,7 +101,8 @@
   <!-- ============ 2 Ô LỚN: không gian + dự án ============ -->
   <section class="sec wrap">
     <div class="feature">
-      <a class="tile js-coming-soon" href="#" data-feature="<fmt:message key='home.officeSpaces'/>">
+      <c:set var="officeSp" value="${navSpaces['OFFICE']}"/>
+      <a class="tile" href="${ctx}/products<c:if test='${not empty officeSp}'>?spaceId=${officeSp[0].id}</c:if>">
         <div class="pic ratio-45">
           <svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <rect width="800" height="1000" fill="#a9c8e3"/><rect y="700" width="800" height="300" fill="#e8e1d3"/>

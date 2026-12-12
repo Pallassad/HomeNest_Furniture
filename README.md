@@ -37,7 +37,7 @@ furniture-shop/
 │       └── webapp/
 │           ├── assets/             css, js
 │           └── WEB-INF/views/      JSP (không truy cập trực tiếp từ trình duyệt được)
-├── furniture-ear/                  Gói EJB + WAR + jbcrypt thành 1 file .ear
+├── furniture-ear/                  Gói EJB + WAR + jbcrypt, jsoup thành 1 file .ear
 └── scripts/setup-glassfish.*       Tạo kết nối SQL Server cho GlassFish
 ```
 
@@ -86,6 +86,7 @@ Có 2 bộ giao diện tách riêng, **không dùng Bootstrap**, không cần In
 | Font | Be Vietnam Pro | IBM Plex Sans + IBM Plex Mono |
 
 - `assets/css/fonts.css`: khai báo font cho cả 2 bên, file font nằm trong `assets/fonts` (giấy phép SIL OFL).
+- `assets/vendor/`: thư viện tự host, không cần Internet: `leaflet` (bản đồ sổ địa chỉ), `quill` 2.0.3 (trình soạn bài viết ở `/admin/posts`).
 - `common/illustrations.jspf`: hình minh họa nội thất (sofa, ghế, bàn, đèn…). Dùng `<svg><use href="#sofa"/></svg>`, đổi màu bằng `--c1`, `--c2`. Khi có ảnh thật, thay bằng `<img>`.
 - `admin/_icons.jspf`: bộ icon Lucide (giấy phép ISC). Dùng `<svg class="ic"><use href="#i-pencil"/></svg>`.
 - `common/flash.jspf`: thông báo sau redirect, dùng chung cho cả 2 bên.
@@ -126,17 +127,12 @@ Các thành phần có sẵn trong `admin.css`: `.btn` (`.pri`, `.ghost`, `.sm`,
 ## 2. Cài đặt (làm 1 lần trên mỗi máy)
 
 ### 2.1 SQL Server
-1. Chạy file `database/FurnitureShop.sql` bằng SSMS. Script sẽ tạo database `FurnitureShop`, 35 bảng và 3 tài khoản mẫu (Admin, Staff, User).
-   Sau đó chạy tiếp, theo đúng thứ tự (các file patch chạy lại nhiều lần không sao):
-
-   | Thứ tự | File | Để làm gì |
-   | --- | --- | --- |
-   | 1 | `database/FurnitureShop.sql` | Tạo CSDL, bảng, tài khoản mẫu |
-   | 2 | `database/SeedData_F2_F4.sql` | Sản phẩm, nhà cung cấp, phiếu nhập mẫu (F2–F4) |
-   | 3 | `database/SanPhamMau_2.sql` | Thêm sản phẩm mẫu |
-   | 4 | `database/Patch_0812_MuaHang_ThueNoiThat.sql` | Mã giảm giá cá nhân, cột giao hàng của đơn, 4 vùng giao phủ 34 tỉnh, 3 bảng cho thuê + giá thuê mẫu. Cuối file có câu kiểm tra: phải ra **41 bảng** |
-
-   **CSDL đã tạo từ trước:** chỉ chạy các file patch còn thiếu (`Patch_0212.sql`, `Patch_0412_KichThuoc.sql`, `Patch_0712_SuKien.sql`, `Patch_0812_MuaHang_ThueNoiThat.sql`).
+1. Tạo CSDL mới bằng SSMS, chạy lần lượt 2 file:
+   1. `database/FurnitureShop.sql`: chỉ tạo cấu trúc (database `FurnitureShop`, 41 bảng, ràng buộc), không có dữ liệu. **Nếu CSDL `FurnitureShop` đã tồn tại, script báo lỗi và tự dừng, không thay đổi gì, không tự xóa CSDL cũ.**
+   2. `database/SeedData.sql`: dữ liệu mẫu và 3 tài khoản mẫu (Admin, Staff, User, mật khẩu xem mục 3). Chỉ chạy trên CSDL vừa tạo; chạy lại lần 2 sẽ báo trùng khóa.
+   Các file `Patch_*.sql`, `SeedData_F2_F4.sql`, `SanPhamMau_2.sql` cũ không còn dùng.
+   **CSDL tạo từ bản cũ / muốn làm lại từ đầu:** sao lưu nếu cần, tự xóa CSDL `FurnitureShop` trong SSMS (chuột phải → Delete, sẽ mất hết dữ liệu), rồi chạy lại 2 file trên.
+   **Không commit bản SQL xuất (Generate Scripts) từ CSDL có dữ liệu thật** (họ tên, số điện thoại, email, mật khẩu băm của người dùng): repo là public. Muốn thêm dữ liệu mẫu thì sửa `SeedData.sql` bằng dữ liệu giả.
 2. Bật đăng nhập bằng tài khoản SQL: SSMS → chuột phải tên server → **Properties → Security → SQL Server and Windows Authentication mode**. Đặt mật khẩu cho `sa` và bật (Enable) tài khoản này. Sau đó **khởi động lại dịch vụ SQL Server**.
 3. Bật TCP/IP: mở **SQL Server Configuration Manager → SQL Server Network Configuration → Protocols for MSSQLSERVER**, chuyển **TCP/IP** sang **Enabled**. Trong **IP Addresses → IPAll**, đặt **TCP Port = 1433**. Khởi động lại dịch vụ.
    > Nếu bạn cài bản Express (`SQLEXPRESS`), mặc định nó dùng cổng động. Phải đặt cổng 1433 ở bước này, nếu không GlassFish sẽ không kết nối được.
@@ -213,7 +209,7 @@ Mở **http://localhost:8080/furniture**
 - **Địa chỉ:** đăng nhập `User` → *Sổ địa chỉ* → thêm 1 địa chỉ, tick *mặc định*. Chưa có địa chỉ thì nút *Đặt hàng* và *Gửi yêu cầu thuê* bị khóa.
 - **Mã giảm giá:** đăng nhập `Admin` → *Mã giảm giá* → *Thêm mã*, ví dụ `TEST10`: giảm 10%, tối đa 200.000, đơn tối thiểu 1.000.000. Ô *Chỉ dành cho khách* (tên đăng nhập hoặc email) để mã chỉ 1 người dùng được.
 - **Tồn kho:** biến thể phải có tồn kho > 0 mới thêm vào giỏ được. Kho cộng qua *Phiếu nhập* khi phiếu được duyệt.
-- **Đồ cho thuê:** *Cho thuê → Sản phẩm cho thuê* (ADMIN) đặt giá thuê / tháng, cọc, số tháng tối thiểu, số món cho từng SKU. Patch 0812 đã tạo sẵn 5 món (sofa Oslo, sofa Milano).
+- **Đồ cho thuê:** *Cho thuê → Sản phẩm cho thuê* (ADMIN) đặt giá thuê / tháng, cọc, số tháng tối thiểu, số món cho từng SKU. `SeedData.sql` đã tạo sẵn 3 SKU cho thuê mẫu.
 
 ## 4. Luồng chức năng
 
@@ -288,10 +284,10 @@ Mở **http://localhost:8080/furniture**
 | `The TCP/IP connection to the host localhost, port 1433 has failed` | Chưa bật TCP/IP hoặc chưa đặt cổng 1433 (mục 2.1), nhớ khởi động lại dịch vụ |
 | `Class name is wrong or classpath is not set for: com.microsoft.sqlserver...` | Chưa chép driver vào `domain1/lib`, hoặc chép rồi nhưng chưa restart GlassFish |
 | `PKIX path building failed` / lỗi SSL | Thiếu `trustServerCertificate=true` trong connection pool |
-| Đăng nhập `Admin/Admin123` báo sai | Chưa chạy phần INSERT cuối file `database/FurnitureShop.sql` |
-| `Invalid column name 'warranty_months'` (hoặc thiếu bảng `showrooms`, `appointments`, `warranty_claims`) | CSDL tạo từ `FurnitureShop.sql` bản trước 02/12. Chạy `database/Patch_0212.sql` (không mất dữ liệu, chạy lại nhiều lần được) |
+| Đăng nhập `Admin/Admin123` báo sai | Chưa chạy `database/SeedData.sql` (chạy sau `FurnitureShop.sql`) |
+| `Invalid column name 'warranty_months'` (hoặc thiếu bảng `showrooms`, `appointments`, `warranty_claims`) | CSDL tạo từ bản cũ. Tự xóa CSDL cũ trong SSMS rồi chạy lại `FurnitureShop.sql` → `SeedData.sql` (mục 2.1) |
 | Chữ tiếng Việt bị lỗi dấu | Cột trong CSDL phải là `NVARCHAR` (script đã dùng sẵn) |
-| `Invalid column name 'return_reason'` / thiếu bảng `rentals`, `rental_variants` | Chưa chạy `database/Patch_0812_MuaHang_ThueNoiThat.sql` |
+| `Invalid column name 'return_reason'` / thiếu bảng `rentals`, `rental_variants` | CSDL tạo từ bản cũ. Tự xóa CSDL cũ trong SSMS rồi chạy lại `FurnitureShop.sql` → `SeedData.sql` (mục 2.1) |
 | Clean and Build báo không xóa được file trong `furniture-ear/target/gfdeploy` | GlassFish đang giữ file. Chỉ dùng **Build**, hoặc tắt GlassFish rồi mới Clean |
 | Trang thanh toán: nút *Đặt hàng* bị khóa | Khách chưa có địa chỉ: vào *Sổ địa chỉ* thêm 1 địa chỉ |
 | Ô VNPAY bị khóa, ghi *Cửa hàng chưa bật thanh toán VNPAY* | Chưa thêm 2 JVM option VNPAY hoặc chưa khởi động lại GlassFish (mục 2.3) |

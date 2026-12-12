@@ -12,6 +12,11 @@
 //  Content			:	Tach 3 trang rieng: /admin/categories,
 //						/admin/brands, /admin/spaces
 //  ChangedSign		:	@claude
+//---------------------------- EDIT2 ---------------------------//
+//  Editor			:	Pham Nhut Gia Huy
+//  Edit date		:	10/12/2026
+//  Content			:	Khong gian: tai anh tu may, ve dung dong vua luu
+//  ChangedSign		:	@huy
 
 package com.furniture.web.controller.admin;
 
@@ -20,11 +25,14 @@ import com.furniture.entity.Category;
 import com.furniture.entity.Space;
 import com.furniture.exception.BusinessException;
 import com.furniture.service.CategoryServiceLocal;
+import com.furniture.service.UploadServiceLocal;
 import com.furniture.web.i18n.I18n;
+import com.furniture.web.util.Uploads;
 import com.furniture.web.util.WebUtils;
 
 import jakarta.ejb.EJB;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -32,6 +40,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 
 /**
@@ -46,6 +55,7 @@ import java.util.Map;
  */
 @WebServlet(name = "AdminCategoryServlet", urlPatterns = {
 	"/admin/categories/*", "/admin/brands/*", "/admin/spaces/*"})
+@MultipartConfig
 public class AdminCategoryServlet extends AbstractAdminServlet {
 
 	private static final long serialVersionUID = 1L;
@@ -60,6 +70,9 @@ public class AdminCategoryServlet extends AbstractAdminServlet {
 
 	@EJB
 	private CategoryServiceLocal categoryService;
+
+	@EJB
+	private UploadServiceLocal uploadService;
 
 	/**
 	 * Hiện trang; có type + id thì điền sẵn form sửa.
@@ -127,6 +140,7 @@ public class AdminCategoryServlet extends AbstractAdminServlet {
 	private void save(HttpServletRequest req, HttpServletResponse resp,
 			String type, Long id) throws ServletException, IOException {
 		String name;
+		String back = req.getServletPath();
 
 		try {
 			switch (type == null ? "" : type) {
@@ -139,14 +153,16 @@ public class AdminCategoryServlet extends AbstractAdminServlet {
 						req.getParameter("name"),
 						req.getParameter("logoUrl"),
 						req.getParameter("description")).getName();
-				case "space" -> name = categoryService.saveSpace(id,
-						req.getParameter("name"),
-						req.getParameter("spaceGroup"),
-						req.getParameter("imageUrl")).getName();
+				case "space" -> {
+					Space s = saveSpaceWithImage(req, id);
+					name = s.getName();
+					// @huy: về đúng dòng vừa lưu
+					back += "?saved=" + s.getId() + "#space-" + s.getId();
+				}
 				default -> throw new BusinessException("error.validation");
 			}
-			flashTo(req, resp, "success", "catalog.flash.saved",
-					req.getServletPath(), name);
+			flashTo(req, resp, "success", "catalog.flash.saved", back,
+					name);
 		} catch (BusinessException e) {
 			Map<String, Object> form = new HashMap<>();
 			for (String f : FIELDS) {
@@ -157,6 +173,33 @@ public class AdminCategoryServlet extends AbstractAdminServlet {
 			req.setAttribute("editId", id);
 			show(req, resp, type);
 		}
+	}
+
+	/**
+	 * Lưu không gian kèm ảnh (file tải lên ưu tiên hơn link). Ảnh cũ
+	 * đã tải lên bị xóa khi không còn dùng.
+	 * @author Pham Nhut Gia Huy
+	 * @param req request multipart
+	 * @param id mã không gian (null khi thêm)
+	 * @return không gian đã lưu
+	 * @throws IOException lỗi đọc file tải lên
+	 * @throws ServletException request không phải multipart
+	 */
+	private Space saveSpaceWithImage(HttpServletRequest req, Long id)
+			throws IOException, ServletException {
+		Space old = id == null ? null
+				: categoryService.find(Space.class, id);
+		String oldUrl = old == null ? null : old.getImageUrl();
+		Space s = Uploads.save(req, uploadService, "imageFile", "spaces",
+				null, url -> categoryService.saveSpace(id,
+						req.getParameter("name"),
+						req.getParameter("spaceGroup"),
+						url != null ? url : req.getParameter("imageUrl")));
+
+		if (!Objects.equals(oldUrl, s.getImageUrl())) {
+			uploadService.delete(oldUrl);
+		}
+		return s;
 	}
 
 	/**
@@ -177,7 +220,10 @@ public class AdminCategoryServlet extends AbstractAdminServlet {
 				categoryService.deleteBrand(id);
 				return I18n.t(req, "catalog.flash.deleted");
 			case "space":
+				Space s = categoryService.find(Space.class, id);
+				String image = s == null ? null : s.getImageUrl();
 				categoryService.deleteSpace(id);
+				uploadService.delete(image);
 				return I18n.t(req, "catalog.flash.deleted");
 			default:
 				throw new BusinessException("error.validation");

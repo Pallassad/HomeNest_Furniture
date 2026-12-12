@@ -1,5 +1,6 @@
 <%-- Chi tiết hợp đồng thuê của tôi (Nguyễn Sĩ Minh Nhật, 08/12).
-     PENDING: khách tự hủy (lý do bắt buộc) · RENTING: khách báo trả đồ (RETURNING), nhân viên đến nhận và hoàn cọc. --%>
+     PENDING: khách tự hủy (lý do bắt buộc) · RENTING: khách báo trả đồ (RETURNING), nhân viên đến nhận và hoàn cọc.
+     10/12 (@huy): tên / mã người dùng nhập trong fmt:param bọc fn:escapeXml (chống XSS). --%>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -80,7 +81,7 @@
                                 <label for="cancelReason" class="small"><fmt:message key="order.cancelReason"/></label>
                                 <textarea id="cancelReason" name="reason" rows="2" maxlength="500" required class="input ta"></textarea>
                                 <button type="submit" class="btn btn-line appt-del"
-                                        data-confirm="<fmt:message key='rental.mine.confirmCancel'><fmt:param value='${rental.code}'/></fmt:message>"><fmt:message key="rental.action.cancel"/></button>
+                                        data-confirm="<fmt:message key='rental.mine.confirmCancel'><fmt:param value='${fn:escapeXml(rental.code)}'/></fmt:message>"><fmt:message key="rental.action.cancel"/></button>
                             </form>
                         </details>
                     </c:if>
@@ -90,7 +91,7 @@
                             <input type="hidden" name="id" value="${rental.id}">
                             <span class="small grey"><fmt:message key="rental.mine.returnHint"/></span>
                             <button type="submit" class="btn btn-ink"
-                                    data-confirm="<fmt:message key='rental.mine.confirmReturn'><fmt:param value='${rental.code}'/></fmt:message>"><fmt:message key="rental.mine.requestReturn"/></button>
+                                    data-confirm="<fmt:message key='rental.mine.confirmReturn'><fmt:param value='${fn:escapeXml(rental.code)}'/></fmt:message>"><fmt:message key="rental.mine.requestReturn"/></button>
                         </form>
                     </c:if>
                 </div>
