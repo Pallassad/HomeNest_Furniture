@@ -10,6 +10,16 @@
 //  Edit date		:	04/12/2026
 //  Content			:	Kiem tra link anh bang TextUtil.isSafeUrl (dung chung)
 //  ChangedSign		:	@huy
+//---------------------------- EDIT2 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	09/12/2026
+//  Content			:	Khong xoa khong gian dang co bai viet dung (F10)
+//  ChangedSign		:	@vy
+//---------------------------- EDIT3 ---------------------------//
+//  Editor			:	Pham Nhut Gia Huy
+//  Edit date		:	10/12/2026
+//  Content			:	Them listShopSpaces cho menu Khong gian
+//  ChangedSign		:	@huy
 
 package com.furniture.service;
 
@@ -109,6 +119,19 @@ public class CategoryService implements CategoryServiceLocal {
 	@Override
 	public List<Space> listSpaces() {
 		return em.createQuery("SELECT s FROM Space s ORDER BY s.spaceGroup,"
+				+ " s.name", Space.class).getResultList();
+	}
+
+	/**
+	 * Không gian có ít nhất 1 sản phẩm khách thấy được.
+	 * @author Pham Nhut Gia Huy
+	 * @return danh sách không gian xếp theo nhóm rồi tên
+	 */
+	@Override
+	public List<Space> listShopSpaces() {
+		return em.createQuery("SELECT s FROM Space s WHERE EXISTS ("
+				+ "SELECT p FROM Product p" + ProductService.PUBLIC
+				+ ") AND s MEMBER OF p.spaces) ORDER BY s.spaceGroup,"
 				+ " s.name", Space.class).getResultList();
 	}
 
@@ -314,7 +337,9 @@ public class CategoryService implements CategoryServiceLocal {
 
 		if (count("SELECT COUNT(p) FROM Product p JOIN p.spaces s"
 				+ " WHERE s = :x", s) > 0 || count("SELECT COUNT(c) FROM"
-				+ " Combo c WHERE c.space = :x", s) > 0) {
+				+ " Combo c WHERE c.space = :x", s) > 0
+				|| count("SELECT COUNT(b) FROM Post b WHERE b.space = :x",
+				s) > 0) {
 			throw new BusinessException("error.catalog.inUse");
 		}
 		em.remove(s);

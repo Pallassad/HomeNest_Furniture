@@ -34,7 +34,8 @@ import java.util.regex.Pattern;
  * C:\Users\{tên}\homenest-uploads).
  *
  * Kiểu ảnh nhận dạng theo vài byte đầu của file, không theo tên file,
- * và không nhận SVG (SVG chứa được script).
+ * Nhận JPG, PNG, GIF, WEBP, AVIF, BMP. Chặn SVG (chứa được script)
+ * và HEIC / HEIF (trình duyệt không hiển thị được).
  * @author Nguyen Ngoc Tuong Vy
  */
 @Stateless
@@ -45,8 +46,11 @@ public class UploadService implements UploadServiceLocal {
 	private static final String URL_PREFIX = "/uploads/";
 	private static final Pattern FOLDER = Pattern.compile("^[a-z]{2,20}$");
 	private static final Pattern NAME = Pattern.compile(
-			"^[a-z]{2,20}/[0-9a-f]{32}\\.(jpg|png|gif|webp)$");
-	private static final int HEADER = 12;
+			"^[a-z]{2,20}/[0-9a-f]{32}\\.(jpg|png|gif|webp|avif|bmp)$");
+	private static final int MIN_HEADER = 12;
+	private static final int HEADER = 32;
+	private static final String[] HEIC_BRANDS = {"heic", "heix", "hevc",
+			"hevx", "heim", "heis", "mif1", "msf1"};
 	private static final int CHUNK = 8192;
 
 	/**
@@ -140,8 +144,9 @@ public class UploadService implements UploadServiceLocal {
 	 * Đọc vài byte đầu để biết kiểu ảnh, rồi trả luồng về đầu file.
 	 * @author Nguyen Ngoc Tuong Vy
 	 * @param buf luồng đọc file (hỗ trợ mark/reset)
-	 * @return đuôi file (jpg, png, gif, webp), hoặc null nếu không phải
-	 *     ảnh được hỗ trợ
+	 * @return đuôi file (jpg, png, gif, webp, avif, bmp), hoặc null nếu
+	 *     không phải ảnh được hỗ trợ
+	 * @throws BusinessException nếu là SVG hoặc HEIC / HEIF
 	 */
 	private static String detect(BufferedInputStream buf) {
 		byte[] h;
@@ -152,7 +157,7 @@ public class UploadService implements UploadServiceLocal {
 		} catch (IOException e) {
 			return null;
 		}
-		if (h.length < HEADER) {
+		if (h.length < MIN_HEADER) {
 			return null;
 		}
 		if ((h[0] & 0xFF) == 0xFF && (h[1] & 0xFF) == 0xD8
@@ -168,7 +173,68 @@ public class UploadService implements UploadServiceLocal {
 		if (ascii(h, 0, "RIFF") && ascii(h, 8, "WEBP")) {
 			return "webp";
 		}
+		if (ascii(h, 0, "BM") && isZero(h, 6, 4)) {
+			return "bmp";
+		}
+		if (ascii(h, 4, "ftyp")) {
+			return brand(h);
+		}
+		if (isSvg(h)) {
+			throw new BusinessException("error.upload.svg");
+		}
 		return null;
+	}
+
+	/**
+	 * Phân biệt AVIF với HEIC / HEIF qua các brand sau "ftyp".
+	 * AVIF kiểm trước vì file AVIF hay có major brand mif1.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @param h mảng byte đầu file
+	 * @return "avif", hoặc null nếu không phải ảnh được hỗ trợ
+	 * @throws BusinessException nếu là HEIC / HEIF
+	 */
+	private static String brand(byte[] h) {
+		for (int i = 8; i + 4 <= h.length; i += i == 8 ? 8 : 4) {
+			if (ascii(h, i, "avif") || ascii(h, i, "avis")) {
+				return "avif";
+			}
+		}
+		for (String b : HEIC_BRANDS) {
+			if (ascii(h, 8, b)) {
+				throw new BusinessException("error.upload.heic");
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Kiểm tra file có dạng SVG / XML (bỏ BOM và khoảng trắng đầu).
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @param h mảng byte đầu file
+	 * @return true nếu bắt đầu bằng "<svg" hoặc "<?xml"
+	 */
+	private static boolean isSvg(byte[] h) {
+		String head = new String(h, StandardCharsets.ISO_8859_1)
+				.replace("\u00EF\u00BB\u00BF", "").stripLeading()
+				.toLowerCase();
+		return head.startsWith("<svg") || head.startsWith("<?xml");
+	}
+
+	/**
+	 * Kiểm tra một đoạn byte đều bằng 0.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @param h mảng byte đầu file
+	 * @param offset vị trí bắt đầu
+	 * @param count số byte cần kiểm
+	 * @return true nếu đủ byte và toàn số 0
+	 */
+	private static boolean isZero(byte[] h, int offset, int count) {
+		for (int i = offset; i < offset + count; i++) {
+			if (i >= h.length || h[i] != 0) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**
@@ -181,6 +247,9 @@ public class UploadService implements UploadServiceLocal {
 	 */
 	private static boolean ascii(byte[] h, int offset, String text) {
 		byte[] t = text.getBytes(StandardCharsets.US_ASCII);
+		if (offset + t.length > h.length) {
+			return false;
+		}
 		for (int i = 0; i < t.length; i++) {
 			if (h[offset + i] != t[i]) {
 				return false;

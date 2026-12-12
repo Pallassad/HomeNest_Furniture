@@ -28,8 +28,9 @@ public interface UploadServiceLocal {
 	long MAX_BYTES = 5L * 1024 * 1024;
 
 	/**
-	 * Lưu một ảnh (JPG, PNG, GIF, WEBP; nhận dạng theo nội dung file,
-	 * không tin phần đuôi tên). Tên file mới là chuỗi ngẫu nhiên.
+	 * Lưu một ảnh (JPG, PNG, GIF, WEBP, AVIF, BMP; nhận dạng theo
+	 * nội dung file, không tin phần đuôi tên). Từ chối SVG và HEIC.
+	 * Tên file mới là chuỗi ngẫu nhiên.
 	 * @author Nguyen Ngoc Tuong Vy
 	 * @param folder thư mục con, chữ thường a–z (VD "posts")
 	 * @param in nội dung file

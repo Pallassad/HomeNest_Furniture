@@ -5,16 +5,23 @@
 //  Author			:	Nhom 6
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	09/12/2026
+//  Content			:	Them findVisible cho bai viet gan san pham (F10)
+//  ChangedSign		:	@vy
 
 package com.furniture.service;
 
 import com.furniture.dto.AdviceProduct;
 import com.furniture.dto.CartLine;
+import com.furniture.entity.Product;
 import com.furniture.entity.ProductVariant;
 
 import jakarta.ejb.Local;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.List;
 
 
@@ -73,4 +80,14 @@ public interface ProductCatalogLocal {
 	 * @return các dòng hàng của combo
 	 */
 	List<CartLine> comboLines(Long comboId);
+
+	/**
+	 * Sản phẩm khách đang xem được trong các mã cho trước (cùng điều
+	 * kiện trang /products). Mã không có / đang ẩn bị bỏ qua; xếp theo
+	 * tên. Nhóm 4 (F10) gọi.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @param productIds các mã sản phẩm cần kiểm tra
+	 * @return sản phẩm khách thấy được, rỗng nếu không có mã nào
+	 */
+	List<Product> findVisible(Collection<Long> productIds);
 }

@@ -3,7 +3,7 @@
 > File này ghi lại **những gì đã làm trong project** và **cách dùng đa ngôn ngữ VI | EN**, để cả nhóm (và Claude ở phiên sau) nắm nhanh.
 > Hướng dẫn cài đặt / chạy xem `README.md`.
 > **Đặc tả đầy đủ đề tài, 12 chức năng, luồng xử lý, hợp đồng EJB và việc còn lại: `HomeNest_Spec.md`. Đọc file đó trước khi code.**
-> Cập nhật lần cuối: 09/12/2026.
+> Cập nhật lần cuối: 10/12/2026.
 
 @HomeNest_Spec.md
 
@@ -97,7 +97,53 @@
 
 ---
 
-## 1. Tình trạng project (03/12/2026)
+## 0.1 Thứ tự ưu tiên: làm xong chức năng F trước (chốt 09/12/2026)
+
+**Quy tắc:** làm hết các chức năng **F1–F12** của `HomeNest_Spec.md` và **Thu cũ đổi mới** (chức năng chính của Huy) trước. Việc phụ, cải tiến nhỏ và chức năng ngoài đặc tả **chỉ ghi vào mục 0.1.2**, không làm cho tới khi mục 0.1.1 xong hết. Mục đích: không ôm thêm việc (scope creep), dồn sức cho phần lõi trước hạn đóng băng 03/01/2027.
+
+- Đang làm một chức năng F mà thấy việc phụ: **ghi vào mục 0.1.2, không làm luôn**. Chỉ sửa ngay nếu đó là lỗi làm hỏng chức năng F đang làm.
+- Có yêu cầu làm việc phụ trong lúc mục 0.1.1 chưa xong: Claude nhắc lại quy tắc này và hỏi xác nhận trước khi làm.
+- Ngoại lệ, làm bất cứ lúc nào: lỗi bảo mật và các bước bắt buộc trước khi nộp (ghi chú ⚠️ đầu file).
+
+### 0.1.1 Chức năng chính còn lại (thứ tự làm: dễ → khó)
+
+| # | Chức năng | Phụ trách | Việc chính | Đã có sẵn |
+| --- | --- | --- | --- | --- |
+| 1 | **F6** Danh sách yêu thích (`wishlists`) | Nhật | Nút tim ở trang / thẻ sản phẩm, `/account/wishlist`, thêm vào giỏ từ danh sách | Entity `Wishlist` + Facade; làm theo mẫu `CartService` |
+| ✅ 2 | **F10** Gắn không gian + sản phẩm vào bài viết (`posts.space_id`, `post_products`) | Huy (đứng tên Vy) | Ô chọn trong form bài viết, khối "Sản phẩm trong bài" ở `/posts/{slug}` | Trang bài viết; đọc qua hàm của Đăng, không truy vấn thẳng bảng F2 |
+| 3 | **F10** Đánh giá (`reviews`) | Huy (đứng tên Vy) | 1–5 sao, ảnh (JSON), mỗi dòng đơn 1 đánh giá, Admin ẩn; `ReviewService.summary` cho trang sản phẩm | `OrderService.findDeliveredItem`, `UploadService`; `ReviewService` đang là bản khung |
+| 4 | **F2** Combo theo không gian (`combos`, `combo_items`) | Đăng | Quản trị combo (menu `nav.roomBundles` đang là nút mẫu), trang khách, nút *Thêm vào giỏ* | `ProductCatalog.comboLines`, `CartService.addItems` |
+| 5 | **F12** Bảo hành & lắp đặt (`warranty_claims`) | Huy (đứng tên Vy) | Khách gửi yêu cầu; vòng đời NEW → ASSIGNED → IN_PROGRESS → DONE / REJECTED; hạn = ngày giao + `warranty_months`, quá hạn tính phí | Entity `WarrantyClaim`, `findDeliveredItem`, `UserService.listStaff`. Chốt khi làm: chụp `warranty_months` vào `order_items` (đặc tả mục 12) |
+| 6 | **F9** Báo giá B2B (`quote_requests`, `quote_items`) | Huy (đứng tên Vy) | Gửi yêu cầu (cả khách vãng lai), Staff lập báo giá, khách đồng ý / từ chối, hết hạn; `QuoteService.createFromAppointment` (F11); `OrderService.createFromQuote` (cùng 1 transaction) | `QuoteService` bản khung, `UserService.findOrCreateCustomer` |
+| 7 | **F8** Tư vấn AI (`ai_sessions`, `ai_messages`) | Huy | Chọn nhà cung cấp AI + nơi giữ API key, giao diện chat, gợi ý từ `searchForAdvice`, nút *Thêm tất cả vào giỏ* | `ProductCatalog.searchForAdvice`, `CartService.addItems` |
+| 8 | **Thu cũ đổi mới** (chức năng chính, chưa có trong `HomeNest_Spec.md`) | Huy | Khách gửi yêu cầu thu (ảnh đồ cũ), AI phân loại đồ + tình trạng A/B/C/D (AI lỗi thì khách tự chọn), giá lấy từ bảng khung giá Admin quản lý, chốt giá thì phát **mã giảm giá cá nhân dùng 1 lần**, đồ thu về vào **kho cũ** riêng (chờ kiểm tra → đã thu → tái chế / thanh lý) | Cách gọi AI của F8; cần thêm `CouponService.issuePersonal` (làm cùng chức năng này) và bảng mới. Mã thu cũ không dùng chung với mã khác trên 1 đơn |
+
+Xong mỗi dòng thì đánh dấu ✅ ở bảng tiến độ mục 1 và ghi nhật ký ở mục 2.
+
+### 0.1.2 Việc phụ: để sau khi mục 0.1.1 xong
+
+| Việc | Loại | Ghi chú |
+| --- | --- | --- |
+| Vòng quay phát mã cá nhân | Cải tiến (sự kiện) | Mục 5.1 số 2. Dùng lại `issuePersonal` làm ở mục 0.1.1 số 8 |
+| Dashboard số liệu thật (doanh thu, đơn theo trạng thái, bán chạy) | Thống kê UC30 | Đặc tả ghi không tính là chức năng riêng. Hiện chỉ có thống kê người dùng |
+| Sửa câu "đặt hàng không cần tài khoản" ở trang đăng nhập | Câu chữ | Nhóm chốt trước (mục 5.1) |
+| Đổi tên 1 biến thể sofa Milano *Kem · Da PU* bị trùng | Dữ liệu mẫu | Sửa ở trang quản trị Sản phẩm |
+| Nhãn "Quá hạn" cho lịch hẹn PENDING đã qua giờ; email cho khách vãng lai | Cải tiến F11 | Mục 5 |
+| Gọi API hoàn tiền VNPAY | Cải tiến F6 | Hiện chỉ ghi `REFUNDED` trong CSDL |
+| Phòng 3D: lưu theo tài khoản, cửa đi / cửa sổ, trọng lực, nút "Đặt thử trong phòng 3D" | Chức năng ngoài F1–F12 | Mục 5 |
+| Cho thuê nội thất: nhóm chốt giữ hay bỏ | Chức năng ngoài F1–F12 | Không làm thêm cho tới khi chốt |
+| Sửa ~20 dòng > 80 ký tự trong code F2–F4 | Chuẩn CUSC | Đăng |
+| Lọc sản phẩm theo cả nhóm không gian (`spaceGroup`: Nhà ở / Văn phòng / Nhà hàng) | Cải tiến F2 | Thêm vào `ProductFilter` + `ProductService.browse` (của Đăng). Ô *Không gian văn phòng* trên trang chủ hiện chỉ dẫn tới 1 không gian |
+| Dọn ảnh mồ côi (ảnh đã tải lên mà bài, không gian, sản phẩm không còn dùng) | Dọn dữ liệu | File vẫn nằm trong thư mục ảnh tải lên |
+| Tô sáng dòng vừa lưu ở `/admin/categories`, `/admin/brands` | Cải tiến | Đã làm ở `/admin/spaces` (10/12) |
+| Khối *Bài viết liên quan* ở trang chi tiết sản phẩm (đọc qua hàm của F10) | Cải tiến F10 | Chưa làm |
+| Câu báo riêng khi xóa không gian đang có bài dùng (hiện dùng chung `error.catalog.inUse`) | Câu chữ | Xem mục 5.3 |
+
+**Làm bất cứ lúc nào (không tính là việc phụ):** chạy thử banner trên GlassFish (bài viết đã chạy 10/12); đổi mật khẩu `sa` (mật khẩu cũ còn trong lịch sử Git); trước khi nộp đổi `UNLIMITED_SPINS` về `false`.
+
+---
+
+## 1. Tình trạng project (10/12/2026)
 
 ### Phân công hiện tại
 
@@ -113,7 +159,7 @@
 
 | Hạng mục | Trạng thái |
 | --- | --- |
-| CSDL `FurnitureShop` (35 bảng, ràng buộc, 3 tài khoản mẫu) | ✅ `database/FurnitureShop.sql` |
+| CSDL `FurnitureShop` (41 bảng, ràng buộc, dữ liệu mẫu, 3 tài khoản mẫu) | ✅ `database/FurnitureShop.sql` (cấu trúc) + `database/SeedData.sql` (dữ liệu mẫu) |
 | Maven EAR `furniture-ejb` / `furniture-web` / `furniture-ear` (GlassFish 7, Jakarta EE 10) | ✅ |
 | Entity + Facade cho toàn bộ bảng (gồm `Showroom`, `Appointment`, `WarrantyClaim`, `Product.warrantyMonths`) | ✅ |
 | Interface `@Local` + bản stub cho các nhóm (`ProductCatalog`, `CartService`, `CouponService`, `OrderService`, `ShippingService`, `QuoteService`, `ReviewService`) | ✅ Khung, thân ném `error.notImplemented` |
@@ -128,9 +174,11 @@
 | **F11** Email báo khách khi lịch được xác nhận / đổi giờ / hoàn tất / hủy | ✅ (chỉ khách có tài khoản) |
 | **F11** Tạo yêu cầu báo giá sau khảo sát tại nhà | ⏳ Chờ F9 (`QuoteService` đang là stub) |
 | Menu quản trị sắp theo F1 → F12, bỏ các mục không thuộc đồ án | ✅ (02/12) |
-| **F10** Bài viết: quản trị `/admin/posts` (STAFF + ADMIN), trang khách `/posts`, `/posts/{slug}`, mục Cảm hứng trên trang chủ | ✅ (03/12, chưa chạy thử trên GlassFish) |
+| **F10** Bài viết: quản trị `/admin/posts` (STAFF + ADMIN), trang khách `/posts`, `/posts/{slug}`, mục Cảm hứng trên trang chủ | ✅ (03/12; 10/12 chạy thử bằng Playwright trên GlassFish) |
+| **F10** Gắn không gian + sản phẩm vào bài (tối đa 8), lọc `/posts?spaceId=`, trình soạn Quill 2.0.3 + nút tải ảnh, lọc HTML 2 đầu | ✅ (09–10/12; Playwright 10/12 đạt, xem mục 2) |
+| `/admin/spaces`: tô sáng dòng vừa lưu, ô tải ảnh; menu *Không gian* xổ theo 3 nhóm (`ShopNavFilter`, cache 60 giây) | ✅ (10/12; Playwright 10/12 đạt) |
 | **F10** Banner trang chủ: quản trị `/admin/banners` (chỉ ADMIN), banner chạy tự động trên trang chủ | ✅ (03/12, chưa chạy thử trên GlassFish) |
-| `UploadService` + `/uploads/*`: lưu ảnh ngoài file WAR, dùng chung cho F2, F10, F12 | ✅ (03/12) |
+| `UploadService` + `/uploads/*`: lưu ảnh ngoài file WAR, dùng chung cho F2, F10, F12 | ✅ (03/12; 10/12 thêm AVIF, BMP, từ chối SVG và HEIC/HEIF) |
 | **F2** Quản trị sản phẩm `/admin/products` (biến thể, ảnh, không gian), danh mục 2 cấp `/admin/categories`, thương hiệu `/admin/brands`, không gian `/admin/spaces` (3 trang riêng) | ✅ (Đăng, ghép vào main 04/12) |
 | **F2** `ProductCatalog`: `findVariant`, `adjustStock`, `searchForAdvice`, `comboLines` (hết bản khung) | ✅ (Đăng) |
 | **F3** Nhà cung cấp `/admin/suppliers` | ✅ (Đăng) |
@@ -145,18 +193,46 @@
 | **F7** Vùng giao hàng `/admin/shipping` (ADMIN sửa, 34 tỉnh tick chọn); `ShippingService.quote` chạy thật; 4 vùng mẫu phủ 34 tỉnh; phí giao tính ở trang thanh toán | ✅ (Claude 08/12, chạy thật) |
 | Cho thuê nội thất `/admin/rentals`: hợp đồng thuê theo tháng (lập, giữ đồ, giao, nhận lại, hoàn cọc, hủy, lọc quá hạn) + `/admin/rentals/items` giá thuê từng biến thể (ADMIN) | ✅ (Claude 08/12, như trên). Chức năng **ngoài 12 chức năng của đặc tả**, cần nhóm chốt |
 | Cho thuê phía khách: `/rentals`, khối *Thuê theo tháng* ở trang sản phẩm, gửi yêu cầu `/account/rentals/new`, *Thuê nội thất của tôi* `/account/rentals` (hủy khi chờ xác nhận, báo trả đồ) | ✅ (Claude 08/12 tối, chạy thật) |
-| F8, F9, F10 đánh giá, F12 (Huy) | ⏳ Chưa làm. Thứ tự dự kiến: F9 → F8 → F10 đánh giá + F12 |
+| F8, F9, F10 đánh giá, F12 (Huy); F6 yêu thích (Nhật); F2 combo (Đăng) | ⏳ Chưa làm. Thứ tự làm: xem **mục 0.1.1** |
 
-**Tài khoản mẫu:** `Admin` / `Admin123` (vào `/admin`) · `Staff` / `Staff123` (nhân viên, vào `/admin` nhưng không vào Người dùng, Showroom) · `User` / `User123` (khách). Mật khẩu phân biệt hoa/thường. CSDL tạo từ trước 02/12 thì chỉ chạy riêng lệnh `INSERT` tài khoản Staff ở cuối file SQL.
+**Tài khoản mẫu:** `Admin` / `Admin123` (vào `/admin`) · `Staff` / `Staff123` (nhân viên, vào `/admin` nhưng không vào Người dùng, Showroom) · `User` / `User123` (khách). Mật khẩu phân biệt hoa/thường. Cài CSDL mới (xem README mục 2.1): chạy `database/FurnitureShop.sql` (chỉ tạo cấu trúc 41 bảng; nếu CSDL `FurnitureShop` đã tồn tại thì script tự dừng, không xóa gì) rồi chạy `database/SeedData.sql` (dữ liệu mẫu + 3 tài khoản trên). Muốn tạo lại từ đầu thì tự xóa CSDL cũ trong SSMS trước. Từ 12/12 bỏ các file `Patch_*.sql`; CSDL cũ thì tạo lại bằng `FurnitureShop.sql` + `SeedData.sql` (mất dữ liệu thử cũ). **Không commit bản SQL xuất từ CSDL có dữ liệu thật** (repo public).
 
 ---
 
 ## 2. Nhật ký thay đổi
 
+### 10/12/2026 – F10 gắn không gian + sản phẩm vào bài, sửa /admin/spaces, trình soạn bài (Huy, đứng tên Vy)
+- **Làm từ 09/12, chạy thật 10/12.** Kế hoạch: `docs/plans/f10-post-links.md` (mục 0.1.1 số 2, đã ✅) và `docs/plans/fix-spaces-post-editor.md`. Không đổi CSDL (dùng `posts.space_id`, `post_products` có sẵn).
+- **Kiểm thử (Playwright, chạy ngày 10/12 trên GlassFish `http://localhost:8080/furniture`; không phải trưởng nhóm tự bấm):** đạt 18/18 kịch bản mục 8 của `f10-post-links` và 29/29 kịch bản mục 8 của `fix-spaces-post-editor`. Thử XSS qua `fmt:param` (tên sản phẩm, vùng giao, banner, thương hiệu có `&`, không gian, tiêu đề bài, họ tên khách / nhân viên dạng `XSS a"><b>x`): hộp xác nhận và trang hiện nguyên chữ, không sinh thẻ HTML.
+- **Giới hạn lần kiểm thử:** dán từ Word chỉ mô phỏng sự kiện paste (chưa dán Word thật); dán ảnh chụp màn hình mô phỏng bằng file PNG; HEIC là file header giả; mã giảm giá và username không thử được XSS vì validation chặn ký tự; sự kiện và showroom chưa thử riêng. Ảnh test: JPG / PNG / BMP / AVIF thật (Pillow), SVG có script, HEIC giả, `.jpg` giả.
+- **Gắn không gian + sản phẩm:** form `/admin/posts` có ô không gian (nhóm 3 nhóm, được để trống) và tối đa 8 sản phẩm (gõ tìm, bấm thành thẻ, nút × để bỏ). Sản phẩm đã gắn nhưng nay ẩn có nhãn *Đang ẩn với khách*, vẫn giữ liên kết và không báo lỗi khi lưu. `PostService.apply` kiểm không gian, số lượng và sản phẩm còn bán (`ProductCatalog.findVisible`, mới).
+- **Trang khách:** `/posts/{slug}` có nhãn không gian và khối *Sản phẩm trong bài* (thẻ sản phẩm dùng chung, xếp A–Z). `/posts?spaceId=` lọc bài; nút lọc chỉ hiện không gian có bài đã đăng.
+- **Sửa `/admin/spaces`:** lưu xong quay về đúng dòng vừa lưu (tô sáng, cuộn tới); sửa nhãn ô ảnh (trước dùng nhầm khóa của showroom); thêm ô tải ảnh từ máy, giữ ô dán link; xóa không gian thì xóa file ảnh đã tải; không gian đang có bài dùng thì bị chặn (`CategoryService.deleteSpace`, dùng `error.catalog.inUse`).
+- **`UploadService`:** nhận thêm AVIF và BMP (kiểm theo byte đầu file); từ chối SVG (`error.upload.svg`) và HEIC / HEIF (`error.upload.heic`).
+- **Trình soạn bài:** ô *Nội dung* thành Quill 2.0.3 tự host (`assets/vendor/quill/`), nút tải ảnh qua `POST /admin/posts/upload-image`, gửi HTML đã lọc.
+- **Menu Không gian (trang khách):** nút *Không gian* trên header máy tính và điện thoại thành menu xổ 3 nhóm, link `/products?spaceId=`, chỉ hiện không gian có sản phẩm khách thấy. `ShopNavFilter` nạp menu và cache 60 giây. Ô *Không gian văn phòng* ở trang chủ thành link thật.
+- **Lọc HTML ở cả 2 đầu:** `HtmlUtil.clean` lúc lưu (`PostService.apply`) và lúc hiển thị (`PostServlet`; `AdminPostServlet` khi mở form sửa).
+- **Escape `fmt:param`:** 19 JSP (18 file + `admin/posts/list.jsp` làm trước), 34 chỗ bọc `fn:escapeXml` cho tham số là chữ người dùng nhập. Số, ngày, enum giữ nguyên.
+- **File mới:** `web/filter/ShopNavFilter.java`; `assets/js/post-form.js`, `assets/js/post-editor.js`, `assets/css/post-editor.css`, `assets/vendor/quill/` (Quill 2.0.3 gồm `quill.js`, `quill.snow.css`, LICENSE).
+- **File sửa (EJB):** `ProductCatalog`, `ProductCatalogLocal` (thêm `findVisible`, EDIT @vy); `ProductService` (hằng `PUBLIC` đổi thành package-private, EDIT3 @vy); `CategoryService`, `CategoryServiceLocal` (`listShopSpaces` EDIT @huy; chặn xóa không gian đang dùng EDIT2 @vy); `PostService`, `PostServiceLocal`, `Post` (named query), `PostForm`; `UploadService`, `HtmlUtil` (không có khối EDIT, xem hạn chế).
+- **File sửa (Web):** `PostServlet`, `AdminPostServlet` (EDIT @vy); `AdminCategoryServlet` (EDIT @huy, chặn xóa không gian); `admin/posts/form.jsp`, `admin/posts/list.jsp`, `admin/banners/list.jsp`; `admin/spaces/list.jsp`, `home.jsp`, `common/site-header.jspf`; `post/list.jsp`, `post/view.jsp`; `assets/css/admin.css`, `home.css`.
+- **File người khác đã sửa để escape `fmt:param` (báo người phụ trách):**
+  - Nhật: `account/order-view.jsp`, `account/rental-view.jsp`, `admin/coupons/list.jsp`, `admin/rentals/items.jsp`, `admin/shipping/list.jsp`.
+  - Đăng: `admin/categories/_rowActions.jspf`, `admin/events/list.jsp`, `admin/products/list.jsp`, `admin/receipts/view.jsp`, `event/wheel.jsp`. `admin/products/form.jsp` có ghi chú 10/12 (@huy), Đăng nên rà lại.
+  - Vy (giữ header): `admin/banners/list.jsp`, `admin/posts/form.jsp`, `admin/posts/list.jsp`.
+  - Huy: `account/appointments.jsp`, `admin/appointments/view.jsp`, `admin/dashboard.jsp`, `admin/showrooms/list.jsp`, `admin/users/list.jsp`, `appointment/new.jsp`.
+- **i18n:** còn 1660 khóa mỗi file, 2 file khớp nhau (kiểm 10/12). Không ghi riêng số khóa thêm trong đợt này.
+- **CSDL:** từ 10/12 các file patch cũ đã gộp và không còn trong thư mục `database/`. Từ 12/12 tách thành 2 file: `FurnitureShop.sql` (chỉ cấu trúc 41 bảng, tự dừng nếu CSDL đã tồn tại, không tự xóa) rồi `SeedData.sql` (dữ liệu mẫu, 3 tài khoản Admin/Staff/User, không có dữ liệu cá nhân thật). Không commit bản SQL xuất có dữ liệu thật.
+- **Dữ liệu TEST còn trong CSDL (nhóm tự xóa):** 5 sản phẩm `HIDDEN` id 63–67, tên bắt đầu `TEST-10/12` hoặc `XSS a"><b>x TEST-10/12` (biến thể SKU `TEST-1012-...`; sản phẩm 63 có 2 ảnh). Ảnh mồ côi còn trong `C:\Users\<tên>\homenest-uploads\posts` và `products` (xóa tay, chưa có chức năng dọn; xem mục 0.1.2).
+- **Ghi chú header:** file đứng tên Vy (`HtmlUtil`, `UploadService`, bài viết...) sửa mà không thêm khối EDIT, theo quyết định của trưởng nhóm (người code thực tế là Huy). Chi tiết việc còn lại xem mục 5.3 và 0.1.2.
+
+### 09/12/2026 – Chốt thứ tự ưu tiên (Huy)
+- Thêm **mục 0.1**: làm hết chức năng F1–F12 + Thu cũ đổi mới trước (8 việc ở 0.1.1, xếp dễ → khó), việc phụ và chức năng ngoài đặc tả ghi ở 0.1.2, làm sau.
+
 ### 09/12/2026 – Ghép F5, F6, F7 + cho thuê của Nhật vào main (Huy)
 - Bản của Nhật làm trên đúng `main` mới nhất (`39ea880`, đã có vòng quay của Đăng): không file nào của `main` bị mất hay sửa đè; 51 file mới, 25 file sửa chủ yếu là thêm dòng. Ghép nguyên phần của Nhật.
 - 2 file i18n khớp nhau (1615 khóa mỗi file, không trùng); không ghi cứng khóa VNPAY.
-- **Cả nhóm chạy `database/Patch_0812_MuaHang_ThueNoiThat.sql`** rồi Clean and Build (tổng 41 bảng).
+- **Cả nhóm chạy `database/Patch_0812_MuaHang_ThueNoiThat.sql`** rồi Clean and Build (tổng 41 bảng). *(10/12: đã gộp vào `FurnitureShop.sql`.)*
 - Còn chờ nhóm chốt: giữ chức năng cho thuê (ngoài 12 chức năng); khách chưa đăng nhập không đặt hàng được (sửa câu chữ trang đăng nhập).
 
 ### 08/12/2026 tối – Cho thuê nội thất phía khách (Claude, phần của Nhật)
@@ -181,17 +257,17 @@
 - **Sửa sau khi chạy thật:** nhập mã giảm giá sai ở trang thanh toán ra lỗi 500 (lỗi `BusinessException` của `CouponService` làm hỏng transaction của `summarize`) → `summarize` chạy `SUPPORTS`; nút *Áp dụng* không gửi token CSRF lên URL; chi tiết đơn hiện ghi chú và chữ *Miễn phí*.
 
 ### 08/12/2026 – F5, F6, F7 khu quản trị + cho thuê nội thất (Claude, phần của Nhật)
-- **Bắt buộc chạy CSDL:** CSDL đang có chạy `database/Patch_0812_MuaHang_ThueNoiThat.sql` (chạy lại nhiều lần được). Tạo mới: `FurnitureShop.sql` → `SeedData_F2_F4.sql` → `SanPhamMau_2.sql` → patch này (để có giá thuê mẫu). Tổng 41 bảng.
+- **Bắt buộc chạy CSDL:** CSDL đang có chạy `database/Patch_0812_MuaHang_ThueNoiThat.sql` (chạy lại nhiều lần được). Tạo mới: `FurnitureShop.sql` → `SeedData_F2_F4.sql` → `SanPhamMau_2.sql` → patch này (để có giá thuê mẫu). Tổng 41 bảng. *(10/12: đã gộp vào `FurnitureShop.sql`.)*
 - CSDL: `coupons.user_id` (mã cá nhân, `NULL` = dùng chung); `orders.return_reason`, `shipped_at`, `tracking_code` (+ CHECK); 4 vùng giao mẫu phủ 34 tỉnh (kho ở Cần Thơ); 3 bảng mới `rental_variants`, `rentals`, `rental_items`.
 - **F5** `/admin/coupons`: tab Đang dùng được / Sắp diễn ra / Hết hạn / Đã tắt, tìm, thêm, sửa, bật/tắt, xóa (mã đã dùng hoặc gắn vào vòng quay thì chỉ tắt). STAFF chỉ xem. `preview` / `apply` (khóa dòng coupon) / `release` chạy thật; mỗi khách 1 mã 1 lần; mã có chủ chỉ chủ dùng được. Chưa có `issuePersonal` cho vòng quay (chỉ cần tạo mã với ô *Chỉ dành cho khách*).
 - **F6** `/admin/orders`: danh sách theo trạng thái, chi tiết đơn, đổi trạng thái đúng vòng đời của đặc tả. Hủy cộng lại kho qua `ProductCatalog.adjustStock` và `CouponService.release`; giao xong đơn COD ghi 1 dòng `payments` SUCCESS; nhận hàng trả cộng kho + `REFUNDED`. Danh sách đang trống vì **chưa có giỏ hàng / đặt hàng phía khách**.
 - **F7** `/admin/shipping`: bảng phí theo vùng, cảnh báo tỉnh chưa có vùng; form tick 34 tỉnh (tick tỉnh của vùng khác thì chuyển sang). `ShippingService.quote` chạy thật.
 - **Cho thuê** `/admin/rentals`: nhân viên lập hợp đồng cho khách có tài khoản (tối đa 5 SKU, gộp SKU trùng, tự tính tiền thuê × tháng, cọc, phí giao theo vùng); vòng đời PENDING → CONFIRMED (giữ đồ, trừ `available_qty`) → RENTING (đã giao + thu tiền) → RETURNING → RETURNED (nhập phí hư hỏng, hoàn cọc, đồ về kho); hủy khi PENDING / CONFIRMED. Tab *Quá hạn* = đang thuê đã qua `end_date`. `/admin/rentals/items`: giá thuê / cọc / thuê tối thiểu / số món cho từng SKU (ADMIN sửa).
 - Menu Bán hàng: Mã giảm giá, Đơn hàng, Vận chuyển thành link thật; thêm *Cho thuê*. Thanh toán vẫn là nút mẫu.
-- File mới: `entity/Rental`, `RentalItem`, `RentalVariant`; `dto/CouponForm`, `ZoneForm`, `RentalForm`, `RentalVariantForm`; `service/RentalService(Local)`; `util/ShopUtil` (tìm khách theo tên đăng nhập / email, sinh mã `RT20261208-0001`, đếm theo trạng thái); `controller/admin/AdminCouponServlet`, `AdminShippingServlet`, `AdminOrderServlet`, `AdminRentalServlet`; JSP `admin/coupons/list|form`, `admin/shipping/list|form`, `admin/orders/list|view|_statusClass.jspf`, `admin/rentals/list|view|form|items|item-form`; `database/Patch_0812_MuaHang_ThueNoiThat.sql`.
+- File mới: `entity/Rental`, `RentalItem`, `RentalVariant`; `dto/CouponForm`, `ZoneForm`, `RentalForm`, `RentalVariantForm`; `service/RentalService(Local)`; `util/ShopUtil` (tìm khách theo tên đăng nhập / email, sinh mã `RT20261208-0001`, đếm theo trạng thái); `controller/admin/AdminCouponServlet`, `AdminShippingServlet`, `AdminOrderServlet`, `AdminRentalServlet`; JSP `admin/coupons/list|form`, `admin/shipping/list|form`, `admin/orders/list|view|_statusClass.jspf`, `admin/rentals/list|view|form|items|item-form`; `database/Patch_0812_MuaHang_ThueNoiThat.sql`. *(10/12: đã gộp vào `FurnitureShop.sql`.)*
 - File sửa: `entity/Coupon` (`user`, `getState()`), `entity/Order` (3 cột mới), `CouponService(Local)`, `ShippingService(Local)`, `OrderService(Local)` (hết bản khung, trừ `createFromQuote`), `persistence.xml` (+3 entity), `admin/_sidebar.jspf`, `FurnitureShop.sql`, 2 file i18n (+250 khóa `coupon.*`, `shipping.*`, `order.*`, `payment.*`, `rental.*`, `error.coupon|shipping|order|rental.*`, `nav.rentals`; 1492 khóa mỗi file, 2 file khớp).
 - Kiểm tra: biên dịch toàn bộ `furniture-ejb` + `furniture-web` bằng javac với Jakarta EE API; đối chiếu mọi khóa i18n dùng trong JSP / Java mới có trong cả 2 file.
-- **Chạy thật 08/12 chiều (NetBeans 32 + GlassFish 7.1.1 + SQL Server 2025, máy Nhật):** Clean and Build thành công; chạy patch (34 tỉnh, 41 bảng) + `SeedData_F2_F4.sql`. Mã giảm giá: thêm TEST10 (tự chữ HOA, chủ @User, đúng tab), nhập sai báo đúng 4 ô (mã trùng, khách không có, % > 100, kết thúc trước bắt đầu). Vận chuyển: chuyển Cà Mau qua lại 2 vùng. Cho thuê: lập RT20261208-0001 (2 Oslo + 1 Milano, 3 tháng: thuê 7.485.000, cọc 14.970.000, miễn phí giao), xác nhận → kho 1/3 và 2/3, giao, khách trả, nhận về với phí hư hỏng 1.000.000 → hoàn cọc 13.970.000, kho về 3/3; thuê 1 tháng báo lỗi thuê tối thiểu. Đơn hàng: trang mở đúng, chưa có đơn để thử đổi trạng thái.
+- **Chạy thật 08/12 chiều (NetBeans 32 + GlassFish 7.1.1 + SQL Server 2025, máy Nhật):** Clean and Build thành công; chạy patch (34 tỉnh, 41 bảng) + `SeedData_F2_F4.sql`. Mã giảm giá: thêm TEST10 (tự chữ HOA, chủ @User, đúng tab), nhập sai báo đúng 4 ô (mã trùng, khách không có, % > 100, kết thúc trước bắt đầu). Vận chuyển: chuyển Cà Mau qua lại 2 vùng. Cho thuê: lập RT20261208-0001 (2 Oslo + 1 Milano, 3 tháng: thuê 7.485.000, cọc 14.970.000, miễn phí giao), xác nhận → kho 1/3 và 2/3, giao, khách trả, nhận về với phí hư hỏng 1.000.000 → hoàn cọc 13.970.000, kho về 3/3; thuê 1 tháng báo lỗi thuê tối thiểu. Đơn hàng: trang mở đúng, chưa có đơn để thử đổi trạng thái. *(10/12: đã gộp vào `FurnitureShop.sql`.)*
 - **Sửa sau khi chạy thật:** `ShippingService.moveProvinces` – lệnh DELETE hàng loạt không cập nhật cache của EclipseLink nên vùng cũ vẫn hiện tỉnh vừa chuyển đi; thêm `getCache().evict(ShippingZone.class)`. `rentals/form.jsp`: nhãn ô số lượng thiếu khoảng trắng (`Số lượng1`).
 
 ### 07/12/2026 – Ghép vòng quay may mắn vào main (Huy)
@@ -200,7 +276,7 @@
 - Còn chờ F5: phần thưởng đang là mã dùng chung (`LUCKY5`...), người không quay vẫn gõ được mã. Khi F5 có `CouponService.issuePersonal` thì đổi sang phát mã cá nhân cho người trúng.
 
 ### 07/12/2026 – Sự kiện vòng quay may mắn (Nguyễn Văn Đăng)
-- **CSDL** (3 bảng mới, tổng 38): `events` (tên, mô tả, thời gian, bật/tắt), `event_prizes` (2–8 ô quà / sự kiện; `coupon_id` trỏ mã giảm giá có sẵn, `NULL` = ô "Chúc may mắn"; `weight` 1–1000 = tỉ lệ trúng tương đối; xóa theo sự kiện), `event_spins` (lượt quay; `UNIQUE (event_id, user_id)` = mỗi khách 1 lượt / sự kiện; chép `prize_label` để sửa ô quà không làm sai lịch sử). CSDL cũ: chạy **`database/Patch_0712_SuKien.sql`** (chạy lại nhiều lần không sao) – tạo 3 bảng + 5 mã mẫu `LUCKY5`, `LUCKY10`, `LUCKY200K`, `LUCKY500K`, `LUCKY1TR` (hạn 90 ngày từ lúc chạy) + 1 sự kiện mẫu đang chạy tới 31/01/2027 (6 ô, tổng tỉ lệ 100). Muốn thử quay lại: `DELETE FROM event_spins;`.
+- **CSDL** (3 bảng mới, tổng 38): `events` (tên, mô tả, thời gian, bật/tắt), `event_prizes` (2–8 ô quà / sự kiện; `coupon_id` trỏ mã giảm giá có sẵn, `NULL` = ô "Chúc may mắn"; `weight` 1–1000 = tỉ lệ trúng tương đối; xóa theo sự kiện), `event_spins` (lượt quay; `UNIQUE (event_id, user_id)` = mỗi khách 1 lượt / sự kiện; chép `prize_label` để sửa ô quà không làm sai lịch sử). CSDL cũ: chạy **`database/Patch_0712_SuKien.sql`** (chạy lại nhiều lần không sao) – tạo 3 bảng + 5 mã mẫu `LUCKY5`, `LUCKY10`, `LUCKY200K`, `LUCKY500K`, `LUCKY1TR` (hạn 90 ngày từ lúc chạy) + 1 sự kiện mẫu đang chạy tới 31/01/2027 (6 ô, tổng tỉ lệ 100). Muốn thử quay lại: `DELETE FROM event_spins;`. *(10/12: đã gộp vào `FurnitureShop.sql`.)*
 - **Quản trị `/admin/events`** (chỉ ADMIN, AuthFilter chặn STAFF; menu Bán hàng → Sự kiện vòng quay): danh sách (ô quà kèm mã và % trúng, số lượt quay, trạng thái dùng chung `banners.state.*`), thêm / sửa (8 dòng ô quà cố định, dòng trống bỏ qua; chữ trên ô để trống thì lấy mã), bật / tắt, xóa (chỉ khi chưa ai quay – `error.event.hasSpins`).
 - **Khách `/events`** (phải đăng nhập: thêm `/events`, `/events/*` vào `AuthFilter` như vùng `/account`; link *Vòng quay may mắn* trên header máy tính + điện thoại, *Phần thưởng của tôi* trong menu tài khoản): mỗi sự kiện đang chạy là 1 thẻ có vòng quay SVG; bấm Quay gửi `POST /events/spin` (JSON). **Server chọn ô trúng** (`SecureRandom` theo `weight`, bỏ ô có mã đã tắt / hết hạn / hết lượt), JS chỉ quay hình tới đúng ô rồi hiện mã + nút Chép mã. Bảng *Phần thưởng của tôi* liệt kê mọi lượt quay. Bấm 2 lần cùng lúc: lượt sau vướng `uq_es_event_user` → "Bạn đã quay sự kiện này rồi".
 - **Hiệu ứng** (bổ sung 07/12): đèn viền nháy (quay thì nháy nhanh, trúng thì sáng vàng), kim nảy + tiếng "tách" mỗi lần 1 ô qua đỉnh (đọc góc quay bằng `requestAnimationFrame`), ô trúng nhấp nháy, pháo giấy (canvas) + chuông khi trúng mã, nút Quay "thở", kết quả bật lên. Âm thanh tạo bằng Web Audio (không có file). Chỉ nhóm ô quà xoay, viền + đèn đứng yên; góc quay cộng dồn nên quay nhiều lần vẫn đúng chiều.
@@ -208,7 +284,7 @@
 - **ĐANG TEST – quay không giới hạn:** `EventServiceLocal.UNLIMITED_SPINS = true`. Lượt mới xóa rồi thay lượt cũ của khách trong sự kiện đó (vẫn giữ `uq_es_event_user`), trang hiện dải "Chế độ thử" và nút *Quay lại*. **Nộp bài / chạy thật: đổi thành `false`.** (+2 khóa i18n `event.again`, `event.testMode`.)
 - Mã trúng chỉ là mã giảm giá thường trong bảng `coupons`; áp mã khi đặt hàng là việc của F5 (`CouponService` vẫn là bản khung).
 - `TextUtil.parseDateTime` (mới, gom `parseTime` của `BannerService`).
-- File mới: `entity/Event`, `EventPrize`, `EventSpin`; `dto/EventForm`; `service/EventService(Local)`; `web/controller/EventServlet`, `admin/AdminEventServlet`; `views/event/wheel.jsp`, `views/admin/events/list.jsp`, `form.jsp`; `assets/js/lucky-wheel.js`, `assets/css/event.css`; `database/Patch_0712_SuKien.sql`. File sửa: `FurnitureShop.sql`, `persistence.xml`, `TextUtil`, `BannerService`, `AuthFilter`, `web.xml`, `admin/_sidebar.jspf`, `admin/_icons.jspf` (icon `i-gift`), `common/site-header.jspf`, 2 file i18n (+79 khóa `event.*`, `events.*`, `error.event.*`, `nav.events`; 1250 khóa mỗi file, 2 file khớp).
+- File mới: `entity/Event`, `EventPrize`, `EventSpin`; `dto/EventForm`; `service/EventService(Local)`; `web/controller/EventServlet`, `admin/AdminEventServlet`; `views/event/wheel.jsp`, `views/admin/events/list.jsp`, `form.jsp`; `assets/js/lucky-wheel.js`, `assets/css/event.css`; `database/Patch_0712_SuKien.sql`. File sửa: `FurnitureShop.sql`, `persistence.xml`, `TextUtil`, `BannerService`, `AuthFilter`, `web.xml`, `admin/_sidebar.jspf`, `admin/_icons.jspf` (icon `i-gift`), `common/site-header.jspf`, 2 file i18n (+79 khóa `event.*`, `events.*`, `error.event.*`, `nav.events`; 1250 khóa mỗi file, 2 file khớp). *(10/12: đã gộp vào `FurnitureShop.sql`.)*
 
 ### 04/12/2026 – Thiết kế phòng 3D cho khách (Claude)
 - **Trang mới `/room-planner`** (không cần đăng nhập, mục *Thiết kế phòng 3D* trên header máy tính + điện thoại):
@@ -226,15 +302,15 @@
 - File sửa: `common/site-header.jspf` (thêm 2 link). i18n: thêm 49 khóa `planner.*` (cuối 2 file; buổi chiều thêm `planner.elevation|elevationHint|raised|noFit|tooTall|overlap|corners|addCorner|delCorner|cornerHint|pickCorner`, sửa `planner.planHint|roomHint|viewHint|apply`), còn 1171 khóa mỗi file, 2 file khớp.
 
 #### Ghi chú gộp code cho 2 mục ngày 04/12 của Claude
-- **Bắt buộc chạy CSDL:** CSDL đang có chạy `database/Patch_0412_KichThuoc.sql` (chạy lại nhiều lần được). Tạo mới thì chạy `FurnitureShop.sql` → `SeedData_F2_F4.sql` → `SanPhamMau_2.sql` như cũ. Chưa chạy patch thì JPA báo lỗi `Invalid column name 'length_cm'`.
+- **Bắt buộc chạy CSDL:** CSDL đang có chạy `database/Patch_0412_KichThuoc.sql` (chạy lại nhiều lần được). Tạo mới thì chạy `FurnitureShop.sql` → `SeedData_F2_F4.sql` → `SanPhamMau_2.sql` như cũ. Chưa chạy patch thì JPA báo lỗi `Invalid column name 'length_cm'`. *(10/12: đã gộp vào `FurnitureShop.sql`.)*
 - Ai đang sửa `ProductVariant`, `VariantForm`, `ProductService.saveVariant`, form biến thể (`admin/products/form.jsp`) hoặc `AdminCategoryServlet` / `admin/categories/list.jsp` cần gộp tay: cột `dimensions` không còn (getter `getDimensions()` vẫn có, chỉ đọc); link quản trị `?type=...&id=` đổi thành `/admin/brands?id=`, `/admin/spaces?id=`.
 - Quy ước kích thước: số 1 = dài (cạnh trước, trái-phải), số 2 = ngang (chiều sâu), số 3 = cao. Đồ tròn nhập đường kính vào cả dài và ngang.
 - Cần bổ sung chiều cao cho biến thể mẫu còn trống (giường Luna, bàn Flex, đèn Bell, ghế Ergo) thì khối 3D mới đúng.
-- File đã đổi (cả 2 mục): `database/FurnitureShop.sql`, `SeedData_F2_F4.sql`, `SanPhamMau_2.sql`, `Patch_0412_KichThuoc.sql` (mới); `ProductVariant`, `VariantForm`, `ProductService`; `AdminCategoryServlet`, `AdminProductServlet`, `RoomPlannerServlet` (mới); JSP `admin/_sidebar.jspf`, `admin/_icons.jspf`, `admin/categories/list.jsp`, `admin/categories/_rowActions.jspf`, `admin/brands/list.jsp` (mới), `admin/spaces/list.jsp` (mới), `admin/products/form.jsp`, `admin/products/list.jsp`, `product/detail.jsp`, `common/site-header.jspf`, `planner/room.jsp` (mới); `room-planner.js`, `room-planner.css` (mới); 2 file i18n; `CLAUDE.md`.
+- File đã đổi (cả 2 mục): `database/FurnitureShop.sql`, `SeedData_F2_F4.sql`, `SanPhamMau_2.sql`, `Patch_0412_KichThuoc.sql` (mới); `ProductVariant`, `VariantForm`, `ProductService`; `AdminCategoryServlet`, `AdminProductServlet`, `RoomPlannerServlet` (mới); JSP `admin/_sidebar.jspf`, `admin/_icons.jspf`, `admin/categories/list.jsp`, `admin/categories/_rowActions.jspf`, `admin/brands/list.jsp` (mới), `admin/spaces/list.jsp` (mới), `admin/products/form.jsp`, `admin/products/list.jsp`, `product/detail.jsp`, `common/site-header.jspf`, `planner/room.jsp` (mới); `room-planner.js`, `room-planner.css` (mới); 2 file i18n; `CLAUDE.md`. *(10/12: đã gộp vào `FurnitureShop.sql`.)*
 
 ### 04/12/2026 – Tách trang danh mục + kích thước 3 cột (Claude)
 - Trang quản trị "Danh mục & không gian" tách thành 3 trang: `/admin/categories` (danh mục 2 cấp), `/admin/brands`, `/admin/spaces`. Vẫn 1 servlet `AdminCategoryServlet` (3 `urlPatterns`, loại bản ghi suy ra từ đường dẫn, bỏ tham số `type`); JSP `admin/categories|brands|spaces/list.jsp`, dùng chung `categories/_rowActions.jspf` (servlet đặt `basePath`). Menu trái có 3 mục; thêm icon `i-tag`, `i-sofa`.
-- CSDL: `product_variants.dimensions` (chữ) tách thành `length_cm`, `width_cm`, `height_cm` (INT, cm, có thể NULL, ràng buộc 1–10000) cho không gian 3D. CSDL cũ chạy `database/Patch_0412_KichThuoc.sql` (tự đọc chuỗi cũ: `Ø80 x 45` -> 80/80/45, `Cao 190` -> chỉ cao). `FurnitureShop.sql`, `SeedData_F2_F4.sql`, `SanPhamMau_2.sql` đã đổi theo.
+- CSDL: `product_variants.dimensions` (chữ) tách thành `length_cm`, `width_cm`, `height_cm` (INT, cm, có thể NULL, ràng buộc 1–10000) cho không gian 3D. CSDL cũ chạy `database/Patch_0412_KichThuoc.sql` (tự đọc chuỗi cũ: `Ø80 x 45` -> 80/80/45, `Cao 190` -> chỉ cao). `FurnitureShop.sql`, `SeedData_F2_F4.sql`, `SanPhamMau_2.sql` đã đổi theo. *(10/12: đã gộp vào `FurnitureShop.sql`.)*
 - Code: `ProductVariant` có 3 trường mới, `getDimensions()` ghép lại chuỗi "200 x 90 x 85 cm" nên JSP cũ vẫn chạy; `VariantForm` + form biến thể có 3 ô số; `ProductService.sizeCm` kiểm tra từng ô (lỗi `error.variant.size`). Trang chi tiết có thêm `data-length|width|height` trên mỗi biến thể để làm 3D.
 - i18n: bỏ `nav.categoriesSpaces`, `catalog.admin.intro`; thêm `catalog.brands.title`, `catalog.spaces.title`, `product.variant.length|width|height`, `error.variant.size`. Còn 1122 khóa mỗi file, 2 file khớp.
 
@@ -243,14 +319,14 @@
 - **Bỏ code trùng:** xóa `web/util/UploadUtil` và `UploadServlet` của Đăng, dùng `UploadService` + `UploadServlet` chung. `AdminProductServlet` lưu từng ảnh qua `uploadService.save`, lỗi gắn ảnh thì xóa file vừa lưu; `@MultipartConfig` bỏ giới hạn dung lượng (theo ghi chú mục 5). `ProductService.changeImage` xóa luôn file ảnh đã tải lên khi xóa ảnh.
 - `CatalogUtil`: bỏ `slugify`, `isImageUrl`, `MAX_URL` (trùng `TextUtil.slugify`, `TextUtil.isSafeUrl`). `CategoryService`, `ProductService` gọi `TextUtil.isSafeUrl(url, true)`.
 - i18n: thêm 271 khóa của Đăng, bỏ 3 khóa `error.upload.type|tooLarge|failed` bị trùng (giữ câu của main), giữ `error.upload.empty`. Còn 1118 khóa mỗi file (đã bỏ 4 khóa thẻ mẫu trang chủ), 2 file khớp.
-- CSDL: `Patch_0212.sql` nâng CSDL tạo trước 02/12 (cột `warranty_months`, bảng F11, F12); sửa ngày giờ thiếu giây trong `SeedData_F2_F4.sql` (lỗi 241); thêm `SanPhamMau_2.sql` (2 sản phẩm thử nhanh, không trùng seed).
+- CSDL: `Patch_0212.sql` nâng CSDL tạo trước 02/12 (cột `warranty_months`, bảng F11, F12); sửa ngày giờ thiếu giây trong `SeedData_F2_F4.sql` (lỗi 241); thêm `SanPhamMau_2.sql` (2 sản phẩm thử nhanh, không trùng seed). *(10/12: đã gộp vào `FurnitureShop.sql`.)*
 - Trang chủ: thẻ sản phẩm và ô danh mục mẫu trỏ về `/products` thay vì báo "đang phát triển".
 - Không đưa vào: tài khoản CSDL thật trong `glassfish-resources.example.xml`, thư mục `target/`, `Claude outputs/`.
 
 ### 03/12/2026 – Tải ảnh từ máy + Hàng mới về (Nguyễn Văn Đăng)
 - Thêm ảnh sản phẩm bằng cách tải nhiều file từ máy (lưu ngoài WAR, phục vụ qua `/uploads/*`).
 - `HomeServlet` + `home.jsp` (@nvdang): khối Hàng mới về lấy 4 sản phẩm mới nhất từ `ProductService.browse`; CSDL trống thì giữ thẻ mẫu. Link Tất cả sản phẩm / Xem tất cả trỏ về `/products`.
-- Dữ liệu mẫu F2–F4: `database/SeedData_F2_F4.sql` (chạy sau `FurnitureShop.sql`).
+- Dữ liệu mẫu F2–F4: `database/SeedData_F2_F4.sql` (chạy sau `FurnitureShop.sql`). *(10/12: đã gộp vào `FurnitureShop.sql`.)*
 
 ### 03/12/2026 – F2 trang khách + sửa lỗi 500 (Nguyễn Văn Đăng)
 - **Lỗi 500 ở `/admin/products`:** lại là `Set.of(...).contains(null)` khi URL không có `?status=`. Thêm `CatalogUtil.isOneOf(set, value)` (kiểm null trước) và thay ở cả 4 service của Đăng.
@@ -476,7 +552,7 @@ Cách chạy, bật VNPAY, dữ liệu để thử: `README.md` mục 2.1, 2.3, 
 - **Cho thuê nằm ngoài 12 chức năng của đặc tả:** cả nhóm cần đồng ý giữ lại và ghi vào báo cáo.
 - Dữ liệu mẫu: sofa Milano có 2 phiên bản cùng tên *Kem · Da PU* (khác SKU) nên `/rentals` hiện 2 dòng giống nhau. Sửa tên 1 phiên bản ở trang quản trị Sản phẩm.
 
-**Việc với nhóm:** đã gộp vào `main` (09/12). Cả nhóm chạy `Patch_0812_MuaHang_ThueNoiThat.sql`; báo Đăng mục 2 và 4 ở bảng trên.
+**Việc với nhóm:** đã gộp vào `main` (09/12). Cả nhóm chạy `Patch_0812_MuaHang_ThueNoiThat.sql`; báo Đăng mục 2 và 4 ở bảng trên. *(10/12: đã gộp vào `FurnitureShop.sql`.)*
 
 ### 5.2 Hàm F5, F6, F7 cho nhóm khác gọi (`@Local`)
 
@@ -495,6 +571,8 @@ File chính: `service/CouponService`, `ShippingService`, `CartService`, `OrderSe
 ### 5.3 Bẫy kỹ thuật đã gặp (đọc trước khi sửa code)
 
 - **`BusinessException` có `rollback = true`.** EJB gọi EJB khác mà bên kia ném lỗi thì transaction bị đánh dấu hủy, kể cả khi bên gọi đã `catch`. Hàm chỉ đọc mà cần bắt lỗi để hiện lên trang (ví dụ `OrderService.summarize`, `RentalService.preview`) phải đặt `@TransactionAttribute(TransactionAttributeType.SUPPORTS)`, nếu không trang báo lỗi 500.
+- **Nội dung HTML người dùng soạn (bài viết...) phải lọc ở cả 2 đầu:** `HtmlUtil.clean` lúc lưu (`PostService`) và lúc hiển thị (`PostServlet`, form sửa bài trong `AdminPostServlet`). Lý do: dữ liệu có thể bị chèn thẳng vào CSDL, và Quill 2.0.3 (bản mới nhất) vẫn thuộc advisory XSS GHSA-v3m3-f69x-jf25, chưa có bản vá. In HTML thô (`${body}`) chỉ với chuỗi đã qua `HtmlUtil.clean`; chữ thường in bằng `<c:out>`.
+- **`<fmt:message>` không tự thoát ký tự cho `<fmt:param>`.** Tham số là chữ người dùng / nhân viên nhập (tên, tiêu đề, mã, email, username, ghi chú...) phải viết `<fmt:param value="${fn:escapeXml(x.name)}"/>` (hoặc `<fmt:param><c:out value="${...}"/></fmt:param>`); số, ngày, enum thì giữ nguyên. Không bọc thì chữ có `"` hoặc `<` phá thuộc tính HTML (`aria-label`, `data-confirm`), gây XSS. Đã rà toàn bộ `views/` ngày 10/12.
 - **Xóa / sửa hàng loạt bằng JPQL không cập nhật cache của EclipseLink.** Sau `DELETE` / `UPDATE` hàng loạt gọi `em.getEntityManagerFactory().getCache().evict(TenEntity.class)` (xem `ShippingService.moveProvinces`).
 - **Nút tính lại (GET) nằm trong form POST** thì token `_csrf` bị đưa lên URL. `checkout.js`, `rental.js` tắt ô `_csrf` trước khi gửi GET.
 - **So sánh `BigDecimal` trong EL** bằng `== 0` sai khi số có phần thập phân (`0.00`). Dùng `${x.signum() == 0}`.
@@ -513,8 +591,10 @@ File chính: `service/CouponService`, `ShippingService`, `CartService`, `OrderSe
 - Khoảng 20 dòng trong code F2–F4 còn dài hơn 80 ký tự (chuẩn CUSC), Đăng nên sửa khi làm tiếp.
 - **Thiết kế phòng 3D:** chỉ lưu 1 phòng trên mỗi trình duyệt, chưa lưu vào tài khoản, chưa xuất / chia sẻ được; chưa có cửa đi / cửa sổ; chưa có trọng lực (đồ nâng lên vẫn lơ lửng, không tự rơi xuống mặt đồ bên dưới khi kéo ra chỗ trống); va chạm kiểm theo khối hộp nên đồ có chân / gầm (bàn, ghế) cũng không cho đồ khác lọt vào gầm; khối 3D là hộp chữ nhật (đồ tròn cũng là hộp). Khung 3D dùng CSS 3D nên hơn khoảng 100 món sẽ chậm. Chưa có nút "Đặt thử trong phòng 3D" ở trang chi tiết sản phẩm (đã có sẵn `data-length|width|height` để làm).
 - **Mật khẩu `sa` cũ (`123456`) vẫn nằm trong lịch sử Git** của repo public. Cần đổi mật khẩu `sa` trên SQL Server.
-- **F10 bài viết chưa gắn không gian và sản phẩm** (`posts.space_id`, `post_products`): F2 đã vào main: cần Đăng công bố hàm đọc danh sách không gian / sản phẩm trong `ProductCatalog` (hoặc dùng `CategoryServiceLocal`). Không truy vấn thẳng bảng của Đăng.
-- **Ảnh trong nội dung bài** chỉ chèn được bằng link (`<img src="https://...">` hoặc `/uploads/...`); chưa có nút tải ảnh ngay trong ô soạn bài.
+- **Trình soạn bài viết (Quill 2.0.3, tự host `assets/vendor/quill/`):** advisory GHSA-v3m3-f69x-jf25 (XSS ở phần xuất HTML) chưa có bản vá, nên phòng thủ chính là `HtmlUtil.clean` ở server. Không hỗ trợ bảng (`<table>`): bài cũ có bảng được mở bằng ô HTML thường. Không có nút căn lề. Dán từ Word để lại thẻ `<p></p>` rỗng chỗ ảnh bị bỏ. Ảnh trong bài chèn bằng nút tải ảnh (`/admin/posts/upload-image`) hoặc link.
+- **`admin.js` tách `data-confirm` bằng dấu `|`:** tên chứa `|` làm hỏng tiêu đề hộp xác nhận (chưa sửa).
+- **`error.catalog.inUse` dùng chung:** xóa không gian đang có bài dùng hiện câu "đang được sản phẩm sử dụng", kể cả khi chỉ bài viết dùng. Ô *Không gian văn phòng* trên trang chủ dẫn tới không gian văn phòng đầu tiên A–Z (ví dụ Phòng họp), không phải cả nhóm.
+- **Dòng > 80 ký tự:** còn khoảng 4–8 dòng mỗi file Java liên quan F10, chưa phân biệt dòng cũ / mới.
 - **Ảnh tải lên** lưu ở `C:\Users\<tên>\homenest-uploads` (đổi bằng biến môi trường `HOMENEST_UPLOAD_DIR`), không nằm trong Git. Máy khác chạy project sẽ không có ảnh đã tải ở máy mình.
 - **Form có ảnh gửi multipart** nên token CSRF được gửi kèm trên URL (`?_csrf=`), vì `CsrfFilter` đọc tham số trước khi servlet nhận multipart. Không đặt giới hạn trong `@MultipartConfig` (vượt giới hạn thì lỗi 500 ở filter); `UploadService` tự chặn ảnh > 5 MB.
 - **Ghép code thành viên:** không chép đè cả thư mục; làm trên nhánh riêng và tạo Pull Request. Tồn kho chỉ đổi qua `ProductCatalog.adjustStock`. Code theo chuẩn CUSC (tab, dòng ≤ 80 ký tự, header MAIN, Javadoc).

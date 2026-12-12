@@ -1,0 +1,16 @@
+/* Trình soạn bài viết (Quill snow, F10). Chỉ nạp ở form bài viết. */
+.post-editor.ql-container { font-family: inherit; font-size: 15px; }
+.post-editor .ql-editor { min-height: 320px; line-height: 1.6; }
+.post-editor .ql-editor img { max-width: 100%; height: auto; }
+.ql-toolbar.ql-snow { border-radius: var(--r) var(--r) 0 0; border-color: #d3d7de; background: #fff; }
+.post-editor.ql-container.ql-snow { border-radius: 0 0 var(--r) var(--r); border-color: #d3d7de; background: #fff; }
+.post-editor.is-invalid.ql-container.ql-snow,
+.ql-toolbar.ql-snow:has(+ .post-editor.is-invalid) { border-color: var(--critical); }
+.editor-status { display: block; min-height: 18px; margin-top: 4px; font-size: 12px; color: var(--muted); }
+
+/* Chữ trong ô nhập link: Quill viết cứng tiếng Anh, đè bằng chữ theo ngôn ngữ trang */
+.post-editor.ql-snow .ql-tooltip::before { content: attr(data-visit); }
+.post-editor.ql-snow .ql-tooltip[data-mode=link]::before { content: attr(data-enter); }
+.post-editor.ql-snow .ql-tooltip a.ql-action::after { content: attr(data-edit); }
+.post-editor.ql-snow .ql-tooltip.ql-editing a.ql-action::after { content: attr(data-save); }
+.post-editor.ql-snow .ql-tooltip a.ql-remove::before { content: attr(data-remove); }

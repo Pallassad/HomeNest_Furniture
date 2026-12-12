@@ -1,5 +1,6 @@
 <%-- Quản lý sự kiện vòng quay may mắn (chỉ ADMIN). Trạng thái dùng chung khóa banners.state.*.
-     Sự kiện đã có người quay thì không xóa được (EventService.delete), chỉ tắt. --%>
+     Sự kiện đã có người quay thì không xóa được (EventService.delete), chỉ tắt.
+     10/12 (@huy): tên / mã người dùng nhập trong fmt:param bọc fn:escapeXml (chống XSS). --%>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -55,7 +56,7 @@
                                 <td class="num mono">${empty spinCounts[e.id] ? 0 : spinCounts[e.id]}</td>
                                 <td><span class="st ${state == 'LIVE' ? 'good' : (state == 'SCHEDULED' ? 'info' : 'warning')}"><fmt:message key="banners.state.${state}"/></span></td>
                                 <td class="act">
-                                    <button type="button" class="row-btn" data-pop="evMenu${e.id}" aria-label="<fmt:message key='events.admin.actionsFor'><fmt:param value='${e.title}'/></fmt:message>"><svg class="ic"><use href="#i-ellipsis"/></svg></button>
+                                    <button type="button" class="row-btn" data-pop="evMenu${e.id}" aria-label="<fmt:message key='events.admin.actionsFor'><fmt:param value='${fn:escapeXml(e.title)}'/></fmt:message>"><svg class="ic"><use href="#i-ellipsis"/></svg></button>
                                     <div class="pop" id="evMenu${e.id}">
                                         <a href="${ctx}/admin/events/edit?id=${e.id}"><svg class="ic"><use href="#i-pencil"/></svg><fmt:message key="events.admin.edit"/></a>
                                         <form action="${ctx}/admin/events/toggle" method="post">
@@ -68,7 +69,7 @@
                                             <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                             <input type="hidden" name="id" value="${e.id}">
                                             <button type="submit" class="danger"
-                                                    data-confirm="<fmt:message key='events.admin.confirmDelete.title'><fmt:param value='${e.title}'/></fmt:message>|<fmt:message key='events.admin.confirmDelete.msg'/>"
+                                                    data-confirm="<fmt:message key='events.admin.confirmDelete.title'><fmt:param value='${fn:escapeXml(e.title)}'/></fmt:message>|<fmt:message key='events.admin.confirmDelete.msg'/>"
                                                     data-confirm-ok="<fmt:message key='events.admin.delete'/>">
                                                 <svg class="ic"><use href="#i-x"/></svg><fmt:message key="events.admin.delete"/>
                                             </button>

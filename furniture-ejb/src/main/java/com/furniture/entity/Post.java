@@ -10,6 +10,11 @@
 //  Edit date		:	03/12/2026
 //  Content			:	Them truy van, hang trang thai, ham hien thi (F10)
 //  ChangedSign		:	@vy
+//---------------------------- EDIT2 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	09/12/2026
+//  Content			:	Them truy van san pham gan va khong gian co bai (F10)
+//  ChangedSign		:	@vy
 
 package com.furniture.entity;
 
@@ -35,8 +40,12 @@ import java.util.Set;
 		query = "SELECT p FROM Post p JOIN FETCH p.author"
 				+ " WHERE p.status = 'PUBLISHED'"
 				+ " ORDER BY p.publishedAt DESC, p.id DESC"),
-	@NamedQuery(name = "Post.countPublished",
-		query = "SELECT COUNT(p) FROM Post p WHERE p.status = 'PUBLISHED'"),
+	@NamedQuery(name = "Post.productIds",
+		query = "SELECT pr.id FROM Post p JOIN p.products pr"
+				+ " WHERE p.id = :id"),
+	@NamedQuery(name = "Post.publishedSpaceIds",
+		query = "SELECT DISTINCT p.space.id FROM Post p"
+				+ " WHERE p.status = 'PUBLISHED' AND p.space IS NOT NULL"),
 	@NamedQuery(name = "Post.findPublishedBySlug",
 		query = "SELECT p FROM Post p JOIN FETCH p.author"
 				+ " WHERE p.slug = :slug AND p.status = 'PUBLISHED'"),

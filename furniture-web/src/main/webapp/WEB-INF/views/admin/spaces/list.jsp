@@ -1,5 +1,6 @@
 <%-- Không gian (F2 – Nguyễn Văn Đăng). 04/12 (Claude): tách thành trang riêng /admin/spaces.
-     Bấm Sửa thì form chuyển sang chế độ sửa (?id=). Xóa chỉ ADMIN; không gian đang dùng thì báo lỗi. --%>
+     Bấm Sửa thì form chuyển sang chế độ sửa (?id=). Xóa chỉ ADMIN; không gian đang dùng thì báo lỗi.
+     10/12 (@huy): tải ảnh từ máy, tô sáng dòng vừa lưu (?saved=), sửa nhãn ô ảnh. --%>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -32,7 +33,7 @@
                         <thead><tr><th><fmt:message key="catalog.name"/></th><th><fmt:message key="catalog.group"/></th><th>Slug</th><th class="act"></th></tr></thead>
                         <tbody>
                         <c:forEach var="s" items="${spaces}">
-                            <tr>
+                            <tr id="space-${s.id}" class="${param.saved == s.id.toString() ? 'is-saved' : ''}">
                                 <td><div class="who-cell"><c:if test="${not empty s.imageUrl}"><img class="thumb img" src="${fn:startsWith(s.imageUrl, '/') ? ctx : ''}<c:out value='${s.imageUrl}'/>" alt="" loading="lazy"></c:if><b><c:out value="${s.name}"/></b></div></td>
                                 <td><span class="tag"><fmt:message key="catalog.group.${s.spaceGroup}"/></span></td>
                                 <td class="mono muted"><c:out value="${s.slug}"/></td>
@@ -43,7 +44,7 @@
                         </tbody>
                     </table>
                 </div>
-                <form action="${ctx}${basePath}/save" method="post" novalidate>
+                <form action="${ctx}${basePath}/save?_csrf=${sessionScope.csrfToken}" method="post" enctype="multipart/form-data" novalidate>
                     <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                     <c:if test="${editing}"><input type="hidden" name="id" value="${editId}"></c:if>
                     <section class="set">
@@ -61,9 +62,18 @@
                                 </select>
                                 <span class="invalid-feedback"><c:out value="${fe.spaceGroup}"/></span>
                             </div>
+                            <c:if test="${not empty fv.imageUrl}">
+                                <div class="fld full"><img class="img-preview wide" src="${fn:startsWith(fv.imageUrl, '/') ? ctx : ''}<c:out value='${fv.imageUrl}'/>" alt=""></div>
+                            </c:if>
                             <div class="fld full">
-                                <label for="sImg"><fmt:message key="showroom.form.imageUrl"/></label>
-                                <input type="text" id="sImg" name="imageUrl" maxlength="500" placeholder="<fmt:message key='showroom.form.imagePlaceholder'/>" class="inp ${not empty fe.imageUrl ? 'is-invalid' : ''}" value="<c:out value='${fv.imageUrl}'/>">
+                                <label for="sFile"><fmt:message key="catalog.space.upload"/></label>
+                                <input type="file" id="sFile" name="imageFile" accept="image/*" class="inp ${not empty fe.imageFile ? 'is-invalid' : ''}">
+                                <span class="invalid-feedback"><c:out value="${fe.imageFile}"/></span>
+                                <span class="hint"><fmt:message key="upload.hint"/></span>
+                            </div>
+                            <div class="fld full">
+                                <label for="sImg"><fmt:message key="catalog.space.image"/></label>
+                                <input type="text" id="sImg" name="imageUrl" maxlength="500" placeholder="<fmt:message key='catalog.space.imagePlaceholder'/>" class="inp ${not empty fe.imageUrl ? 'is-invalid' : ''}" value="<c:out value='${fv.imageUrl}'/>">
                                 <span class="invalid-feedback"><c:out value="${fe.imageUrl}"/></span>
                             </div>
                         </div>

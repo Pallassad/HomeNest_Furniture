@@ -1,7 +1,8 @@
 <%-- Vòng quay may mắn (07/12). AuthFilter bắt đăng nhập. unlimited = EventServiceLocal.UNLIMITED_SPINS (đang test: quay thoải mái).
      Hiệu ứng (đèn viền, kim nảy, tiếng tách, pháo giấy) nằm trong lucky-wheel.js. Mỗi sự kiện đang chạy là 1 thẻ có vòng quay;
      lucky-wheel.js vẽ vòng quay (SVG) từ danh sách <li> ẩn, gửi POST /events/spin rồi quay tới đúng ô server chọn.
-     Chữ cho JS nằm ở data-* của #lw (giá trị không được chứa dấu "). --%>
+     Chữ cho JS nằm ở data-* của #lw (giá trị không được chứa dấu ").
+     10/12 (@huy): tên / mã người dùng nhập trong fmt:param bọc fn:escapeXml (chống XSS). --%>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -55,7 +56,7 @@
                             <c:choose>
                                 <c:when test="${empty done.coupon}"><b><fmt:message key="event.lost"/></b></c:when>
                                 <c:otherwise>
-                                    <b><fmt:message key="event.won"><fmt:param value="${done.prizeLabel}"/></fmt:message></b>
+                                    <b><fmt:message key="event.won"><fmt:param value="${fn:escapeXml(done.prizeLabel)}"/></fmt:message></b>
                                     <span class="grey small"><fmt:message key="event.yourCode"/></span>
                                     <span class="lw-code"><c:out value="${done.coupon.code}"/></span>
                                 </c:otherwise>

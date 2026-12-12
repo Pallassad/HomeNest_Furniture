@@ -102,4 +102,12 @@
         <extension>webp</extension>
         <mime-type>image/webp</mime-type>
     </mime-mapping>
+    <mime-mapping>
+        <extension>avif</extension>
+        <mime-type>image/avif</mime-type>
+    </mime-mapping>
+    <mime-mapping>
+        <extension>bmp</extension>
+        <mime-type>image/bmp</mime-type>
+    </mime-mapping>
 </web-app>

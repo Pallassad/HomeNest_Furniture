@@ -102,7 +102,7 @@
                                 <c:choose>
                                     <c:when test="${appt.started}">
                                         <button type="submit" class="btn pri"
-                                                data-confirm="<fmt:message key='appt.admin.confirmComplete.title'><fmt:param value='${appt.code}'/></fmt:message>|<fmt:message key='appt.admin.confirmComplete.msg'/>"
+                                                data-confirm="<fmt:message key='appt.admin.confirmComplete.title'><fmt:param value='${fn:escapeXml(appt.code)}'/></fmt:message>|<fmt:message key='appt.admin.confirmComplete.msg'/>"
                                                 data-confirm-ok="<fmt:message key='appt.admin.complete'/>"><svg class="ic"><use href="#i-check"/></svg><fmt:message key="appt.admin.complete"/></button>
                                     </c:when>
                                     <c:otherwise>
@@ -125,7 +125,7 @@
                                 </div>
                                 <span class="hint"><fmt:message key="${appt.status == 'CONFIRMED' ? 'appt.admin.rescheduleHintConfirmed' : 'appt.admin.rescheduleHint'}"/></span>
                                 <button type="submit" class="btn"
-                                        data-confirm="<fmt:message key='appt.admin.confirmReschedule.title'><fmt:param value='${appt.code}'/></fmt:message>|<fmt:message key='appt.admin.confirmReschedule.msg'/>"
+                                        data-confirm="<fmt:message key='appt.admin.confirmReschedule.title'><fmt:param value='${fn:escapeXml(appt.code)}'/></fmt:message>|<fmt:message key='appt.admin.confirmReschedule.msg'/>"
                                         data-confirm-ok="<fmt:message key='appt.rescheduleSubmit'/>"><svg class="ic"><use href="#i-calendar"/></svg><fmt:message key="appt.rescheduleSubmit"/></button>
                             </form>
                             <hr>
@@ -135,7 +135,7 @@
                                 <label for="reason"><fmt:message key="appt.cancelReasonLabel"/></label>
                                 <textarea id="reason" name="reason" class="inp" maxlength="500" required placeholder="<fmt:message key='appt.admin.reasonPlaceholder'/>"></textarea>
                                 <button type="submit" class="btn danger"
-                                        data-confirm="<fmt:message key='appt.admin.confirmCancel.title'><fmt:param value='${appt.code}'/></fmt:message>|<fmt:message key='appt.admin.confirmCancel.msg'/>"
+                                        data-confirm="<fmt:message key='appt.admin.confirmCancel.title'><fmt:param value='${fn:escapeXml(appt.code)}'/></fmt:message>|<fmt:message key='appt.admin.confirmCancel.msg'/>"
                                         data-confirm-ok="<fmt:message key='appt.cancelSubmit'/>"><svg class="ic"><use href="#i-x"/></svg><fmt:message key="appt.cancelSubmit"/></button>
                             </form>
                         </c:if>

@@ -1,5 +1,6 @@
 <%-- Danh sách mã giảm giá (F5 – Nguyễn Sĩ Minh Nhật). STAFF xem; thêm, sửa, bật/tắt, xóa chỉ ADMIN.
-     Mã đã được dùng hoặc gắn vào sự kiện thì EJB chỉ tắt, không xóa. --%>
+     Mã đã được dùng hoặc gắn vào sự kiện thì EJB chỉ tắt, không xóa.
+     10/12 (@huy): tên / mã người dùng nhập trong fmt:param bọc fn:escapeXml (chống XSS). --%>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -67,7 +68,7 @@
                                 <td>
                                     <b class="mono"><c:choose><c:when test="${isAdmin}"><a href="${ctx}/admin/coupons/edit?id=${c.id}"><c:out value="${c.code}"/></a></c:when><c:otherwise><c:out value="${c.code}"/></c:otherwise></c:choose></b>
                                     <c:if test="${not empty c.description}"><span class="inv-sub"><c:out value="${c.description}"/></span></c:if>
-                                    <c:if test="${not empty c.user}"><span class="inv-sub"><fmt:message key="coupon.ownerOnly"><fmt:param value="${c.user.username}"/></fmt:message></span></c:if>
+                                    <c:if test="${not empty c.user}"><span class="inv-sub"><fmt:message key="coupon.ownerOnly"><fmt:param value="${fn:escapeXml(c.user.username)}"/></fmt:message></span></c:if>
                                 </td>
                                 <td class="num">
                                     <c:choose>
@@ -82,7 +83,7 @@
                                 <td><span class="st ${state == 'RUNNING' ? 'good' : state == 'UPCOMING' ? 'info' : state == 'OFF' ? 'serious' : 'warning'}"><fmt:message key="coupon.state.${state}"/></span></td>
                                 <c:if test="${isAdmin}">
                                     <td class="act">
-                                        <button type="button" class="row-btn" data-pop="cMenu${c.id}" aria-label="<fmt:message key='users.actionsFor'><fmt:param value='${c.code}'/></fmt:message>"><svg class="ic"><use href="#i-ellipsis"/></svg></button>
+                                        <button type="button" class="row-btn" data-pop="cMenu${c.id}" aria-label="<fmt:message key='users.actionsFor'><fmt:param value='${fn:escapeXml(c.code)}'/></fmt:message>"><svg class="ic"><use href="#i-ellipsis"/></svg></button>
                                         <div class="pop" id="cMenu${c.id}">
                                             <a href="${ctx}/admin/coupons/edit?id=${c.id}"><svg class="ic"><use href="#i-pencil"/></svg><fmt:message key="product.admin.edit"/></a>
                                             <form action="${ctx}/admin/coupons/toggle" method="post">
@@ -95,7 +96,7 @@
                                                 <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                                 <input type="hidden" name="id" value="${c.id}">
                                                 <button type="submit" class="danger"
-                                                        data-confirm="<fmt:message key='coupon.confirmDelete.title'><fmt:param value='${c.code}'/></fmt:message>|<fmt:message key='coupon.confirmDelete.msg'/>"
+                                                        data-confirm="<fmt:message key='coupon.confirmDelete.title'><fmt:param value='${fn:escapeXml(c.code)}'/></fmt:message>|<fmt:message key='coupon.confirmDelete.msg'/>"
                                                         data-confirm-ok="<fmt:message key='catalog.delete'/>">
                                                     <svg class="ic"><use href="#i-x"/></svg><fmt:message key="catalog.delete"/>
                                                 </button>

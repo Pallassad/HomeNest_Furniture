@@ -81,7 +81,7 @@
                         <c:forEach var="u" items="${result.items}">
                             <c:set var="isMe" value="${u.id == sessionScope.currentUser.id}"/>
                             <tr class="${u.locked ? 'locked' : ''}">
-                                <td class="ck"><input type="checkbox" data-ck value="${u.id}" aria-label="<fmt:message key='users.selectRow'><fmt:param value='${u.username}'/></fmt:message>"></td>
+                                <td class="ck"><input type="checkbox" data-ck value="${u.id}" aria-label="<fmt:message key='users.selectRow'><fmt:param value='${fn:escapeXml(u.username)}'/></fmt:message>"></td>
                                 <td>
                                     <div class="who-cell">
                                         <div class="av avc${u.id % 7}"><c:out value="${u.initials}"/></div>
@@ -101,7 +101,7 @@
                                 <td class="muted"><c:choose><c:when test="${empty u.lastLoginAt}"><fmt:message key="user.neverSignedIn"/></c:when><c:otherwise><c:out value="${u.lastLoginAtText}"/></c:otherwise></c:choose></td>
                                 <td class="muted"><c:out value="${u.createdAtText}"/></td>
                                 <td class="act">
-                                    <button type="button" class="row-btn" data-pop="menu${u.id}" aria-label="<fmt:message key='users.actionsFor'><fmt:param value='${u.username}'/></fmt:message>"><svg class="ic"><use href="#i-ellipsis"/></svg></button>
+                                    <button type="button" class="row-btn" data-pop="menu${u.id}" aria-label="<fmt:message key='users.actionsFor'><fmt:param value='${fn:escapeXml(u.username)}'/></fmt:message>"><svg class="ic"><use href="#i-ellipsis"/></svg></button>
                                     <div class="pop" id="menu${u.id}">
                                         <a href="${ctx}/admin/users/edit?id=${u.id}"><svg class="ic"><use href="#i-pencil"/></svg><fmt:message key="users.editDetails"/></a>
                                         <button type="button" class="js-coming-soon" data-feature="<fmt:message key='users.sendPasswordResetEmail'/>"><svg class="ic"><use href="#i-mail"/></svg><fmt:message key="users.sendPasswordResetEmail"/></button>
@@ -112,7 +112,7 @@
                                                 <input type="hidden" name="back" value="<c:out value='${currentPath}'/>">
                                                 <c:set var="lockAct" value="${u.locked ? 'unlock' : 'lock'}"/>
                                                 <button type="submit"
-                                                        data-confirm="<fmt:message key='users.confirm.${lockAct}.title'><fmt:param value='${u.username}'/></fmt:message>|<fmt:message key='users.confirm.${lockAct}.msg'/>"
+                                                        data-confirm="<fmt:message key='users.confirm.${lockAct}.title'><fmt:param value='${fn:escapeXml(u.username)}'/></fmt:message>|<fmt:message key='users.confirm.${lockAct}.msg'/>"
                                                         data-confirm-ok="<fmt:message key='users.${lockAct}Account'/>">
                                                     <svg class="ic"><use href="#i-${u.locked ? 'lock-open' : 'lock'}"/></svg><fmt:message key="users.${lockAct}Account"/>
                                                 </button>
@@ -123,7 +123,7 @@
                                                 <input type="hidden" name="id" value="${u.id}">
                                                 <input type="hidden" name="back" value="<c:out value='${currentPath}'/>">
                                                 <button type="submit" class="danger"
-                                                        data-confirm="<fmt:message key='users.confirm.delete.title'><fmt:param value='${u.username}'/></fmt:message>|<fmt:message key='users.confirm.delete.msg'/>"
+                                                        data-confirm="<fmt:message key='users.confirm.delete.title'><fmt:param value='${fn:escapeXml(u.username)}'/></fmt:message>|<fmt:message key='users.confirm.delete.msg'/>"
                                                         data-confirm-ok="<fmt:message key='users.deletePermanently'/>">
                                                     <svg class="ic"><use href="#i-trash-2"/></svg><fmt:message key="users.delete"/>
                                                 </button>
