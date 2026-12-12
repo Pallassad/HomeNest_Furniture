@@ -112,7 +112,7 @@
                         </div>
                     </c:when>
                     <c:when test="${not empty accountEmail}">
-                        <p class="field full hint"><fmt:message key="appt.emailAccount"><fmt:param value="${accountEmail}"/></fmt:message></p>
+                        <p class="field full hint"><fmt:message key="appt.emailAccount"><fmt:param value="${fn:escapeXml(accountEmail)}"/></fmt:message></p>
                     </c:when>
                 </c:choose>
 

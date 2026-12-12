@@ -5,26 +5,36 @@
 //  Author			:	Nguyen Ngoc Tuong Vy
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	09/12/2026
+//  Content			:	Luu / doc khong gian va san pham gan vao bai (F10)
+//  ChangedSign		:	@vy
 
 package com.furniture.service;
 
 import com.furniture.dto.PageResult;
 import com.furniture.dto.PostForm;
 import com.furniture.entity.Post;
+import com.furniture.entity.Product;
+import com.furniture.entity.Space;
 import com.furniture.entity.User;
 import com.furniture.exception.BusinessException;
 import com.furniture.util.HtmlUtil;
 import com.furniture.util.TextUtil;
 
+import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -56,6 +66,12 @@ public class PostService implements PostServiceLocal {
 
 	@PersistenceContext(unitName = "FurniturePU")
 	private EntityManager em;
+
+	@EJB
+	private ProductCatalogLocal productCatalog;
+
+	@EJB
+	private CategoryServiceLocal categoryService;
 
 	// ===================== ĐỌC =====================
 
@@ -95,16 +111,64 @@ public class PostService implements PostServiceLocal {
 	/**
 	 * Bài đã đăng, mới đăng trước.
 	 * @author Nguyen Ngoc Tuong Vy
+	 * @param spaceId chỉ lấy bài của không gian này, null = tất cả
 	 * @param page trang cần lấy
 	 * @param size số bài mỗi trang
 	 * @return 1 trang kết quả
 	 */
 	@Override
-	public PageResult<Post> listPublished(int page, int size) {
+	public PageResult<Post> listPublished(Long spaceId, int page,
+			int size) {
+		String where = " WHERE p.status = 'PUBLISHED'"
+				+ (spaceId == null ? "" : " AND p.space.id = :space");
+		Map<String, Object> params = new HashMap<>();
+		if (spaceId != null) {
+			params.put("space", spaceId);
+		}
 		return PageResult.fetch(
-				em.createNamedQuery("Post.countPublished", Long.class),
-				em.createNamedQuery("Post.findPublished", Post.class),
-				Map.of(), page, size);
+				em.createQuery("SELECT COUNT(p) FROM Post p" + where,
+						Long.class),
+				em.createQuery("SELECT p FROM Post p JOIN FETCH p.author"
+						+ where + " ORDER BY p.publishedAt DESC, p.id DESC",
+						Post.class),
+				params, page, size);
+	}
+
+	/**
+	 * Mã các sản phẩm đã gắn vào bài.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @param postId mã bài
+	 * @return danh sách mã sản phẩm
+	 */
+	@Override
+	public List<Long> productIds(Long postId) {
+		return postId == null ? List.of()
+				: em.createNamedQuery("Post.productIds", Long.class)
+				.setParameter("id", postId).getResultList();
+	}
+
+	/**
+	 * Sản phẩm đã gắn mà khách đang xem được.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @param postId mã bài
+	 * @return danh sách sản phẩm
+	 */
+	@Override
+	public List<Product> visibleProducts(Long postId) {
+		return productCatalog.findVisible(productIds(postId));
+	}
+
+	/**
+	 * Các không gian đang có bài đã đăng.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @return danh sách không gian
+	 */
+	@Override
+	public List<Space> listPublishedSpaces() {
+		List<Long> ids = em.createNamedQuery("Post.publishedSpaceIds",
+				Long.class).getResultList();
+		return categoryService.listSpaces().stream()
+				.filter(s -> ids.contains(s.getId())).toList();
 	}
 
 	/**
@@ -287,8 +351,16 @@ public class PostService implements PostServiceLocal {
 			errors.put("status", "error.validation");
 		}
 
+		Set<Long> productIds = checkLinks(p, form, errors);
+
 		if (!errors.isEmpty()) {
 			throw new BusinessException(errors);
+		}
+		p.setSpace(form.getSpaceId() == null ? null
+				: em.getReference(Space.class, form.getSpaceId()));
+		p.getProducts().clear();
+		for (Long id : productIds) {
+			p.getProducts().add(em.getReference(Product.class, id));
 		}
 		p.setTitle(title);
 		p.setSlug(slug);
@@ -296,6 +368,42 @@ public class PostService implements PostServiceLocal {
 		p.setContent(content);
 		p.setThumbnail(form.getThumbnail());
 		setStatus(p, status);
+	}
+
+	/**
+	 * Kiểm tra không gian và danh sách sản phẩm gắn vào bài. Sản phẩm
+	 * đã gắn từ trước được giữ nguyên dù nay đang ẩn; chỉ sản phẩm mới
+	 * thêm phải là sản phẩm khách đang thấy.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @param p bài viết (id null khi thêm mới)
+	 * @param form dữ liệu form
+	 * @param errors nơi ghi lỗi theo ô
+	 * @return các mã sản phẩm đã bỏ trùng, bỏ null
+	 */
+	private Set<Long> checkLinks(Post p, PostForm form,
+			Map<String, String> errors) {
+		Set<Long> ids = new LinkedHashSet<>();
+
+		if (form.getProductIds() != null) {
+			form.getProductIds().stream().filter(Objects::nonNull)
+					.forEach(ids::add);
+		}
+		if (form.getSpaceId() != null && categoryService.find(Space.class,
+				form.getSpaceId()) == null) {
+			errors.put("spaceId", "error.post.spaceInvalid");
+		}
+		if (ids.size() > MAX_PRODUCTS) {
+			errors.put("productIds", "error.post.tooManyProducts");
+			return ids;
+		}
+		List<Long> old = productIds(p.getId());
+		Set<Long> fresh = new LinkedHashSet<>(ids);
+
+		fresh.removeAll(old);
+		if (productCatalog.findVisible(fresh).size() != fresh.size()) {
+			errors.put("productIds", "error.post.productInvalid");
+		}
+		return ids;
 	}
 
 	/**

@@ -18,11 +18,28 @@
 
     <%@ include file="/WEB-INF/views/common/flash.jspf" %>
 
+    <c:if test="${not empty spaces}">
+        <nav class="post-spaces" aria-label="<fmt:message key='posts.filterSpace'/>">
+            <a href="${ctx}/posts" aria-current="${empty spaceId ? 'page' : 'false'}"><fmt:message key="posts.allSpaces"/></a>
+            <c:forEach var="s" items="${spaces}">
+                <a href="${ctx}/posts?spaceId=${s.id}" aria-current="${spaceId == s.id ? 'page' : 'false'}"><c:out value="${s.name}"/></a>
+            </c:forEach>
+        </nav>
+    </c:if>
+
+    <c:url var="pagerUrl" value="/posts"><c:if test="${not empty spaceId}"><c:param name="spaceId" value="${spaceId}"/></c:if></c:url>
+    <c:set var="pagerSep" value="${empty spaceId ? '?' : '&amp;'}"/>
+
     <c:choose>
         <c:when test="${empty result.items}">
             <div class="acc-empty">
-                <b><fmt:message key="posts.empty"/></b>
-                <p class="grey"><fmt:message key="posts.emptyHint"/></p>
+                <c:choose>
+                    <c:when test="${not empty spaceId}"><b><fmt:message key="posts.emptySpace"/></b></c:when>
+                    <c:otherwise>
+                        <b><fmt:message key="posts.empty"/></b>
+                        <p class="grey"><fmt:message key="posts.emptyHint"/></p>
+                    </c:otherwise>
+                </c:choose>
             </div>
         </c:when>
         <c:otherwise>
@@ -34,9 +51,9 @@
 
             <c:if test="${result.totalPages > 1}">
                 <nav class="pub-pager" aria-label="<fmt:message key='users.pagination'/>">
-                    <c:if test="${result.hasPrev}"><a class="u" href="${ctx}/posts?page=${result.page - 1}"><fmt:message key="posts.newer"/></a></c:if>
+                    <c:if test="${result.hasPrev}"><a class="u" href="${pagerUrl}${pagerSep}page=${result.page - 1}"><fmt:message key="posts.newer"/></a></c:if>
                     <span class="grey"><fmt:message key="posts.pageOf"><fmt:param value="${result.page}"/><fmt:param value="${result.totalPages}"/></fmt:message></span>
-                    <c:if test="${result.hasNext}"><a class="u" href="${ctx}/posts?page=${result.page + 1}"><fmt:message key="posts.older"/></a></c:if>
+                    <c:if test="${result.hasNext}"><a class="u" href="${pagerUrl}${pagerSep}page=${result.page + 1}"><fmt:message key="posts.older"/></a></c:if>
                 </nav>
             </c:if>
         </c:otherwise>

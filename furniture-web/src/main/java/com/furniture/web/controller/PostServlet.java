@@ -5,11 +5,17 @@
 //  Author			:	Nguyen Ngoc Tuong Vy
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	09/12/2026
+//  Content			:	Loc bai theo khong gian, hien san pham trong bai (F10)
+//  ChangedSign		:	@vy
 
 package com.furniture.web.controller;
 
 import com.furniture.entity.Post;
 import com.furniture.service.PostServiceLocal;
+import com.furniture.util.HtmlUtil;
 import com.furniture.web.util.WebUtils;
 
 import jakarta.ejb.EJB;
@@ -30,7 +36,7 @@ import java.util.Set;
 /**
  * Trang bài viết cảm hứng cho khách (không cần đăng nhập).
  *
- *  GET /posts?page=     danh sách bài đã đăng
+ *  GET /posts?spaceId=&amp;page=  danh sách bài đã đăng, lọc không gian
  *  GET /posts/{slug}    đọc bài; mỗi phiên chỉ tính 1 lượt xem / bài
  * @author Nguyen Ngoc Tuong Vy
  */
@@ -57,7 +63,10 @@ public class PostServlet extends HttpServlet {
 			throws ServletException, IOException {
 		String path = WebUtils.action(req);
 		if ("/".equals(path)) {
-			req.setAttribute("result", postService.listPublished(
+			Long spaceId = WebUtils.parseLong(req.getParameter("spaceId"));
+			req.setAttribute("spaceId", spaceId);
+			req.setAttribute("spaces", postService.listPublishedSpaces());
+			req.setAttribute("result", postService.listPublished(spaceId,
 					WebUtils.parseInt(req.getParameter("page"), 1),
 					PAGE_SIZE));
 			req.getRequestDispatcher(LIST_VIEW).forward(req, resp);
@@ -76,8 +85,12 @@ public class PostServlet extends HttpServlet {
 				postService.latestPublished(RELATED + 1));
 		related.remove(post);
 		req.setAttribute("post", post);
-		req.setAttribute("body", withContext(post.getContent(),
-				req.getContextPath()));
+		req.setAttribute("products",
+				postService.visibleProducts(post.getId()));
+		// Lọc lại lúc hiển thị: phòng bài chèn thẳng vào CSDL (Quill 2.0.3
+		// vẫn thuộc GHSA-v3m3-f69x-jf25).
+		req.setAttribute("body", withContext(
+				HtmlUtil.clean(post.getContent()), req.getContextPath()));
 		req.setAttribute("related", related.size() > RELATED
 				? related.subList(0, RELATED) : related);
 		req.getRequestDispatcher(VIEW).forward(req, resp);

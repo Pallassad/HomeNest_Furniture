@@ -2,14 +2,25 @@
      03/12 (Đăng): Sản phẩm, Tìm kiếm trỏ về trang /products.
      04/12 (Claude): thêm mục Thiết kế phòng 3D (/room-planner).
      07/12 (Đăng): thêm mục Vòng quay may mắn (/events, phải đăng nhập).
-     08/12 (@nhat): thêm Thuê nội thất (/rentals) và Thuê nội thất của tôi. --%>
+     08/12 (@nhat): thêm Thuê nội thất (/rentals) và Thuê nội thất của tôi.
+     10/12 (@huy): mục Không gian thành menu xổ (navSpaces do ShopNavFilter nạp). --%>
 <div class="notice"><fmt:message key="header.notice"/>&#32;<b><fmt:message key="header.7DayReturns"/></b></div>
 
 <header class="header">
     <div class="wrap header-row">
         <nav class="nav" aria-label="<fmt:message key='header.mainCategories'/>">
             <a href="${ctx}/products"><fmt:message key="common.products"/></a>
-            <button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.spaces'/>"><fmt:message key="common.spaces"/></button>
+            <div class="dd" data-dd>
+                <button type="button" aria-haspopup="true" aria-expanded="false" data-dd-toggle><fmt:message key="common.spaces"/> &#9662;</button>
+                <div class="dd-menu dd-left">
+                    <c:forEach var="g" items="${navSpaces}">
+                        <span class="dd-group"><fmt:message key="catalog.group.${g.key}"/></span>
+                        <c:forEach var="sp" items="${g.value}"><a href="${ctx}/products?spaceId=${sp.id}"><c:out value="${sp.name}"/></a></c:forEach>
+                    </c:forEach>
+                    <c:if test="${not empty navSpaces}"><hr></c:if>
+                    <a href="${ctx}/products"><fmt:message key="header.spacesAll"/></a>
+                </div>
+            </div>
             <a href="${ctx}/posts"><fmt:message key="common.inspiration"/></a>
             <button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.businessQuotes'/>"><fmt:message key="header.business"/></button>
             <a href="${ctx}/showrooms"><fmt:message key="showroom.nav"/></a>
@@ -63,7 +74,15 @@
     <%-- Menu trên điện thoại --%>
     <nav class="mnav" id="mobileNav" aria-label="<fmt:message key='header.mobileMenu'/>">
         <a href="${ctx}/products"><fmt:message key="common.products"/></a>
-        <button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.spaces'/>"><fmt:message key="common.spaces"/></button>
+        <details class="mnav-sub">
+            <summary><fmt:message key="common.spaces"/></summary>
+            <c:forEach var="g" items="${navSpaces}">
+                <span class="dd-group"><fmt:message key="catalog.group.${g.key}"/></span>
+                <c:forEach var="sp" items="${g.value}"><a href="${ctx}/products?spaceId=${sp.id}"><c:out value="${sp.name}"/></a></c:forEach>
+            </c:forEach>
+            <c:if test="${not empty navSpaces}"><hr></c:if>
+            <a href="${ctx}/products"><fmt:message key="header.spacesAll"/></a>
+        </details>
         <a href="${ctx}/posts"><fmt:message key="common.inspiration"/></a>
         <button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.businessQuotes'/>"><fmt:message key="header.business"/></button>
         <a href="${ctx}/showrooms"><fmt:message key="showroom.nav"/></a>

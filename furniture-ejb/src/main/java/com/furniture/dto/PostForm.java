@@ -5,12 +5,19 @@
 //  Author			:	Nguyen Ngoc Tuong Vy
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	09/12/2026
+//  Content			:	Them khong gian va san pham gan vao bai (F10)
+//  ChangedSign		:	@vy
 
 package com.furniture.dto;
 
 import com.furniture.entity.Post;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.furniture.util.TextUtil.trimToNull;
 
@@ -31,6 +38,8 @@ public class PostForm implements Serializable {
 	private String content;
 	private String thumbnail;
 	private String status = Post.DRAFT;
+	private Long spaceId;
+	private List<Long> productIds = new ArrayList<>();
 
 	/**
 	 * Đổ dữ liệu bài viết có sẵn vào form sửa.
@@ -47,6 +56,7 @@ public class PostForm implements Serializable {
 		f.content = p.getContent();
 		f.thumbnail = p.getThumbnail();
 		f.status = p.getStatus();
+		f.spaceId = p.getSpace() == null ? null : p.getSpace().getId();
 		return f;
 	}
 
@@ -119,5 +129,21 @@ public class PostForm implements Serializable {
 
 	public void setStatus(String status) {
 		this.status = status;
+	}
+
+	public Long getSpaceId() {
+		return spaceId;
+	}
+
+	public void setSpaceId(Long spaceId) {
+		this.spaceId = spaceId;
+	}
+
+	public List<Long> getProductIds() {
+		return productIds;
+	}
+
+	public void setProductIds(List<Long> productIds) {
+		this.productIds = productIds;
 	}
 }

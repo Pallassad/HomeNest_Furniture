@@ -67,7 +67,7 @@
                         </c:if>
                         <div class="fld full">
                             <label for="imageFile"><fmt:message key="banners.form.upload"/></label>
-                            <input type="file" id="imageFile" name="imageFile" accept="image/jpeg,image/png,image/webp,image/gif"
+                            <input type="file" id="imageFile" name="imageFile" accept="image/*"
                                    class="inp ${not empty errors.imageFile ? 'is-invalid' : ''}">
                             <span class="invalid-feedback"><c:out value="${errors.imageFile}"/></span>
                             <span class="hint"><fmt:message key="upload.hint"/></span>

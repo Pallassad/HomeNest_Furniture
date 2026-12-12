@@ -1,5 +1,6 @@
 <%-- Form thêm / sửa sản phẩm (F2 – Nguyễn Văn Đăng).
-     Khi sửa: thêm 2 phần Biến thể (SKU, giá; tồn kho chỉ đổi qua phiếu nhập) và Ảnh (1 ảnh đại diện). --%>
+     Khi sửa: thêm 2 phần Biến thể (SKU, giá; tồn kho chỉ đổi qua phiếu nhập) và Ảnh (1 ảnh đại diện).
+     10/12 (@huy): ô chọn ảnh nhận mọi kiểu ảnh (accept image/*), server lọc kiểu. --%>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -240,7 +241,7 @@
                             <input type="hidden" name="productId" value="${product.id}">
                             <div class="fld">
                                 <label for="imageFile"><fmt:message key="product.image.file"/></label>
-                                <input type="file" id="imageFile" name="imageFile" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="inp">
+                                <input type="file" id="imageFile" name="imageFile" accept="image/*" multiple class="inp">
                                 <span class="hint"><fmt:message key="product.image.fileHint"/></span>
                             </div>
                             <div class="fld">
