@@ -70,7 +70,7 @@
                 <span class="nav-a" style="opacity:.45;cursor:not-allowed" title="<fmt:message key='nav.administratorsOnly'/>"><svg class="ic"><use href="#i-image"/></svg><span><fmt:message key="nav.homeBanners"/></span><svg class="ic sm" style="margin-left:auto"><use href="#i-lock"/></svg></span>
             </c:otherwise>
         </c:choose>
-        <button type="button" class="nav-a js-coming-soon" data-feature="<fmt:message key='nav.reviews'/>" title="<fmt:message key='nav.reviews'/>"><svg class="ic"><use href="#i-star"/></svg><span><fmt:message key="nav.reviews"/></span></button>
+        <a class="nav-a ${activeMenu == 'reviews' ? 'on' : ''}" href="${ctx}/admin/reviews" title="<fmt:message key='nav.reviews'/>"><svg class="ic"><use href="#i-star"/></svg><span><fmt:message key="nav.reviews"/></span></a>
 
         <%-- F11 Showroom, lịch hẹn (Huy) · F12 Bảo hành & lắp đặt (Vy) --%>
         <div class="grp"><fmt:message key="nav.services"/></div>

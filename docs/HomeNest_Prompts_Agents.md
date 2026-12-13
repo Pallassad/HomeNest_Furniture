@@ -1,66 +1,109 @@
 # HomeNest – Prompt làm chức năng bằng 3 agent
 
-> Dùng trong Claude Code, mở tại thư mục `E:\Project 4\HomeNest_Furniture-main`.
+> Dùng trong Claude Code, mở tại thư mục có Git `E:\Project 4\HomeNest_Furniture-git`.
 > Agent nằm ở `.claude/agents/`: `homenest-planner` (Opus) · `homenest-coder` (Sonnet) · `homenest-reporter` (Haiku).
-> Thứ tự chức năng theo `CLAUDE.md` mục 0.1.1. Làm xong chức năng này mới sang chức năng sau.
+> Thứ tự chức năng theo `CLAUDE.md` mục 0.1.1. #1 (Nhật) và #4 (Đăng) do người phụ trách tự làm bằng cùng bộ prompt; dây chuyền của Huy là #3 → #5 → #6 → #7 → #8.
 
 ---
 
-## 1. Quy trình mỗi chức năng (4 bước)
+## 1. Cho 3 agent chạy cùng lúc: làm theo dây chuyền
+
+Ba agent không làm chung 1 chức năng cùng lúc, vì coder cần kế hoạch xong trước và reporter cần code xong trước. Cách chạy song song là **lệch nhau 1 chức năng**, giống dây chuyền:
 
 ```
-Bước 1  homenest-planner  ──► docs/plans/<ten>.md
-            │
-Bước 2  BẠN đọc kế hoạch, trả lời "Câu hỏi cần chốt"
-            │
-Bước 3  homenest-coder    ──► code + build + chạy thử
-            │   (bạn Clean and Build + Run EAR trong NetBeans nếu coder không chạy được)
-            │
-Bước 4  homenest-reporter ──► báo cáo + cập nhật CLAUDE.md
+Thời gian ───────────────────────────────────────────────────────────────►
+planner  (nền, Opus)    [KH #3][KH #5]        [KH #6]               [KH #7]
+coder    (Sonnet)              [code #3 ......]       [code #5 ......]
+BẠN (thử 5 bước, "ok")                [ok  ][chốt KH #5]     [ok  ][chốt KH #6]
+reporter (nền, Haiku)                       [BC #3]→commit         [BC #5]→commit
 ```
 
-- **Không bỏ bước 2.** Planner sẽ để lại câu hỏi cho bạn quyết, ví dụ chọn AI nào hay có chụp `warranty_months` không. Nếu bạn không trả lời, coder sẽ phải tự đoán.
-- **Nên mở phiên mới (`/clear`) giữa các chức năng.** Phiên càng dài càng tốn token, mà mọi thông tin cần thiết đã nằm trong file kế hoạch và `CLAUDE.md`.
-- **Chạy thật trên GlassFish trước khi gọi reporter.** Coder thường không chạy được GlassFish và SQL Server trong môi trường của Claude Code. Khi đó bạn tự chạy các kịch bản ở mục 8 của kế hoạch, rồi báo kết quả cho coder ở bước 3b.
+| Quy tắc | Lý do |
+| --- | --- |
+| **planner luôn chạy nền, đi trước coder 1 chức năng** | Chỉ ghi vào `docs/plans/`, không đụng file code, nên chạy cùng coder không sao |
+| **Mỗi lúc chỉ có 1 coder** | Máy chỉ có 1 GlassFish (cổng 8080), 1 CSDL `FurnitureShop` và 1 trình duyệt Playwright. Thêm nữa, 2 coder sẽ cùng sửa 2 file i18n, `_sidebar.jspf`, `AuthFilter`... |
+| **coder tự test trên GlassFish** (đổi 12/12/2026): tự tạo lại CSDL `FurnitureShop` trên máy bằng `sqlcmd -E` (`FurnitureShop.sql` → `SeedData.sql`, thêm `-I`), build bằng `mvn` (không có thì nhắn bạn bấm Clean and Build + Run EAR rồi chờ), `asadmin start-domain` nếu GlassFish chưa chạy, deploy, chạy hết kịch bản mục 8 bằng Playwright, sửa tới khi đạt | Không phải chờ bạn test từng kịch bản. Chỉ xóa / tạo lại CSDL `FurnitureShop` trên máy đã cho phép |
+| **Coder báo đạt → phiên chính gửi bạn 5 bước thử nhanh luồng chính** | Bạn tự bấm 5 bước, báo "ok" thì mới chạy reporter |
+| **reporter chạy sau khi bạn báo "ok"**, cùng lúc với planner | reporter sửa `CLAUDE.md` và đọc `git diff` của nhánh. Nếu coder chức năng sau đang đổi nhánh / sửa file thì báo cáo sẽ lẫn 2 chức năng |
+| **Commit chức năng N rồi mới gọi coder chức năng N+1** | Mỗi chức năng 1 nhánh, 1 PR, dễ cho Đăng / Nhật duyệt |
+
+**Vì sao không cho 2 coder chạy 2 worktree (`isolation: worktree`)?** Worktree tách được file, nhưng không tách được GlassFish, CSDL và trình duyệt. NetBeans cũng chỉ deploy từ 1 thư mục. Với đồ án này, cách đó dễ hỏng hơn là nhanh hơn.
+
+**Đã cài sẵn trong `.claude/agents/`:** `homenest-planner` và `homenest-reporter` có `background: true` (luôn chạy nền). `homenest-coder` không được sửa `CLAUDE.md`, `README.md`, `docs/plans/`, và phải kiểm nhánh Git trước khi sửa code. Mỗi agent có màu riêng (tím / xanh lá / xanh dương) để dễ nhìn.
 
 ---
 
-## 2. Prompt dùng chung cho bước 3 và 4
+## 2. Prompt cho từng bước của dây chuyền
 
-Thay `<file>` bằng tên file kế hoạch, ví dụ `f6-wishlist.md`.
+> Mở Claude Code trong **bản có Git**: `E:\Project 4\HomeNest_Furniture-git`. Coder cần đổi nhánh, reporter cần `git diff`; bản `HomeNest_Furniture-main` không có Git.
 
-**Bước 3: code**
+| Chức năng | Nhánh | File kế hoạch |
+| --- | --- | --- |
+| #3 F10 Đánh giá | `huy/f10-reviews` | `f10-reviews.md` |
+| #5 F12 Bảo hành | `huy/f12-warranty` | `f12-warranty.md` |
+| #6 F9 Báo giá B2B | `huy/f9-quotes` | `f9-quotes.md` |
+| #7 F8 Tư vấn AI | `huy/f8-ai` | `f8-ai-consultant.md` |
+| #8 Thu cũ đổi mới | `huy/trade-in` | `trade-in.md` |
+
+Nhánh mới tạo từ `main`. Nếu PR của chức năng trước chưa được merge thì tạo từ nhánh của chức năng trước.
+
+**A. Đầu mỗi phiên (dán 1 lần)**
 ```
-Dùng agent homenest-coder làm theo kế hoạch docs/plans/<file>.
-Câu trả lời của tôi cho mục "Câu hỏi cần chốt":
+Đọc CLAUDE.md mục 0.1 và docs/HomeNest_Prompts_Agents.md mục 1.
+Trong phiên này bạn điều phối 3 agent ở .claude/agents theo dây chuyền:
+- homenest-planner chạy nền, luôn đi trước coder 1 chức năng.
+- Mỗi lúc chỉ 1 homenest-coder. Không gọi coder khi tôi chưa trả lời "Câu hỏi cần chốt" của kế hoạch.
+- homenest-reporter chỉ chạy khi tôi báo đã test xong trên GlassFish. Lúc reporter chạy thì không gọi coder.
+- Bạn (phiên chính) không tự sửa code khi coder đang chạy.
+Agent nào xong thì tóm tắt cho tôi trong 3–5 dòng và nói bước tiếp theo.
+```
+
+**B. Bắt đầu: lập 2 kế hoạch cùng lúc (chỉ lần đầu)**
+```
+Chạy song song 2 agent homenest-planner (nền):
+1. Kế hoạch #3 F10 Đánh giá theo prompt #3 ở docs/HomeNest_Prompts_Agents.md mục 3.
+2. Kế hoạch #5 F12 Bảo hành theo prompt #5 ở cùng file.
+Xong cái nào thì liệt kê "Câu hỏi cần chốt" của cái đó cho tôi.
+```
+
+**C. Code chức năng N + lập kế hoạch chức năng N+2 (cùng lúc)**
+```
+Tôi trả lời mục 9 "Câu hỏi cần chốt" của docs/plans/<file N>:
 1. ...
 2. ...
-Làm lần lượt từng việc ở mục 7, build sau mỗi nhóm việc, chạy hết kịch bản ở mục 8.
-Không commit.
+Chạy cùng lúc:
+- homenest-coder: làm theo docs/plans/<file N> trên nhánh <nhánh N>. Làm lần lượt mục 7, build sau mỗi nhóm việc,
+  chạy hết kịch bản mục 8 bằng Playwright. Không commit.
+- homenest-planner (nền): lập kế hoạch #<N+2> theo prompt #<N+2> ở docs/HomeNest_Prompts_Agents.md mục 3.
 ```
 
-**Bước 3b: sửa lỗi sau khi tôi chạy thật trên NetBeans/GlassFish**
+**D. Sửa lỗi sau khi bạn chạy thật trên NetBeans / GlassFish**
 ```
-Dùng agent homenest-coder sửa lỗi cho chức năng trong docs/plans/<file>.
+Dùng homenest-coder sửa lỗi cho docs/plans/<file N> (nhánh <nhánh N>).
 Tôi đã Clean and Build + Run EAR, kết quả:
 - Kịch bản 3: lỗi 500, server.log ghi: <dán đoạn lỗi>
 - Kịch bản 5: <mô tả>
-Tìm nguyên nhân gốc trước khi sửa (xem CLAUDE.md mục 5.3 bẫy kỹ thuật).
+Tìm nguyên nhân gốc trước khi sửa (CLAUDE.md mục 5.3 bẫy kỹ thuật).
 ```
 
-**Bước 4: báo cáo**
+**E. Báo cáo + commit (rồi mới sang chức năng sau)**
 ```
-Dùng agent homenest-reporter báo cáo chức năng trong docs/plans/<file>.
-Kết quả chạy thật trên GlassFish của tôi: <Đạt hết / các kịch bản lỗi>.
-Cập nhật CLAUDE.md (nhật ký mục 2, bảng tiến độ mục 1, đánh dấu ✅ ở mục 0.1.1).
+Tôi đã test trên GlassFish: <Đạt hết / kịch bản X lỗi nhưng chấp nhận vì ...>.
+1. Dùng homenest-reporter báo cáo docs/plans/<file N>, cập nhật CLAUDE.md
+   (nhật ký mục 2, bảng tiến độ mục 1, đánh dấu ✅ ở mục 0.1.1).
+2. Reporter xong thì commit nhánh <nhánh N> với tác giả Pham Nhut Gia Huy <huyct481@gmail.com>,
+   không thêm Co-Authored-By, push và mở PR vào main.
+3. Báo tôi các "Câu hỏi cần chốt" của kế hoạch chức năng tiếp theo (đã có sẵn trong docs/plans/).
 ```
 
-**Chạy cả 3 bước trong 1 lần** (chỉ dùng cho chức năng nhỏ #1, #2)
+Sau bước E quay lại bước C với chức năng tiếp theo.
+
+**Chức năng nhỏ, muốn chạy liền 3 bước** (không song song)
 ```
 Làm chức năng <tên> theo quy trình:
-1. Dùng homenest-planner lập kế hoạch. DỪNG LẠI cho tôi đọc kế hoạch và trả lời câu hỏi.
-2. Sau khi tôi đồng ý: dùng homenest-coder code theo kế hoạch.
-3. Dùng homenest-reporter báo cáo và cập nhật CLAUDE.md.
+1. homenest-planner lập kế hoạch. DỪNG cho tôi đọc và trả lời câu hỏi.
+2. Sau khi tôi đồng ý: homenest-coder code theo kế hoạch trên nhánh <nhánh>.
+3. Tôi test xong thì homenest-reporter báo cáo và cập nhật CLAUDE.md.
 ```
 
 ---
@@ -142,7 +185,7 @@ Theo HomeNest_Spec.md mục 5 F12:
 - Quản trị /admin/warranty (thay nút mẫu nav.warranty): tab theo trạng thái, phân công, cập nhật kết quả.
 - Email báo khách khi đổi trạng thái (MailService, tham khảo AppointmentMail).
 Câu hỏi cần chốt (đặc tả mục 12): có thêm cột warranty_months vào order_items để chụp lại lúc mua không
-(nếu có thì viết patch SQL và chỗ sửa trong OrderService.placeOrder – file của Nhật, dùng EDIT1).
+(nếu có thì sửa database/FurnitureShop.sql + SeedData.sql và chỗ sửa trong OrderService.placeOrder – file của Nhật, dùng EDIT1).
 ```
 
 ### #6 – F9 Báo giá B2B (Huy, đứng tên Vy)
@@ -191,6 +234,7 @@ Thiết kế phần gọi AI thành 1 lớp dùng chung (ví dụ AiClient) vì 
 
 ### #8 – Thu cũ đổi mới (Huy)
 ```
+Chỉ chạy khi docs/plans/f8-ai-consultant.md đã chốt (cần lớp AiClient của F8).
 Dùng agent homenest-planner lập kế hoạch cho chức năng Thu cũ đổi mới. Ghi ra docs/plans/trade-in.md.
 Author: Pham Nhut Gia Huy.
 Chức năng này CHƯA có trong HomeNest_Spec.md: ngoài kế hoạch, viết thêm 1 mục đặc tả theo mẫu F1–F12
@@ -206,7 +250,7 @@ Các quyết định đã chốt (CLAUDE.md mục 0.1.1 số 8):
    (kiểm ở CouponService.preview / apply).
 4. Tách kho: đồ thu về vào KHO CŨ riêng (chờ kiểm tra → đã thu → tái chế / thanh lý), không bao giờ hiện như hàng mới,
    không dùng ProductCatalog.adjustStock.
-- Thiết kế bảng mới (patch SQL riêng), vòng đời yêu cầu thu, trang khách, trang quản trị (yêu cầu thu, khung giá, kho cũ).
+- Thiết kế bảng mới (thêm vào database/FurnitureShop.sql, dữ liệu mẫu khung giá vào SeedData.sql), vòng đời yêu cầu thu, trang khách, trang quản trị (yêu cầu thu, khung giá, kho cũ).
 Câu hỏi cần chốt: khách có phải đăng nhập không; có thu tận nhà không (dùng lịch HOME_VISIT của F11?);
 hạn dùng mã thu cũ; khách từ chối giá thì sao.
 ```
@@ -216,6 +260,8 @@ hạn dùng mã thu cũ; khách từ chối giá thì sao.
 ## 4. Mẹo
 
 - Gọi agent bằng tên trong câu, ví dụ "Dùng agent homenest-planner…". Cũng có thể gõ `@homenest-planner` nếu Claude Code gợi ý.
+- Agent chạy nền mà cần quyền (ví dụ planner ghi file vào `docs/plans/`) thì hộp xin quyền hiện ở phiên chính, có ghi tên agent. Bấm Esc chỉ từ chối đúng lệnh đó.
+- Gõ `/agents` để xem / sửa 3 agent. Đang chạy 1 agent ở chế độ chờ mà muốn làm việc khác thì bấm Ctrl+B để đẩy nó xuống nền.
 - Kế hoạch chưa ổn thì yêu cầu sửa: `Dùng homenest-planner sửa docs/plans/<file>: mục 3 bỏ cột X, mục 7 tách việc 4 thành 2 bước.`
 - Nếu đang làm mà Claude đề xuất việc ngoài kế hoạch, trả lời: `Ghi vào CLAUDE.md mục 0.1.2, chưa làm.`
 - Commit do bạn tự làm, hoặc nói rõ: `Commit với tác giả Pham Nhut Gia Huy <huyct481@gmail.com>, không thêm Co-Authored-By.`
