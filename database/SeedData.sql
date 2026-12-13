@@ -364,3 +364,13 @@ INSERT dbo.trade_in_types (code, name, price_a, price_b, price_c, price_d, sort_
 
 COMMIT TRANSACTION;
 GO
+
+
+-- =============================================================
+-- Dia chi mau (du lieu gia) cua tai khoan User, mac dinh, o Can Tho.
+-- De thu thanh toan va form bao hanh F12.
+-- =============================================================
+INSERT dbo.addresses (user_id, receiver, phone, province, ward, detail, is_default)
+SELECT id, N'Nguyễn Văn An', '0900000002', N'Thành phố Cần Thơ', N'Phường Ninh Kiều', N'Số 1 đường mẫu', 1
+FROM dbo.users WHERE username = N'User';
+GO

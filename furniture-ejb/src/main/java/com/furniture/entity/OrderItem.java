@@ -10,12 +10,20 @@
 //  Edit date		:	13/12/2026
 //  Content			:	Them warranty_months chup luc mua (F12)
 //  ChangedSign		:	@vy
+//---------------------------- EDIT2 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	13/12/2026
+//  Content			:	Ham tinh han bao hanh getWarrantyUntil,
+//						isUnderWarranty, getWarrantyUntilText (F12)
+//  ChangedSign		:	@vy
 
 package com.furniture.entity;
 
 import jakarta.persistence.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 
 
@@ -153,6 +161,41 @@ public class OrderItem implements Serializable {
 
 	public void setWarrantyMonths(Integer warrantyMonths) { // @vy
 		this.warrantyMonths = warrantyMonths;
+	}
+
+	/**
+	 * Ngày hết hạn bảo hành = ngày giao + số tháng chụp lúc mua.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @return ngày hết hạn; null nếu đơn chưa giao
+	 */
+	public LocalDate getWarrantyUntil() { // @vy
+		if (order == null || order.getDeliveredAt() == null
+				|| warrantyMonths == null) {
+			return null;
+		}
+		return order.getDeliveredAt().toLocalDate().plusMonths(warrantyMonths);
+	}
+
+	/**
+	 * Món còn trong hạn bảo hành (đúng ngày hết hạn vẫn còn hạn).
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @return true nếu còn bảo hành
+	 */
+	public boolean isUnderWarranty() { // @vy
+		LocalDate until = getWarrantyUntil();
+		return warrantyMonths != null && warrantyMonths > 0 && until != null
+				&& !LocalDate.now().isAfter(until);
+	}
+
+	/**
+	 * Hạn bảo hành dạng dd/MM/yyyy.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @return chuỗi ngày; rỗng nếu chưa có hạn
+	 */
+	public String getWarrantyUntilText() { // @vy
+		LocalDate until = getWarrantyUntil();
+		return until == null ? ""
+				: until.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 	}
 
 	/** Do SQL Server tự tính (unit_price * qty), chỉ đọc. */

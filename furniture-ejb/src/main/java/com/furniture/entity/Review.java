@@ -11,16 +11,19 @@
 //  Content			:	Hang trang thai, named query, getImageList,
 //						getReviewerName (F10 danh gia)
 //  ChangedSign		:	@vy
+//---------------------------- EDIT2 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	13/12/2026
+//  Content			:	getImageList goi JsonUtil.toList (F12)
+//  ChangedSign		:	@vy
 
 package com.furniture.entity;
 
+import com.furniture.util.JsonUtil;
 import com.furniture.util.TextUtil;
 
-import jakarta.json.Json;
-import jakarta.json.JsonString;
 import jakarta.persistence.*;
 import java.io.Serializable;
-import java.io.StringReader;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -138,15 +141,7 @@ public class Review implements Serializable {
 	 * @return link ảnh; rỗng nếu không có hoặc JSON hỏng
 	 */
 	public List<String> getImageList() {
-		if (images == null) {
-			return List.of();
-		}
-		try (var reader = Json.createReader(new StringReader(images))) {
-			return reader.readArray().getValuesAs(JsonString.class).stream()
-					.map(JsonString::getString).toList();
-		} catch (RuntimeException e) {
-			return List.of();
-		}
+		return JsonUtil.toList(images); // @vy
 	}
 
 	/**
