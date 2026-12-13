@@ -11,6 +11,12 @@
 //  Edit date		:	03/12/2026
 //  Content			:	Dung WebUtils.action thay ham action rieng
 //  ChangedSign		:	@vy
+//---------------------------- EDIT2 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	13/12/2026
+//  Content			:	Flash dung ma bao gia, view hien link bao gia da
+//						tao tu lich hen (F9)
+//  ChangedSign		:	@vy
 
 package com.furniture.web.controller.admin;
 
@@ -22,6 +28,7 @@ import com.furniture.entity.QuoteRequest;
 import com.furniture.exception.BusinessException;
 import com.furniture.service.AppointmentServiceLocal;
 import com.furniture.service.MailServiceLocal;
+import com.furniture.service.QuoteServiceLocal;
 import com.furniture.service.ShowroomServiceLocal;
 import com.furniture.service.UserServiceLocal;
 import com.furniture.web.i18n.I18n;
@@ -84,6 +91,9 @@ public class AdminAppointmentServlet extends HttpServlet {
 	@EJB
 	private MailServiceLocal mailService;
 
+	@EJB
+	private QuoteServiceLocal quoteService;
+
 	/**
 	 * Danh sách hoặc trang chi tiết.
 	 * @author Pham Nhut Gia Huy
@@ -106,6 +116,8 @@ public class AdminAppointmentServlet extends HttpServlet {
 					return;
 				}
 				req.setAttribute("appt", a);
+				req.setAttribute("quote",
+						quoteService.findByAppointment(a.getId()));
 				req.setAttribute("staffList", userService.listStaff());
 				LocalDate today = LocalDate.now();
 				req.setAttribute("todayIso", today.toString());
@@ -171,7 +183,7 @@ public class AdminAppointmentServlet extends HttpServlet {
 				case "/quote" -> {
 					QuoteRequest q = appointmentService.requestQuote(id);
 					WebUtils.flash(req, "success", I18n.t(req,
-							"appt.flash.quoted", String.valueOf(q.getId())));
+							"appt.flash.quoted", q.getCode()));
 				}
 				default -> {
 					resp.sendError(HttpServletResponse.SC_NOT_FOUND);

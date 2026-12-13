@@ -1,6 +1,7 @@
 <%-- Chi tiết 1 lịch hẹn + các nút xử lý theo trạng thái (F11, UC21, STAFF + ADMIN).
      PENDING: xác nhận (chọn nhân viên) hoặc hủy. CONFIRMED: hoàn tất hoặc hủy.
-     COMPLETED + khảo sát tại nhà: tạo yêu cầu báo giá (QuoteService của Nhóm 4). --%>
+     COMPLETED + khảo sát tại nhà: tạo yêu cầu báo giá (QuoteService của Nhóm 4).
+     13/12 (@vy): đã có báo giá thì hiện link sang báo giá thay cho nút tạo (F9). --%>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -140,7 +141,10 @@
                             </form>
                         </c:if>
 
-                        <c:if test="${appt.status == 'COMPLETED' and appt.homeVisit}">
+                        <c:if test="${appt.status == 'COMPLETED' and appt.homeVisit and not empty quote}">
+                            <a class="btn pri" href="${ctx}/admin/quotes/view?id=${quote.id}"><svg class="ic"><use href="#i-briefcase-business"/></svg><fmt:message key="quotes.fromAppt.view"><fmt:param value="${fn:escapeXml(quote.code)}"/></fmt:message></a>
+                        </c:if>
+                        <c:if test="${appt.status == 'COMPLETED' and appt.homeVisit and empty quote}">
                             <form action="${ctx}/admin/appointments/quote" method="post">
                                 <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
                                 <input type="hidden" name="id" value="${appt.id}">
