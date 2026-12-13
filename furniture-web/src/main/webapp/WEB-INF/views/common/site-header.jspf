@@ -53,6 +53,7 @@
                             <a href="${ctx}/account"><fmt:message key="header.myProfile"/></a>
                             <a href="${ctx}/account/addresses"><fmt:message key="header.addressBook"/></a>
                             <a href="${ctx}/account/appointments"><fmt:message key="account.nav.appointments"/></a>
+                            <a href="${ctx}/account/warranty"><fmt:message key="warranty.mine.nav"/></a>
                             <a href="${ctx}/events"><fmt:message key="event.mine"/></a>
                             <a href="${ctx}/account/orders"><fmt:message key="header.myOrders"/></a>
                             <a href="${ctx}/account/rentals"><fmt:message key="rental.mine.nav"/></a>

@@ -4,6 +4,31 @@
 
 ## Nhật ký thay đổi
 
+### 13/12/2026 – F12 Bảo hành & lắp đặt (Huy, đứng tên Vy)
+- **Kế hoạch:** `docs/plans/f12-warranty.md` (mục 0.1.1 số 5, đã ✅). Quyết định đã chốt 12/12 ở mục 9 của kế hoạch. CSDL làm ở PR `huy/db-f12-f9-f13` (đợt này không đổi cấu trúc).
+- **Khách:** ở `/account/orders/view?id=` có link *Yêu cầu bảo hành* cạnh từng món đã giao (đơn `DELIVERED`, `RETURN_REQUESTED`). Form `/account/warranty/new?item=`: loại Sửa chữa / Bảo trì / Lắp đặt, mô tả tối đa 2000 ký tự, tối đa 5 ảnh, địa chỉ làm việc trong sổ địa chỉ, ngày mong muốn (không bắt buộc). Hạn bảo hành = ngày giao + `order_items.warranty_months` (chụp lúc mua); quá hạn hoặc sản phẩm 0 tháng thì *có tính phí*. Món đang có yêu cầu chưa xong thì không gửi thêm.
+- **Trang của khách:** `/account/warranty` (danh sách, phân trang) và `/account/warranty/view?id=` (thanh tiến độ, kỹ thuật viên, giờ hẹn, phí, kết quả). Khách hủy khi còn `NEW` → `CANCELLED`, giữ ảnh.
+- **Quản trị `/admin/warranty`** (STAFF, ADMIN): 7 tab có số đếm, tìm, lọc loại / kỹ thuật viên. Phân công, đổi giờ, bắt đầu, hoàn tất (nhập phí nếu có tính phí), từ chối (lý do bắt buộc). Bật menu *Bảo hành & lắp đặt*.
+- **Vòng đời:** `NEW` → `ASSIGNED` → `IN_PROGRESS` → `DONE`; `REJECTED` (từ NEW / ASSIGNED / IN_PROGRESS); `CANCELLED` (khách, khi còn NEW).
+- **Quy tắc mới:** *Bắt đầu xử lý* và *Hoàn tất* chỉ làm được khi đã tới giờ hẹn (`scheduled_at`, so tới phút, `WarrantyClaim.isStarted()`). Nút bị khóa kèm dòng giải thích; POST thẳng cũng bị chặn (*Chưa tới giờ hẹn.*). Giống F11 `Appointment.isStarted()`.
+- **Chống trùng giờ nhân viên:** `util/StaffSchedule.isBusy` dùng chung cho F11, F12, F13. Khoảng chặn lấy khoảng lớn hơn: lịch hẹn ±60 phút, bảo hành ±120 phút, thu đồ cũ ±90 phút. `AppointmentService` (F11) gọi hàm này, bỏ `STAFF_GAP_MINUTES` và `staffBusy`.
+- **EJB:** `WarrantyService` / `WarrantyServiceLocal` (mới, 12 hàm theo đặc tả mục 5.1). `WarrantyClaim`: 2 named query, `isOpen`, `isStarted`, hàm đọc cho JSP. `OrderItem`: `getWarrantyUntil`, `isUnderWarranty`, `getWarrantyUntilText`. `util/JsonUtil` (mới, dùng chung với F10 `ReviewService` và `Review`). `dto/WarrantyForm` (mới).
+- **Email:** `web/util/WarrantyMail` gửi khi phân công, đổi lịch, hoàn tất, từ chối. Bỏ qua nếu khách không có email.
+- **File mới:** `controller/AccountWarrantyServlet`, `controller/admin/AdminWarrantyServlet`; JSP `account/warranty`, `account/warranty-form`, `account/warranty-view`, `admin/warranty/list`, `admin/warranty/view`; `assets/css/warranty.css`; `dto/WarrantyForm`, `service/WarrantyService(Local)`, `util/JsonUtil`, `util/StaffSchedule`, `web/util/WarrantyMail`.
+- **File sửa:** `entity/WarrantyClaim` (khối EDIT1 @vy); `service/AppointmentService` (F11, khối EDIT1 @vy, dùng `StaffSchedule`); `service/ReviewService`, `entity/Review` (F10, khối EDIT @vy, dùng `JsonUtil`); `entity/OrderItem` (Nhật, khối EDIT1, EDIT2 @vy, thêm 3 hàm hạn bảo hành); `account/order-view.jsp` (Nhật, link *Yêu cầu bảo hành*, ghi chú @vy ở đầu file); `account/_nav.jspf`, `common/site-header.jspf`, `admin/_sidebar.jspf` (file chung, thêm link); `database/SeedData.sql` (đợt này thêm địa chỉ mặc định ở Cần Thơ cho `User`); 2 file i18n.
+- **Người khác cần biết:** báo Nhật (`OrderItem`, `order-view.jsp`). Báo Đăng nếu có đụng `_sidebar.jspf`.
+- **i18n:** 1820 khóa mỗi file, 2 file khớp nhau. Nhóm `warranty.*`, `error.warranty.*`, `mail.warranty.*` có 110 khóa mỗi file. Sửa câu 2 khóa có sẵn `error.appt.staffBusy`, `error.appt.staffBusyNewTime` (giờ có thể bận vì việc bảo hành hoặc thu đồ cũ).
+- **CSDL:** không đổi trong đợt này. Muốn có địa chỉ mẫu của `User` thì cả nhóm tạo lại CSDL bằng `FurnitureShop.sql` rồi `SeedData.sql`.
+- **Kiểm thử (theo báo cáo coder, Playwright + SQL trên GlassFish `http://localhost:8080/furniture`, 13/12):** 36 kịch bản mục 8 của kế hoạch đạt. Kiểm lại F10 (đánh giá có ảnh sau `JsonUtil`) và F11 (xác nhận, đổi giờ, hủy, chặn trùng giờ sau `StaffSchedule`). Coder đã sửa lỗi cho phép hoàn tất trước giờ hẹn rồi chạy lại luồng đủ. Huy thử tay ngày 13/12 đạt.
+- **Giới hạn và việc cần kiểm lại:**
+  - Chưa thử: ảnh > 5 MB, file `.jpg` giả, gửi email SMTP thật (chỉ ghi `server.log`), đường đếm lịch thu cũ trong `StaffSchedule` (chưa có entity và dữ liệu thu cũ).
+  - Nhánh *Hoàn tất có phí* chưa chạy lại sau khi sửa kiểm giờ hẹn.
+  - Kịch bản 31 và 36 của kế hoạch cần chạy SQL Server thủ công; báo cáo coder ghi đạt, nên người chạy lại kiểm.
+  - Cache EclipseLink: sửa SQL phải redeploy.
+  - Còn vài dòng > 80 ký tự trong `WarrantyService`, `StaffSchedule`, `AdminWarrantyServlet`, `AccountWarrantyServlet` (chuẩn CUSC, cần rà).
+  - `_nav.jspf`, `site-header.jspf`, `_sidebar.jspf` chưa có khối EDIT, chỉ có dòng thêm; cần thêm khối EDIT @vy theo chuẩn.
+- **Việc phụ ghi lại cho 0.1.2:** yêu cầu bảo hành ở `/admin/orders/view`; trang *Việc của tôi* cho kỹ thuật viên và lịch tuần; email theo ngôn ngữ của khách; số yêu cầu mới / quá hạn trên dashboard.
+
 ### 13/12/2026 – PR CSDL F12 + F9 + F13 (Huy)
 - **CSDL:** `database/FurnitureShop.sql` 44 bảng (41 + 3 bảng thu cũ), sửa thẳng, không có `Patch_*.sql`.
   - `order_items.warranty_months` NOT NULL (không DEFAULT), `ck_oi_warranty` 0–120.
@@ -326,3 +351,8 @@
   - Toast, hộp xác nhận, Ctrl+K, nút ẩn/hiện mật khẩu và tooltip biểu đồ đổi chữ đúng theo ngôn ngữ.
 
 **Sau khi chép code mới:** chạy **Clean and Build** trên project cha rồi **Run** EAR. Nếu chỉ deploy lại phần web, GlassFish có thể vẫn chạy bản cũ.
+
+**13/12 – F12 Bảo hành & lắp đặt (coder theo kế hoạch `docs/plans/f12-warranty.md`, Playwright + SQL trên GlassFish `http://localhost:8080/furniture`):**
+- 36 kịch bản mục 8 của kế hoạch đạt (theo báo cáo coder). Kịch bản 31 và 36 cần chạy SQL Server thủ công; người chạy lại kiểm.
+- Kiểm lại F10 (đánh giá có ảnh sau `JsonUtil`) và F11 (xác nhận, đổi giờ, hủy, chặn trùng giờ sau `StaffSchedule`). Huy thử tay ngày 13/12 đạt.
+- Chưa thử: ảnh > 5 MB, file `.jpg` giả, SMTP thật, nhánh Hoàn tất có phí sau khi sửa kiểm giờ hẹn.

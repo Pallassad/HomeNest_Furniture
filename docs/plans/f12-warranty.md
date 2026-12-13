@@ -42,7 +42,7 @@
 | 7 | Staff / Admin | Xem danh sách theo tab, tìm, lọc | Tab Tất cả / Mới / Đã phân công / Đang xử lý / Hoàn tất / Từ chối / Đã hủy có số đếm; tìm theo mã, mã đơn, sản phẩm, khách |
 | 8 | Staff / Admin | Phân công kỹ thuật viên + giờ hẹn (`NEW`), đổi lịch (`ASSIGNED`) | `ASSIGNED`; kỹ thuật viên có việc bảo hành khác ±120 phút **hoặc lịch hẹn F11 CONFIRMED ±120 phút** → `error.warranty.techBusy`; email báo khách |
 | 9 | Staff / Admin | Xác nhận lịch hẹn F11 cho nhân viên đang có việc bảo hành gần giờ đó | Bị chặn `error.appt.staffBusy` (chiều ngược lại) |
-| 10 | Staff / Admin | Bắt đầu xử lý | `ASSIGNED` → `IN_PROGRESS`, chỉ khi ngày hẹn ≤ hôm nay |
+| 10 | Staff / Admin | Bắt đầu xử lý | `ASSIGNED` → `IN_PROGRESS`, chỉ khi đã tới giờ hẹn (`scheduled_at` ≤ bây giờ, so tới phút); hoàn tất cũng vậy (`WarrantyClaim.isStarted()`) |
 | 11 | Staff / Admin | Hoàn tất | `DONE`, `completed_at = now`; có tính phí thì bắt buộc nhập phí ≥ 0; email |
 | 12 | Staff / Admin | Từ chối kèm lý do | `REJECTED` (từ `NEW` / `ASSIGNED` / `IN_PROGRESS`), `result_note` bắt buộc; email |
 
@@ -269,7 +269,7 @@ Quy tắc: khoảng chặn = khoảng **lớn hơn** của 2 việc đang so (`g
      | `fee` | `paid`, có nhập mà `CatalogUtil.parseMoney` null / < 0 | `error.warranty.fee` |
      | `technicianId` | `StaffSchedule.isBusy(em, techId, when, StaffSchedule.WARRANTY, id)` | `error.warranty.techBusy` |
   4. `technician`, `scheduledAt` (bỏ giây), `status = ASSIGNED`; `paid`: `fee` = phí dự kiến (trống giữ nguyên); không `paid`: `fee = 0`. `em.flush()`.
-- **`start(id)`** — REQUIRED. `lock`; khác `ASSIGNED` → `error.warranty.notAssigned`; ngày hẹn sau hôm nay → `error.warranty.notStarted`; `status = IN_PROGRESS`.
+- **`start(id)`** — REQUIRED. `lock`; khác `ASSIGNED` → `error.warranty.notAssigned`; giờ hẹn sau bây giờ (tới phút) → `error.warranty.notYet`; `status = IN_PROGRESS`. `complete` cũng kiểm `isStarted()` (kể cả bản ghi IN_PROGRESS có hẹn ở tương lai).
 - **`complete(id, resultNote, fee)`** — REQUIRED. `lock`; khác `IN_PROGRESS` → `error.warranty.notInProgress`. `resultNote` không bắt buộc, quá `MAX_NOTE` → ô `resultNote` `error.warranty.noteTooLong`. `paid`: `fee` bắt buộc ≥ 0 → ô `fee` `error.warranty.feeRequired`; không `paid`: `fee = 0`. `completedAt = now`, `status = DONE`.
 - **`reject(id, resultNote)`** — REQUIRED. `lock`; không `isOpen()` → `error.warranty.closed`. `resultNote` trống → `error.warranty.reasonRequired`; quá dài → `error.warranty.noteTooLong`. `status = REJECTED`, `fee = 0`. Giữ `technician`, `scheduledAt` nếu có.
 
@@ -341,7 +341,7 @@ Quy tắc: khoảng chặn = khoảng **lớn hơn** của 2 việc đang so (`g
 | 19 | Sửa `views/common/site-header.jspf` | Menu tài khoản: link `/account/warranty` cạnh lịch hẹn / thuê | **Đọc lại file lúc code** |
 | 20 | Tạo `controller/admin/AdminWarrantyServlet.java` | `extends AbstractAdminServlet`, `urlPatterns = {"/admin/warranty", "/admin/warranty/*"}`, `activeMenu = "warranty"`, `PAGE_SIZE = 15`. GET `/`: `q`, `status`, `type`, `techId`, `page(req)` → `result`, `counts`, `statuses`, `staffList`. GET `/view`: `findById` (null → flash + danh sách), `claim`, `staffList`, `todayIso`, `maxDateIso`. POST `/assign` (trạng thái trước `ASSIGNED` → email `RESCHEDULED`, không thì `ASSIGNED`), `/start`, `/complete`, `/reject` → flash `warranty.flash.*` → `WarrantyMail.send` (trừ `start`); lỗi → flash lỗi ô đầu (như `AdminAppointmentServlet`). Luôn về `/admin/warranty/view?id=` | 10, 11 |
 | 21 | Tạo `views/admin/warranty/list.jsp` | Mẫu `admin/appointments/list.jsp`: 7 tab (gồm *Đã hủy*) + số đếm, ô tìm, chọn loại, chọn kỹ thuật viên; bảng: Mã, Sản phẩm, Khách, Loại, Giờ hẹn, Kỹ thuật viên, Tính phí, Trạng thái, Ngày gửi; `_pager.jspf` | 20 |
-| 22 | Tạo `views/admin/warranty/view.jsp` | Mẫu `admin/appointments/view.jsp`: thông tin + khách + mã đơn (link `/admin/orders/view?id=`) + hạn, mô tả, ảnh. Thao tác: `NEW`/`ASSIGNED` → form phân công (kỹ thuật viên, `date`, `time`, `fee` khi `paid`; nút `warranty.action.assign` / `.reschedule`); `ASSIGNED` → Bắt đầu (khóa + `warranty.admin.notStartedHint` nếu chưa tới ngày); `IN_PROGRESS` → form hoàn tất; còn mở → `<details>` Từ chối. `CANCELLED`: chỉ xem, ghi `warranty.admin.cancelledByCustomer` | 20 |
+| 22 | Tạo `views/admin/warranty/view.jsp` | Mẫu `admin/appointments/view.jsp`: thông tin + khách + mã đơn (link `/admin/orders/view?id=`) + hạn, mô tả, ảnh. Thao tác: `NEW`/`ASSIGNED` → form phân công (kỹ thuật viên, `date`, `time`, `fee` khi `paid`; nút `warranty.action.assign` / `.reschedule`); `ASSIGNED` → Bắt đầu (khóa + `warranty.admin.notStartedHint` nếu chưa tới giờ hẹn; `IN_PROGRESS` chưa tới giờ: nút Hoàn tất khóa + cùng dòng giải thích); `IN_PROGRESS` → form hoàn tất; còn mở → `<details>` Từ chối. `CANCELLED`: chỉ xem, ghi `warranty.admin.cancelledByCustomer` | 20 |
 | 23 | Sửa `views/admin/_sidebar.jspf` | Thay nút `js-coming-soon` `nav.warranty` bằng `<a class="nav-a ${activeMenu == 'warranty' ? 'on' : ''}" href="${ctx}/admin/warranty">`, giữ `#i-shield-check` | 20. **Đọc lại file lúc code** |
 | 24 | Sửa `messages_vi.properties` **và** `messages_en.properties` | Thêm khối khóa ở bảng dưới (cuối file); **sửa câu** 2 khóa có sẵn `error.appt.staffBusy`, `error.appt.staffBusyNewTime`; đếm lại cho 2 file khớp | **Đọc lại 2 file lúc code** |
 | 25 | `CLAUDE.md` — **coder không sửa, reporter làm sau khi Huy test** | ✅ dòng 5 mục 0.1.1; tiến độ mục 1; nhật ký mục 2 (ghi: CSDL đã đổi ở PR CSDL `huy/db-f12-f9-f13`; file người khác: Nhật `OrderItem`, `OrderService`, `order-view.jsp`; F11 `AppointmentService` dùng `StaffSchedule`; F10 `ReviewService`, `Review`, `SeedData.sql`); mục 5.2 ghi `createFromQuote` phải chụp `warranty_months`; mục 5.3 thêm bẫy "chèn `order_items` phải có `warranty_months`" | Cuối cùng |
@@ -388,7 +388,7 @@ Quy tắc: khoảng chặn = khoảng **lớn hơn** của 2 việc đang so (`g
 | `warranty.admin.empty` | Không có yêu cầu phù hợp. | No matching requests. |
 | `warranty.admin.until` | Hạn bảo hành | Warranty until |
 | `warranty.admin.feeEstimate` / `.feeFinal` | Phí dự kiến (VND) / Phí (VND) | Estimated fee (VND) / Fee (VND) |
-| `warranty.admin.notStartedHint` | Chỉ bắt đầu được từ ngày hẹn. | You can start from the appointment date. |
+| `warranty.admin.notStartedHint` | Chưa tới giờ hẹn, chưa bắt đầu hoặc hoàn tất được. | The appointment time has not come yet, so you cannot start or complete. |
 | `warranty.admin.cancelledByCustomer` | Khách đã tự hủy yêu cầu này. | The customer cancelled this request. |
 | `mail.warranty.greeting` | Chào {0}, | Hello {0}, |
 | `mail.warranty.assigned.subject` / `.intro` | [HomeNest] Yêu cầu {0} đã được phân công / Kỹ thuật viên {0} sẽ tới vào {1}. | [HomeNest] Request {0} has been scheduled / Technician {0} will visit at {1}. |
@@ -406,7 +406,7 @@ Quy tắc: khoảng chặn = khoảng **lớn hơn** của 2 việc đang so (`g
 | `error.warranty.tooManyImages` / `.image` | Chỉ được tải tối đa 5 ảnh. / Ảnh không hợp lệ. | You can upload at most 5 photos. / Invalid photo. |
 | `error.warranty.notNew` | Chỉ hủy được yêu cầu chưa được phân công. | Only requests not yet assigned can be cancelled. |
 | `error.warranty.notAssignable` / `.notAssigned` / `.notInProgress` / `.closed` | Yêu cầu không còn phân công được. / Yêu cầu chưa được phân công. / Yêu cầu chưa ở trạng thái đang xử lý. / Yêu cầu đã kết thúc. | This request can no longer be assigned. / This request is not assigned. / This request is not in progress. / This request is already closed. |
-| `error.warranty.notStarted` | Chưa tới ngày hẹn. | The appointment date has not come yet. |
+| `error.warranty.notYet` | Chưa tới giờ hẹn. | The appointment time has not come yet. |
 | `error.warranty.techInvalid` | Vui lòng chọn kỹ thuật viên đang hoạt động. | Please choose an active technician. |
 | `error.warranty.techBusy` | Kỹ thuật viên đã có lịch hẹn, lịch thu đồ cũ hoặc việc bảo hành khác trong khoảng 2 giờ quanh giờ này. | The technician has another appointment or warranty job within 2 hours of this time. |
 | `error.warranty.timeRequired` / `.timePast` / `.timeTooFar` | Vui lòng chọn ngày và giờ hẹn. / Giờ hẹn đã qua. / Giờ hẹn tối đa 60 ngày tới. | Please choose a date and time. / That time has passed. / Appointment must be within 60 days. |
@@ -449,7 +449,7 @@ Chuẩn bị (Playwright, `http://localhost:8080/furniture`):
 | 22 | — | **Trùng lịch chéo F11 → F12:** `Admin` đặt lịch showroom tại `/appointments/new` lúc ngày X 10:00, rồi `/admin/appointments/view` xác nhận gán `Staff` | Staff ở chi tiết P0 phân công `Staff` ngày X 11:30 | Báo *Kỹ thuật viên đã có lịch hẹn hoặc việc bảo hành khác…* (cách 90 phút < 120); ngày X 12:30 thì được |
 | 23 | — | **Trùng lịch chéo F12 → F11:** dùng yêu cầu mẫu `BH20261205-0001` (`Staff`, 29/12/2026 09:00) | Đặt lịch showroom 29/12/2026 10:00, xác nhận gán `Staff` | Báo *Nhân viên này đã có lịch hẹn hoặc việc bảo hành gần giờ này.*; gán `Admin` thì được |
 | 24 | — | **Hồi quy F11:** 2 lịch showroom cùng ngày Y cho `Staff` lúc 14:00 và 14:30 | Xác nhận lịch thứ 2 | Báo trùng như trước (±60 phút); 15:30 thì được; đổi giờ lịch đã xác nhận sang 14:20 báo *…gần giờ mới*; đổi giờ sang 16:00 được; hủy / hoàn tất lịch vẫn chạy |
-| 25 | Staff | chi tiết P12 (hẹn hôm nay) | Bắt đầu xử lý | *Đang xử lý*; yêu cầu hẹn ngày mai: nút khóa, POST thẳng báo *Chưa tới ngày hẹn.* |
+| 25 | Staff | chi tiết P12 (hẹn hôm nay) | Bắt đầu xử lý | *Đang xử lý*; yêu cầu hẹn giờ tương lai (kể cả hôm nay): nút Bắt đầu và Hoàn tất khóa + dòng giải thích, POST thẳng `start` / `complete` báo *Chưa tới giờ hẹn.*; đặt hẹn = bây giờ trừ vài phút thì Bắt đầu → Hoàn tất thành công |
 | 26 | Staff | chi tiết P0 (sau khi bắt đầu) | Hoàn tất bỏ trống phí; rồi nhập 350000 | *Vui lòng nhập phí (0 nếu miễn phí).*; rồi *Hoàn tất*, phí 350.000 ₫ |
 | 27 | Staff | chi tiết P12 | Hoàn tất (không ô phí) | *Hoàn tất*, phí 0 |
 | 28 | Staff | yêu cầu mẫu `BH20261210-0001` (NEW) | Từ chối không lý do → lỗi; lý do có `<b>x</b>` | *Từ chối*; trang khách hiện lý do nguyên chữ; email *bị từ chối* |
@@ -470,7 +470,7 @@ Chuẩn bị (Playwright, `http://localhost:8080/furniture`):
 4. **Kiểm trùng lịch chéo F11?** → **CÓ, 2 chiều.** Hàm dùng chung `util/StaffSchedule.isBusy` đọc cả `appointments` và `warranty_claims`; `AppointmentService` và `WarrantyService` cùng gọi, không EJB nào gọi EJB kia. 2 hằng `APPT_GAP_MINUTES = 60`, `WARRANTY_GAP_MINUTES = 120` đặt cạnh nhau trong `StaffSchedule`.
 5. **Nhân viên bật / tắt "Có tính phí"?** → **Không** (theo đề xuất).
 6. **Phí nhập lúc nào?** → Phí dự kiến không bắt buộc lúc phân công, phí chốt bắt buộc lúc hoàn tất (theo đề xuất).
-7. **Bắt đầu chờ tới ngày hẹn?** → **Có**, từ ngày hẹn trở đi (theo đề xuất).
+7. **Bắt đầu chờ tới ngày hẹn?** → **Có**, từ giờ hẹn trở đi (sửa 13/12: kiểm tới phút, áp dụng cả hoàn tất) (theo đề xuất).
 8. **Email ở bước nào?** → Phân công, đổi lịch, hoàn tất, từ chối (theo đề xuất).
 9. **`RETURN_REQUESTED` được gửi?** → **Có**; `RETURNED` không (theo đề xuất).
 10. **Nhiều yêu cầu mỗi món?** → **Có**, tối đa 1 yêu cầu đang mở (theo đề xuất).

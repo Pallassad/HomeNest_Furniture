@@ -1,6 +1,7 @@
 <%-- Chi tiết đơn của tôi (F6, F7 – Nguyễn Sĩ Minh Nhật).
      PENDING: khách hủy (lý do bắt buộc) · DELIVERED trong 7 ngày: yêu cầu trả hàng · đơn VNPAY chưa trả: nút Thanh toán lại.
      12/12 (@vy): nút Viết đánh giá / nhãn Đã đánh giá ngay dưới tên từng món, dải nhắc món chưa đánh giá đầu trang (F10).
+     13/12 (@vy): link Yêu cầu bảo hành cạnh từng món đã giao (F12).
      10/12 (@huy): tên / mã người dùng nhập trong fmt:param bọc fn:escapeXml (chống XSS). --%>
 <!DOCTYPE html>
 <html lang="${lang}">
@@ -77,6 +78,9 @@
                                         <a class="btn btn-line rv-btn rv-under" href="${ctx}/account/reviews/new?item=${it.id}"><span aria-hidden="true">★</span> <fmt:message key="reviews.write"/></a>
                                     </c:otherwise>
                                 </c:choose>
+                            </c:if>
+                            <c:if test="${not empty order.deliveredAt and (st == 'DELIVERED' or st == 'RETURN_REQUESTED')}">
+                                <a class="btn btn-line rv-btn rv-under" href="${ctx}/account/warranty/new?item=${it.id}"><fmt:message key="warranty.request"/></a>
                             </c:if></span>
                         <span><fmt:formatNumber value="${it.unitPrice * it.qty}" maxFractionDigits="0"/> ₫</span>
                     </div>

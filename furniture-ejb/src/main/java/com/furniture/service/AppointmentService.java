@@ -6,6 +6,12 @@
 //  Author			:	Nhom 6
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	13/12/2026
+//  Content			:	Kiem nhan vien ban qua StaffSchedule.isBusy (chung voi
+//						bao hanh, thu cu), bo STAFF_GAP_MINUTES va staffBusy
+//  ChangedSign		:	@vy
 
 package com.furniture.service;
 
@@ -21,6 +27,7 @@ import com.furniture.entity.User;
 import com.furniture.entity.UserStatus;
 import com.furniture.exception.BusinessException;
 import com.furniture.util.PhoneUtil;
+import com.furniture.util.StaffSchedule;
 import com.furniture.util.TextUtil;
 
 import jakarta.ejb.EJB;
@@ -69,8 +76,6 @@ public class AppointmentService implements AppointmentServiceLocal {
 	private static final int MAX_NOTE = 1000;
 	private static final int MAX_REASON = 500;
 	private static final int MAX_SEQ = 9999;
-	/** Khoảng cách tối thiểu giữa 2 lịch CONFIRMED của 1 nhân viên. */
-	private static final long STAFF_GAP_MINUTES = 60;
 	private static final Set<String> SPACE_GROUPS =
 			Set.of("HOME", "OFFICE", "RESTAURANT");
 	private static final Set<String> STATUSES = Set.of(
@@ -190,7 +195,8 @@ public class AppointmentService implements AppointmentServiceLocal {
 			throw BusinessException.field("staffId",
 					"error.appt.staffInvalid");
 		}
-		if (staffBusy(staffId, a.getScheduledAt(), a.getId())) {
+		if (StaffSchedule.isBusy(em, staffId, a.getScheduledAt(),
+				StaffSchedule.APPT, a.getId())) { // @vy
 			throw BusinessException.field("staffId", "error.appt.staffBusy");
 		}
 		a.setStaff(staff);
@@ -278,7 +284,8 @@ public class AppointmentService implements AppointmentServiceLocal {
 		if (when != null && errors.isEmpty()
 				&& Appointment.CONFIRMED.equals(a.getStatus())
 				&& a.getStaff() != null) {
-			if (staffBusy(a.getStaff().getId(), when, a.getId())) {
+			if (StaffSchedule.isBusy(em, a.getStaff().getId(), when,
+					StaffSchedule.APPT, a.getId())) { // @vy
 				errors.put("time", "error.appt.staffBusyNewTime");
 			}
 		}
@@ -574,25 +581,6 @@ public class AppointmentService implements AppointmentServiceLocal {
 			throw new BusinessException("error.appt.notFound");
 		}
 		return found.get(0);
-	}
-
-	/**
-	 * Nhân viên đã có lịch khác trong khoảng ±STAFF_GAP_MINUTES quanh
-	 * thời điểm này chưa.
-	 * @author Pham Nhut Gia Huy
-	 * @param staffId mã nhân viên
-	 * @param when thời điểm hẹn
-	 * @param excludeId lịch được bỏ qua (chính lịch đang xử lý)
-	 * @return true nếu nhân viên đang bận
-	 */
-	private boolean staffBusy(Long staffId, LocalDateTime when,
-			Long excludeId) {
-		return em.createNamedQuery("Appointment.countStaffBusy", Long.class)
-				.setParameter("staffId", staffId)
-				.setParameter("from", when.minusMinutes(STAFF_GAP_MINUTES))
-				.setParameter("to", when.plusMinutes(STAFF_GAP_MINUTES))
-				.setParameter("excludeId", excludeId)
-				.getSingleResult() > 0;
 	}
 
 	/**
