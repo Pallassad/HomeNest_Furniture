@@ -17,6 +17,8 @@ import jakarta.servlet.http.Part;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
@@ -46,6 +48,23 @@ public final class Uploads {
 		 * @return kết quả lưu
 		 */
 		T run(String uploadedUrl);
+	}
+
+	/**
+	 * Thao tác lưu dữ liệu, nhận danh sách link ảnh vừa tải.
+	 * @param <T> kiểu kết quả
+	 * @author Nguyen Ngoc Tuong Vy
+	 */
+	@FunctionalInterface
+	public interface SaveAll<T> {
+
+		/**
+		 * Lưu dữ liệu.
+		 * @author Nguyen Ngoc Tuong Vy
+		 * @param urls link các ảnh mới (rỗng nếu không chọn ảnh)
+		 * @return kết quả lưu
+		 */
+		T run(List<String> urls);
 	}
 
 	/**
@@ -90,6 +109,55 @@ public final class Uploads {
 			return result;
 		} catch (BusinessException e) {
 			uploads.delete(url);
+			throw e;
+		}
+	}
+
+	/**
+	 * Lưu nhiều ảnh của ô file (có multiple) rồi chạy thao tác lưu dữ
+	 * liệu. Vượt số ảnh tối đa thì báo trước khi lưu file nào; lỗi ở bất
+	 * kỳ bước nào thì xóa hết ảnh vừa lưu.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @param <T> kiểu kết quả
+	 * @param req request multipart (servlet có @MultipartConfig)
+	 * @param uploads EJB lưu ảnh
+	 * @param field tên ô input type=file; lỗi ảnh báo vào đúng ô này
+	 * @param folder thư mục con (VD "reviews")
+	 * @param max số ảnh tối đa
+	 * @param tooManyKey khóa lỗi khi chọn quá số ảnh
+	 * @param save thao tác lưu dữ liệu
+	 * @return kết quả của thao tác lưu
+	 * @throws IOException lỗi đọc file tải lên
+	 * @throws ServletException request không phải multipart
+	 */
+	public static <T> T saveAll(HttpServletRequest req,
+			UploadServiceLocal uploads, String field, String folder,
+			int max, String tooManyKey, SaveAll<T> save)
+			throws IOException, ServletException {
+		List<Part> parts = req.getParts().stream()
+				.filter(p -> field.equals(p.getName()) && p.getSize() > 0)
+				.toList();
+		if (parts.size() > max) {
+			throw BusinessException.field(field, tooManyKey);
+		}
+		List<String> urls = new ArrayList<>();
+		try {
+			for (Part part : parts) {
+				try (InputStream in = part.getInputStream()) {
+					urls.add(uploads.save(folder, in));
+				}
+			}
+		} catch (IOException | RuntimeException e) {
+			urls.forEach(uploads::delete);
+			if (e instanceof BusinessException) {
+				throw BusinessException.field(field, e.getMessage());
+			}
+			throw e;
+		}
+		try {
+			return save.run(urls);
+		} catch (RuntimeException e) {
+			urls.forEach(uploads::delete);
 			throw e;
 		}
 	}

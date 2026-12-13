@@ -17,6 +17,11 @@
 //  Content			:	Them parseDateTime (gom ban chep o BannerService,
 //						dung chung cho EventService)
 //  ChangedSign		:	@dang
+//---------------------------- EDIT3 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	12/12/2026
+//  Content			:	Them maskName (che ten nguoi danh gia, F10)
+//  ChangedSign		:	@vy
 
 package com.furniture.util;
 
@@ -155,5 +160,31 @@ public final class TextUtil {
 		} catch (DateTimeParseException e) {
 			return null;
 		}
+	}
+
+	/**
+	 * Che họ tên khi hiện công khai. Chuẩn hóa NFC, cắt khoảng trắng, đếm
+	 * theo ký tự (code point, không cắt đôi cặp surrogate). Dài hơn 6 ký
+	 * tự: 5 ký tự đầu + ".." + ký tự cuối ("Nguyen Van A" thành
+	 * "Nguye..A"). 2 đến 6 ký tự: ký tự đầu + ".." + ký tự cuối ("Minh"
+	 * thành "M..h"). 1 ký tự giữ nguyên. Khoảng trắng ngay trước ".." bị
+	 * bỏ ("Minh Le" thành "Minh..e").
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @param fullName họ tên đầy đủ
+	 * @return tên đã che, hoặc null nếu rỗng
+	 */
+	public static String maskName(String fullName) {
+		String name = trimToNull(fullName);
+		if (name == null) {
+			return null;
+		}
+		int[] cps = Normalizer.normalize(name, Normalizer.Form.NFC).trim()
+				.codePoints().toArray();
+		if (cps.length == 1) {
+			return new String(cps, 0, 1);
+		}
+		int head = cps.length > 6 ? 5 : 1;
+		String start = new String(cps, 0, head).stripTrailing();
+		return start + ".." + new String(cps, cps.length - 1, 1);
 	}
 }

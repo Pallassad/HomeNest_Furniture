@@ -1,11 +1,12 @@
 <%-- Chi tiết sản phẩm cho khách (F2 – Nguyễn Văn Đăng). Chỉ hiện biến thể đang bán.
-     Chọn biến thể thì product.js đổi giá, SKU, kích thước, tình trạng kho. @nhat 08/12: nút Thêm vào giỏ gửi form #pdCart tới /cart/add (F6); khối Thuê theo tháng (rentals) dẫn tới /account/rentals/new. --%>
+     Chọn biến thể thì product.js đổi giá, SKU, kích thước, tình trạng kho. @nhat 08/12: nút Thêm vào giỏ gửi form #pdCart tới /cart/add (F6); khối Thuê theo tháng (rentals) dẫn tới /account/rentals/new. @vy 12/12: dòng điểm đánh giá dưới tên + khối _reviews.jspf (F10); nút Viết đánh giá (pendingItem) nằm trong _reviews.jspf. @vy 13/12: sao làm tròn xuống (substringBefore, không +0.5), điểm 1 số lẻ bên cạnh. --%>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
     <%@ include file="/WEB-INF/views/common/head.jspf" %>
     <link href="${ctx}/assets/css/catalog.css" rel="stylesheet">
     <link href="${ctx}/assets/css/shop.css" rel="stylesheet">
+    <link href="${ctx}/assets/css/review.css" rel="stylesheet">
     <title><c:out value="${product.name}"/> · Homenest</title>
 </head>
 <body>
@@ -43,6 +44,11 @@
         <div class="pd-info">
             <c:if test="${not empty product.brand}"><div class="small grey"><c:out value="${product.brand.name}"/></div></c:if>
             <h1><c:out value="${product.name}"/></h1>
+            <c:if test="${rating.count > 0}">
+                <p class="rv-line"><c:set var="starsValue" value="${fn:substringBefore(rating.average += '.', '.')}"/><%@ include file="/WEB-INF/views/common/_stars.jspf" %>
+                    <b><fmt:formatNumber value="${rating.average}" maxFractionDigits="1" minFractionDigits="1"/></b>
+                    · <a class="u" href="#reviews"><fmt:message key="reviews.count"><fmt:param value="${rating.count}"/></fmt:message></a></p>
+            </c:if>
             <c:set var="first" value="${null}"/>
             <c:forEach var="v" items="${product.variants}">
                 <c:if test="${v.active and (empty first or (first.stock == 0 and v.stock > 0))}"><c:set var="first" value="${v}"/></c:if>
@@ -117,6 +123,8 @@
             </c:if>
         </div>
     </div>
+
+    <%@ include file="_reviews.jspf" %>
 
     <c:if test="${not empty related}">
         <section class="sec">
