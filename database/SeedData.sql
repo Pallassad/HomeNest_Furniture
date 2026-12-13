@@ -265,3 +265,55 @@ SET IDENTITY_INSERT [dbo].[stock_receipt_items] OFF;
 
 COMMIT TRANSACTION;
 GO
+
+-- =============================================================
+-- F10 Danh gia mau: 3 don DELIVERED (COD) cua tai khoan User + 8 danh gia.
+-- Mon khong co danh gia (DEN-GOM-HA, BT-MAY-80) de thu nut Viet danh gia.
+-- Don mau khong tru ton kho. Khong co anh (/uploads khong nam trong Git).
+-- =============================================================
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+
+DECLARE @uid BIGINT = (SELECT id FROM dbo.users WHERE username = N'User');
+
+INSERT dbo.orders (code, user_id, status, payment_method, receiver_name, receiver_phone, province, shipping_address, shipping_zone_id, subtotal, discount, shipping_fee, total, delivered_at, version, created_at, updated_at, shipped_at, tracking_code)
+VALUES
+ ('OD20261120-0001', @uid, 'DELIVERED', 'COD', N'Khách hàng mẫu', '0900000002', N'Cần Thơ', N'Địa chỉ mẫu, Cần Thơ', 1, 19880000, 0, 0, 19880000, '2026-11-23T10:00:00', 0, '2026-11-20T09:00:00', '2026-11-23T10:00:00', '2026-11-21T08:00:00', 'MAU-0001'),
+ ('OD20261124-0001', @uid, 'DELIVERED', 'COD', N'Khách hàng mẫu', '0900000002', N'Cần Thơ', N'Địa chỉ mẫu, Cần Thơ', 1, 19650000, 0, 0, 19650000, '2026-11-28T15:30:00', 0, '2026-11-24T14:00:00', '2026-11-28T15:30:00', '2026-11-26T08:00:00', 'MAU-0002'),
+ ('OD20261129-0001', @uid, 'DELIVERED', 'COD', N'Khách hàng mẫu', '0900000002', N'Cần Thơ', N'Địa chỉ mẫu, Cần Thơ', 1, 22240000, 0, 0, 22240000, '2026-12-03T11:15:00', 0, '2026-11-29T20:00:00', '2026-12-03T11:15:00', '2026-12-01T08:00:00', 'MAU-0003');
+
+DECLARE @items TABLE (code VARCHAR(20), sku VARCHAR(50), qty INT);
+INSERT @items VALUES
+ ('OD20261120-0001', 'SOFA-OSLO-XAM', 1), ('OD20261120-0001', 'GVP-ERGO-DEN', 1), ('OD20261120-0001', 'DEN-GOM-HA', 1),
+ ('OD20261124-0001', 'SOFA-OSLO-BE', 1), ('OD20261124-0001', 'GA-HAGIANG-XANH', 2), ('OD20261124-0001', 'BT-MAY-80', 1),
+ ('OD20261129-0001', 'SOFA-OSLO-XAM', 1), ('OD20261129-0001', 'KS-3T-160', 1), ('OD20261129-0001', 'GVP-ERGO-DEN', 1);
+
+INSERT dbo.order_items (order_id, variant_id, product_name, variant_desc, sku, unit_price, qty)
+SELECT o.id, v.id, p.name, CONCAT_WS(N' · ', v.color, v.material), v.sku, v.price, i.qty
+FROM @items i
+JOIN dbo.orders o ON o.code = i.code
+JOIN dbo.product_variants v ON v.sku = i.sku
+JOIN dbo.products p ON p.id = v.product_id;
+
+INSERT dbo.payments (order_id, method, amount, status, paid_at, created_at, updated_at)
+SELECT o.id, 'COD', o.total, 'SUCCESS', o.delivered_at, o.delivered_at, o.delivered_at
+FROM dbo.orders o WHERE o.code IN ('OD20261120-0001', 'OD20261124-0001', 'OD20261129-0001');
+
+DECLARE @rv TABLE (code VARCHAR(20), sku VARCHAR(50), rating TINYINT, content NVARCHAR(2000), status VARCHAR(10), at DATETIME2);
+INSERT @rv VALUES
+ ('OD20261120-0001', 'SOFA-OSLO-XAM', 5, N'Sofa êm, khung chắc, giao đúng hẹn. Màu xám ngoài đời đẹp hơn ảnh.', 'VISIBLE', '2026-11-26T09:10:00'),
+ ('OD20261120-0001', 'GVP-ERGO-DEN', 5, N'Ngồi cả ngày không mỏi lưng.', 'VISIBLE', '2026-11-26T09:20:00'),
+ ('OD20261124-0001', 'SOFA-OSLO-BE', 4, N'Sofa đẹp, nệm hơi cứng lúc đầu nhưng ngồi vài hôm thì ổn.', 'VISIBLE', '2026-12-01T19:40:00'),
+ ('OD20261124-0001', 'GA-HAGIANG-XANH', 3, N'Ghế đẹp nhưng lắp hơi khó.' + CHAR(10) + N'Mong có thêm hướng dẫn.', 'VISIBLE', '2026-12-01T19:45:00'),
+ ('OD20261129-0001', 'SOFA-OSLO-XAM', 3, N'Sofa ổn so với giá, vải dễ bám lông thú cưng.', 'VISIBLE', '2026-12-05T08:30:00'),
+ ('OD20261129-0001', 'KS-3T-160', 1, N'Kệ bị xước một góc khi nhận hàng.', 'VISIBLE', '2026-12-05T08:35:00'),
+ ('OD20261129-0001', 'GVP-ERGO-DEN', 2, N'Nội dung mẫu đã bị Admin ẩn (dùng thử nút Hiện lại).', 'HIDDEN', '2026-12-06T21:00:00');
+
+INSERT dbo.reviews (user_id, order_item_id, rating, content, images, status, created_at, updated_at)
+SELECT @uid, oi.id, r.rating, r.content, NULL, r.status, r.at, r.at
+FROM @rv r
+JOIN dbo.orders o ON o.code = r.code
+JOIN dbo.order_items oi ON oi.order_id = o.id AND oi.sku = r.sku;
+
+COMMIT TRANSACTION;
+GO

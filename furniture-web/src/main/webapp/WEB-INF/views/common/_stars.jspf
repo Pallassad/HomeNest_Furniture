@@ -1,0 +1,3 @@
+<%-- Sao dạng 5 ô (F10 – Nguyễn Ngọc Tường Vy): ★ đã tô + ☆ rỗng, đọc to "n / 5 sao".
+     Dùng: <c:set var="starsValue" value="${số sao 0..5}"/> rồi include file này. Cần review.css. --%>
+<span class="rv-stars" role="img" aria-label="<fmt:message key='reviews.starsAria'><fmt:param value='${starsValue}'/></fmt:message>"><c:forEach begin="1" end="${starsValue}">★</c:forEach><i><c:forEach begin="${starsValue + 1}" end="5">☆</c:forEach></i></span>

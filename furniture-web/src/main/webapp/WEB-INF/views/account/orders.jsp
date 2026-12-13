@@ -1,9 +1,11 @@
-<%-- Đơn hàng của tôi (F6 – Nguyễn Sĩ Minh Nhật). Danh sách lấy theo mã người dùng trong SESSION, mới nhất trước. --%>
+<%-- Đơn hàng của tôi (F6 – Nguyễn Sĩ Minh Nhật). Danh sách lấy theo mã người dùng trong SESSION, mới nhất trước.
+     12/12 (@vy): nhãn Chờ đánh giá (n) từ pendingReviews, đếm 1 truy vấn cho cả trang (F10). --%>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
     <%@ include file="/WEB-INF/views/common/head.jspf" %>
     <link href="${ctx}/assets/css/shop.css" rel="stylesheet">
+    <link href="${ctx}/assets/css/review.css" rel="stylesheet">
     <title><fmt:message key="account.orders.title"/></title>
 </head>
 <body>
@@ -37,7 +39,7 @@
                         <article class="ord-card ord-${o.status}">
                             <div class="ord-top">
                                 <a class="mono u" href="${ctx}/account/orders/view?id=${o.id}"><c:out value="${o.code}"/></a>
-                                <span class="ord-st"><fmt:message key="order.status.${o.status}"/></span>
+                                <span class="ord-flags"><span class="ord-st"><fmt:message key="order.status.${o.status}"/></span><c:if test="${pendingReviews[o.id] > 0}"><a class="rv-badge" href="${ctx}/account/orders/view?id=${o.id}"><span aria-hidden="true">★</span> <fmt:message key="reviews.pending.badge"><fmt:param value="${pendingReviews[o.id]}"/></fmt:message></a></c:if></span>
                             </div>
                             <div class="ord-meta">
                                 <span><fmt:message key="order.createdAt"/>&#32;<b><c:out value="${o.createdAtText}"/></b></span>

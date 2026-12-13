@@ -6,13 +6,28 @@
 //  Author			:	Nguyen Si Minh Nhat
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	12/12/2026
+//  Content			:	Gui danh gia cua khach trong don (F10)
+//  ChangedSign		:	@vy
+//---------------------------- EDIT2 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	12/12/2026
+//  Content			:	Dai nhac danh gia o chi tiet don, dem mon cho danh
+//						gia o danh sach don (F10)
+//  ChangedSign		:	@vy
 
 package com.furniture.web.controller;
 
+import com.furniture.dto.PageResult;
 import com.furniture.dto.SessionUser;
 import com.furniture.entity.Order;
+import com.furniture.entity.OrderItem;
+import com.furniture.entity.Review;
 import com.furniture.exception.BusinessException;
 import com.furniture.service.OrderServiceLocal;
+import com.furniture.service.ReviewServiceLocal;
 import com.furniture.web.i18n.I18n;
 import com.furniture.web.util.Vnpay;
 import com.furniture.web.util.WebUtils;
@@ -25,6 +40,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 
 /**
@@ -47,9 +65,15 @@ public class AccountOrderServlet extends HttpServlet {
 			"/WEB-INF/views/account/order-view.jsp";
 	private static final String LIST = "/account/orders";
 	private static final int PAGE_SIZE = 10;
+	/** Trạng thái đơn còn được đánh giá, khớp findDeliveredItem. */
+	private static final Set<String> REVIEWABLE =
+			Set.of("DELIVERED", "RETURN_REQUESTED", "RETURNED");
 
 	@EJB
 	private OrderServiceLocal orderService;
+
+	@EJB
+	private ReviewServiceLocal reviewService;
 
 	/**
 	 * Danh sách / chi tiết đơn.
@@ -65,9 +89,13 @@ public class AccountOrderServlet extends HttpServlet {
 		req.setAttribute("accountTab", "orders");
 		switch (WebUtils.action(req)) {
 			case "/" -> {
-				req.setAttribute("result", orderService.listMine(me.getId(),
+				PageResult<Order> page = orderService.listMine(me.getId(),
 						WebUtils.parseInt(req.getParameter("page"), 1),
-						PAGE_SIZE));
+						PAGE_SIZE);
+				req.setAttribute("result", page);
+				req.setAttribute("pendingReviews", // @vy
+						reviewService.pendingByOrders(me.getId(),
+						page.getItems().stream().map(Order::getId).toList()));
 				req.getRequestDispatcher(LIST_VIEW).forward(req, resp);
 			}
 			case "/view" -> {
@@ -80,6 +108,18 @@ public class AccountOrderServlet extends HttpServlet {
 					return;
 				}
 				req.setAttribute("order", o);
+				if (o.getDeliveredAt() != null
+						&& REVIEWABLE.contains(o.getStatus())) { // @vy
+					Map<Long, Review> done = reviewService
+							.mapByOrder(o.getId(), me.getId());
+					List<OrderItem> todo = o.getItems().stream()
+							.filter(i -> !done.containsKey(i.getId())).toList();
+					req.setAttribute("reviewable", true);
+					req.setAttribute("reviewed", done);
+					req.setAttribute("pendingCount", todo.size());
+					req.setAttribute("firstPendingId",
+							todo.isEmpty() ? null : todo.get(0).getId());
+				}
 				req.setAttribute("vnpayReady", Vnpay.isConfigured());
 				req.getRequestDispatcher(DETAIL_VIEW).forward(req, resp);
 			}

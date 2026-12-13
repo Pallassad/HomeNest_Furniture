@@ -1,0 +1,67 @@
+<%-- Khối đánh giá ở trang chi tiết sản phẩm (F10 – Nguyễn Ngọc Tường Vy).
+     Servlet đặt: pendingItem (mã dòng đơn chưa đánh giá, hoặc null), rating (RatingSummary), starCounts (long[6]), reviewStars (Integer hoặc null), reviews (PageResult). Tên người đánh giá đã che ở server (Review.getReviewerName). --%>
+<section id="reviews" class="sec rv">
+    <div class="sec-head rv-headrow"><h2><fmt:message key="reviews.heading"/></h2>
+        <c:if test="${not empty pendingItem}"><a class="btn btn-line rv-btn" href="${ctx}/account/reviews/new?item=${pendingItem}"><span aria-hidden="true">★</span> <fmt:message key="reviews.write"/></a></c:if>
+    </div>
+    <c:choose>
+        <c:when test="${rating.count == 0}"><p class="grey"><fmt:message key="reviews.none"/></p></c:when>
+        <c:otherwise>
+            <div class="rv-sum">
+                <div class="rv-score">
+                    <b><fmt:formatNumber value="${rating.average}" maxFractionDigits="1" minFractionDigits="1"/></b>
+                    <c:set var="starsValue" value="${fn:substringBefore(rating.average += '.', '.')}"/><%@ include file="/WEB-INF/views/common/_stars.jspf" %>
+                    <span class="small grey"><fmt:message key="reviews.count"><fmt:param value="${rating.count}"/></fmt:message></span>
+                </div>
+                <ul class="rv-bars">
+                    <c:forEach var="n" begin="1" end="5">
+                        <c:set var="star" value="${6 - n}"/>
+                        <c:set var="cnt" value="${starCounts[star]}"/>
+                        <li class="${reviewStars == star ? 'on' : ''}">
+                            <a href="${ctx}/products/${product.slug}?stars=${star}#reviews"><fmt:message key="reviews.filterStars"><fmt:param value="${star}"/></fmt:message></a>
+                            <span class="rv-bar"><i style="width:${cnt * 100 / rating.count}%"></i></span>
+                            <span class="small grey">${cnt}</span>
+                        </li>
+                    </c:forEach>
+                </ul>
+            </div>
+        </c:otherwise>
+    </c:choose>
+
+    <c:if test="${rating.count > 0}">
+        <p class="rv-filter small"><a class="u ${empty reviewStars ? 'on' : ''}" href="${ctx}/products/${product.slug}#reviews"><fmt:message key="reviews.filterAll"/></a></p>
+    </c:if>
+    <c:if test="${rating.count > 0 and empty reviews.items}"><p class="grey"><fmt:message key="reviews.noneForStars"><fmt:param value="${reviewStars}"/></fmt:message></p></c:if>
+
+    <c:forEach var="r" items="${reviews.items}">
+        <article class="rv-card">
+            <div class="rv-head">
+                <b><c:choose><c:when test="${not empty r.reviewerName}"><c:out value="${r.reviewerName}"/></c:when><c:otherwise><fmt:message key="reviews.anonymous"/></c:otherwise></c:choose></b>
+                <c:set var="starsValue" value="${r.rating}"/><%@ include file="/WEB-INF/views/common/_stars.jspf" %>
+                <span class="small grey"><c:out value="${r.createdAtText}"/></span>
+            </div>
+            <div class="small grey"><fmt:message key="reviews.verified"/><c:if test="${not empty r.orderItem.variantDesc}"> · <c:out value="${r.orderItem.variantDesc}"/></c:if></div>
+            <c:if test="${not empty r.content}"><p class="rv-body"><c:out value="${r.content}"/></p></c:if>
+            <c:if test="${not empty r.imageList}">
+                <div class="rv-thumbs">
+                    <c:forEach var="img" items="${r.imageList}"><a href="${ctx}<c:out value='${img}'/>" target="_blank" rel="noopener"><img src="${ctx}<c:out value='${img}'/>" alt="" loading="lazy"></a></c:forEach>
+                </div>
+            </c:if>
+        </article>
+    </c:forEach>
+
+    <c:if test="${reviews.totalPages > 1}">
+        <c:url var="rvUrl" value="/products/${product.slug}">
+            <c:if test="${not empty reviewStars}"><c:param name="stars" value="${reviewStars}"/></c:if>
+        </c:url>
+        <c:set var="rvSep" value="${fn:contains(rvUrl, '?') ? '&amp;' : '?'}"/>
+        <nav class="shop-pager" aria-label="<fmt:message key='users.pagination'/>">
+            <c:forEach var="pg" begin="1" end="${reviews.totalPages}">
+                <c:choose>
+                    <c:when test="${pg == reviews.page}"><span class="on" aria-current="page">${pg}</span></c:when>
+                    <c:otherwise><a href="${rvUrl}${rvSep}rpage=${pg}#reviews">${pg}</a></c:otherwise>
+                </c:choose>
+            </c:forEach>
+        </nav>
+    </c:if>
+</section>
