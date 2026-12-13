@@ -1,11 +1,13 @@
 <%-- Chi tiết đơn của tôi (F6, F7 – Nguyễn Sĩ Minh Nhật).
      PENDING: khách hủy (lý do bắt buộc) · DELIVERED trong 7 ngày: yêu cầu trả hàng · đơn VNPAY chưa trả: nút Thanh toán lại.
+     12/12 (@vy): nút Viết đánh giá / nhãn Đã đánh giá ngay dưới tên từng món, dải nhắc món chưa đánh giá đầu trang (F10).
      10/12 (@huy): tên / mã người dùng nhập trong fmt:param bọc fn:escapeXml (chống XSS). --%>
 <!DOCTYPE html>
 <html lang="${lang}">
 <head>
     <%@ include file="/WEB-INF/views/common/head.jspf" %>
     <link href="${ctx}/assets/css/shop.css" rel="stylesheet">
+    <link href="${ctx}/assets/css/review.css" rel="stylesheet">
     <title><c:out value="${order.code}"/> · <fmt:message key="header.myOrders"/></title>
 </head>
 <body>
@@ -25,6 +27,13 @@
         </div>
 
         <%@ include file="/WEB-INF/views/common/flash.jspf" %>
+
+        <c:if test="${reviewable and pendingCount > 0}">
+            <div class="rv-banner" role="status">
+                <span><b><fmt:message key="reviews.pending.banner"><fmt:param value="${pendingCount}"/></fmt:message></b></span>
+                <a class="btn btn-line rv-btn" href="#item-${firstPendingId}"><span aria-hidden="true">★</span> <fmt:message key="reviews.pending.go"/></a>
+            </div>
+        </c:if>
 
         <article class="ord-card ord-${st}">
             <div class="ord-top">
@@ -54,8 +63,21 @@
 
             <div class="ord-items">
                 <c:forEach var="it" items="${order.items}">
-                    <div class="ord-item">
-                        <span><c:out value="${it.productName}"/> × ${it.qty}<c:if test="${not empty it.variantDesc}"><span class="cart-sub"><c:out value="${it.variantDesc}"/></span></c:if></span>
+                    <div class="ord-item" id="item-${it.id}">
+                        <span><c:out value="${it.productName}"/> × ${it.qty}<c:if test="${not empty it.variantDesc}"><span class="cart-sub"><c:out value="${it.variantDesc}"/></span></c:if>
+                            <c:if test="${reviewable}">
+                                <c:set var="rv" value="${reviewed[it.id]}"/>
+                                <c:choose>
+                                    <c:when test="${not empty rv}">
+                                        <span class="rv-under small rv-done"><fmt:message key="reviews.done"/>
+                                            <c:set var="starsValue" value="${rv.rating}"/><%@ include file="/WEB-INF/views/common/_stars.jspf" %>
+                                            <c:if test="${rv.hidden}"><em class="rv-hidden"><fmt:message key="reviews.hiddenMine"/></em></c:if></span>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <a class="btn btn-line rv-btn rv-under" href="${ctx}/account/reviews/new?item=${it.id}"><span aria-hidden="true">★</span> <fmt:message key="reviews.write"/></a>
+                                    </c:otherwise>
+                                </c:choose>
+                            </c:if></span>
                         <span><fmt:formatNumber value="${it.unitPrice * it.qty}" maxFractionDigits="0"/> ₫</span>
                     </div>
                 </c:forEach>

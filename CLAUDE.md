@@ -3,7 +3,7 @@
 > File này ghi lại **những gì đã làm trong project** và **cách dùng đa ngôn ngữ VI | EN**, để cả nhóm (và Claude ở phiên sau) nắm nhanh.
 > Hướng dẫn cài đặt / chạy xem `README.md`.
 > **Đặc tả đầy đủ đề tài, 12 chức năng, luồng xử lý, hợp đồng EJB và việc còn lại: `HomeNest_Spec.md`. Đọc file đó trước khi code.**
-> Cập nhật lần cuối: 10/12/2026.
+> Cập nhật lần cuối: 13/12/2026.
 
 @HomeNest_Spec.md
 
@@ -111,7 +111,7 @@
 | --- | --- | --- | --- | --- |
 | 1 | **F6** Danh sách yêu thích (`wishlists`) | Nhật | Nút tim ở trang / thẻ sản phẩm, `/account/wishlist`, thêm vào giỏ từ danh sách | Entity `Wishlist` + Facade; làm theo mẫu `CartService` |
 | ✅ 2 | **F10** Gắn không gian + sản phẩm vào bài viết (`posts.space_id`, `post_products`) | Huy (đứng tên Vy) | Ô chọn trong form bài viết, khối "Sản phẩm trong bài" ở `/posts/{slug}` | Trang bài viết; đọc qua hàm của Đăng, không truy vấn thẳng bảng F2 |
-| 3 | **F10** Đánh giá (`reviews`) | Huy (đứng tên Vy) | 1–5 sao, ảnh (JSON), mỗi dòng đơn 1 đánh giá, Admin ẩn; `ReviewService.summary` cho trang sản phẩm | `OrderService.findDeliveredItem`, `UploadService`; `ReviewService` đang là bản khung |
+| ✅ 3 | **F10** Đánh giá (`reviews`) | Huy (đứng tên Vy) | 1–5 sao, ảnh (JSON), mỗi dòng đơn 1 đánh giá, Admin ẩn; `ReviewService.summary` cho trang sản phẩm | `OrderService.findDeliveredItem`, `UploadService`; `ReviewService` đang là bản khung |
 | 4 | **F2** Combo theo không gian (`combos`, `combo_items`) | Đăng | Quản trị combo (menu `nav.roomBundles` đang là nút mẫu), trang khách, nút *Thêm vào giỏ* | `ProductCatalog.comboLines`, `CartService.addItems` |
 | 5 | **F12** Bảo hành & lắp đặt (`warranty_claims`) | Huy (đứng tên Vy) | Khách gửi yêu cầu; vòng đời NEW → ASSIGNED → IN_PROGRESS → DONE / REJECTED; hạn = ngày giao + `warranty_months`, quá hạn tính phí | Entity `WarrantyClaim`, `findDeliveredItem`, `UserService.listStaff`. Chốt khi làm: chụp `warranty_months` vào `order_items` (đặc tả mục 12) |
 | 6 | **F9** Báo giá B2B (`quote_requests`, `quote_items`) | Huy (đứng tên Vy) | Gửi yêu cầu (cả khách vãng lai), Staff lập báo giá, khách đồng ý / từ chối, hết hạn; `QuoteService.createFromAppointment` (F11); `OrderService.createFromQuote` (cùng 1 transaction) | `QuoteService` bản khung, `UserService.findOrCreateCustomer` |
@@ -125,7 +125,7 @@ Xong mỗi dòng thì đánh dấu ✅ ở bảng tiến độ mục 1 và ghi n
 | Việc | Loại | Ghi chú |
 | --- | --- | --- |
 | Vòng quay phát mã cá nhân | Cải tiến (sự kiện) | Mục 5.1 số 2. Dùng lại `issuePersonal` làm ở mục 0.1.1 số 8 |
-| Dashboard số liệu thật (doanh thu, đơn theo trạng thái, bán chạy) | Thống kê UC30 | Đặc tả ghi không tính là chức năng riêng. Hiện chỉ có thống kê người dùng |
+| Dashboard số liệu thật (doanh thu, đơn theo trạng thái, bán chạy) | Thống kê UC30 | Đặc tả ghi không tính là chức năng riêng. Hiện chỉ có thống kê người dùng. Khóa `dash.reviewsAwaitingApproval` là chữ mẫu, đổi thành "Đánh giá mới 7 ngày" khi làm |
 | Sửa câu "đặt hàng không cần tài khoản" ở trang đăng nhập | Câu chữ | Nhóm chốt trước (mục 5.1) |
 | Đổi tên 1 biến thể sofa Milano *Kem · Da PU* bị trùng | Dữ liệu mẫu | Sửa ở trang quản trị Sản phẩm |
 | Nhãn "Quá hạn" cho lịch hẹn PENDING đã qua giờ; email cho khách vãng lai | Cải tiến F11 | Mục 5 |
@@ -138,6 +138,11 @@ Xong mỗi dòng thì đánh dấu ✅ ở bảng tiến độ mục 1 và ghi n
 | Tô sáng dòng vừa lưu ở `/admin/categories`, `/admin/brands` | Cải tiến | Đã làm ở `/admin/spaces` (10/12) |
 | Khối *Bài viết liên quan* ở trang chi tiết sản phẩm (đọc qua hàm của F10) | Cải tiến F10 | Chưa làm |
 | Câu báo riêng khi xóa không gian đang có bài dùng (hiện dùng chung `error.catalog.inUse`) | Câu chữ | Xem mục 5.3 |
+| Sao trên thẻ sản phẩm (`product/_card.jspf`) ở `/products`, trang chủ, sản phẩm liên quan | Cải tiến F10 | Cần hàm đọc điểm theo lô, tránh truy vấn từng sản phẩm |
+| Sắp xếp `/products` theo điểm đánh giá | Cải tiến F10 | Cần điểm theo lô (như trên) |
+| Shop trả lời đánh giá | Cải tiến F10 | Cần cột mới `reply`, `replied_at` (đổi CSDL) |
+| Trang *Đánh giá của tôi* `/account/reviews` | Cải tiến F10 | Hiện khách xem đánh giá ngay ở chi tiết đơn |
+| Khách sửa / xóa đánh giá | Cải tiến F10 | Chốt 12/12: chưa làm đợt này |
 
 **Làm bất cứ lúc nào (không tính là việc phụ):** chạy thử banner trên GlassFish (bài viết đã chạy 10/12); đổi mật khẩu `sa` (mật khẩu cũ còn trong lịch sử Git); trước khi nộp đổi `UNLIMITED_SPINS` về `false`.
 
@@ -175,6 +180,7 @@ Xong mỗi dòng thì đánh dấu ✅ ở bảng tiến độ mục 1 và ghi n
 | **F11** Tạo yêu cầu báo giá sau khảo sát tại nhà | ⏳ Chờ F9 (`QuoteService` đang là stub) |
 | Menu quản trị sắp theo F1 → F12, bỏ các mục không thuộc đồ án | ✅ (02/12) |
 | **F10** Bài viết: quản trị `/admin/posts` (STAFF + ADMIN), trang khách `/posts`, `/posts/{slug}`, mục Cảm hứng trên trang chủ | ✅ (03/12; 10/12 chạy thử bằng Playwright trên GlassFish) |
+| **F10** Đánh giá sản phẩm (`reviews`): khách viết khi đơn đã giao (1–5 sao, tối đa 5 ảnh), trang sản phẩm có điểm + lọc sao + phân trang, `/admin/reviews` (Admin ẩn / hiện) | ✅ (13/12; Playwright 31/31 theo báo cáo coder, Huy thử tay luồng chính). Xem nhật ký 13/12 |
 | **F10** Gắn không gian + sản phẩm vào bài (tối đa 8), lọc `/posts?spaceId=`, trình soạn Quill 2.0.3 + nút tải ảnh, lọc HTML 2 đầu | ✅ (09–10/12; Playwright 10/12 đạt, xem mục 2) |
 | `/admin/spaces`: tô sáng dòng vừa lưu, ô tải ảnh; menu *Không gian* xổ theo 3 nhóm (`ShopNavFilter`, cache 60 giây) | ✅ (10/12; Playwright 10/12 đạt) |
 | **F10** Banner trang chủ: quản trị `/admin/banners` (chỉ ADMIN), banner chạy tự động trên trang chủ | ✅ (03/12, chưa chạy thử trên GlassFish) |
@@ -193,13 +199,38 @@ Xong mỗi dòng thì đánh dấu ✅ ở bảng tiến độ mục 1 và ghi n
 | **F7** Vùng giao hàng `/admin/shipping` (ADMIN sửa, 34 tỉnh tick chọn); `ShippingService.quote` chạy thật; 4 vùng mẫu phủ 34 tỉnh; phí giao tính ở trang thanh toán | ✅ (Claude 08/12, chạy thật) |
 | Cho thuê nội thất `/admin/rentals`: hợp đồng thuê theo tháng (lập, giữ đồ, giao, nhận lại, hoàn cọc, hủy, lọc quá hạn) + `/admin/rentals/items` giá thuê từng biến thể (ADMIN) | ✅ (Claude 08/12, như trên). Chức năng **ngoài 12 chức năng của đặc tả**, cần nhóm chốt |
 | Cho thuê phía khách: `/rentals`, khối *Thuê theo tháng* ở trang sản phẩm, gửi yêu cầu `/account/rentals/new`, *Thuê nội thất của tôi* `/account/rentals` (hủy khi chờ xác nhận, báo trả đồ) | ✅ (Claude 08/12 tối, chạy thật) |
-| F8, F9, F10 đánh giá, F12 (Huy); F6 yêu thích (Nhật); F2 combo (Đăng) | ⏳ Chưa làm. Thứ tự làm: xem **mục 0.1.1** |
+| F8, F9, F12 (Huy); F6 yêu thích (Nhật); F2 combo (Đăng) | ⏳ Chưa làm. Thứ tự làm: xem **mục 0.1.1** |
 
 **Tài khoản mẫu:** `Admin` / `Admin123` (vào `/admin`) · `Staff` / `Staff123` (nhân viên, vào `/admin` nhưng không vào Người dùng, Showroom) · `User` / `User123` (khách). Mật khẩu phân biệt hoa/thường. Cài CSDL mới (xem README mục 2.1): chạy `database/FurnitureShop.sql` (chỉ tạo cấu trúc 41 bảng; nếu CSDL `FurnitureShop` đã tồn tại thì script tự dừng, không xóa gì) rồi chạy `database/SeedData.sql` (dữ liệu mẫu + 3 tài khoản trên). Muốn tạo lại từ đầu thì tự xóa CSDL cũ trong SSMS trước. Từ 12/12 bỏ các file `Patch_*.sql`; CSDL cũ thì tạo lại bằng `FurnitureShop.sql` + `SeedData.sql` (mất dữ liệu thử cũ). **Không commit bản SQL xuất từ CSDL có dữ liệu thật** (repo public).
 
 ---
 
 ## 2. Nhật ký thay đổi
+
+### 13/12/2026 – F10 Đánh giá sản phẩm (Huy, đứng tên Vy)
+- **Kế hoạch:** `docs/plans/f10-reviews.md` (mục 0.1.1 số 3, đã ✅). Quyết định đã chốt 12/12 ở mục 9 của kế hoạch. Không đổi cấu trúc CSDL (bảng `reviews` đã có sẵn).
+- **Khách:** ở `/account/orders/view?id=` có nút *Viết đánh giá* cạnh từng món đã giao (đơn `DELIVERED`, `RETURN_REQUESTED`, `RETURNED`). Món đã đánh giá hiện *Đã đánh giá ★n* (+ *Đang bị ẩn* nếu Admin ẩn). Dải đầu đơn nhắc số món còn lại; `/account/orders` có nhãn *Chờ đánh giá (n)*. Form `/account/reviews/new?item=`: 1–5 sao, nhận xét tối đa 2000 ký tự, tối đa 5 ảnh, mỗi ảnh ≤ 5 MB, lưu `/uploads/reviews/`. Không sửa, không xóa đánh giá.
+- **Trang sản phẩm `/products/{slug}`:** điểm trung bình (làm tròn xuống, 1 số lẻ) + số lượt, thanh đếm 5→1 sao (lọc `?stars=`), 5 đánh giá / trang (`rpage`), nút *Viết đánh giá* nếu khách có món đã giao chưa đánh giá. Tên người đánh giá che bằng `TextUtil.maskName`. Không có họ tên thì hiện *Khách hàng*.
+- **Admin `/admin/reviews`:** STAFF xem, tìm, lọc sao / trạng thái (20 dòng / trang). ADMIN ẩn / hiện; STAFF gửi POST thẳng bị 403. Bật menu *Đánh giá*.
+- **Điểm trung bình:** `ReviewService.summary` chạy 1 query `GROUP BY rating` (chỉ `VISIBLE`), Java tính trung bình. Trang sản phẩm dùng lại mảng đếm đó cho nút lọc sao, không gọi `summary` thêm. `AVG` trong JPQL không dùng (trả số nguyên với cột `TINYINT`).
+- **EJB:** `ReviewService` và `ReviewServiceLocal` (hết bản khung): `starCounts`, `toSummary`, `listForProduct`, `prepare`, `create`, `mapByOrder`, `pendingByOrders`, `pendingItemForProduct`, `search`, `setHidden`. `Review`: 3 named query, `getImageList`, `getCreatedAtText`, `getReviewerName`, `isHidden`. `TextUtil.maskName` (mới). `Uploads.saveAll` (mới, lưu nhiều ảnh, lỗi thì xóa ảnh vừa lưu).
+- **File mới:** `controller/AccountReviewServlet`, `controller/admin/AdminReviewServlet`; JSP `account/review-form`, `product/_reviews.jspf`, `admin/reviews/list`, `common/_stars.jspf`; `assets/css/review.css`.
+- **File sửa:** `entity/Review`, `service/ReviewService(Local)`, `util/TextUtil`, `web/util/Uploads`, `admin/_sidebar.jspf` (menu Đánh giá), `database/SeedData.sql`, 2 file i18n.
+- **File người khác đã sửa (đã có khối EDIT @vy hoặc ghi chú @vy; báo người phụ trách):**
+  - Nhật: `AccountOrderServlet` (EDIT1, EDIT2), `account/order-view.jsp`, `account/orders.jsp` (ghi chú @vy).
+  - Đăng: `ProductServlet` (EDIT2, EDIT3), `product/detail.jsp` (ghi chú @vy, không có khối EDIT). Đăng rà lại khi sửa tiếp trang này.
+- **i18n:** thêm 52 khóa (`reviews.*` 46, `error.review.*` 6) mỗi file; 1712 khóa mỗi file, 2 file khớp.
+- **CSDL:** không đổi cấu trúc. `database/SeedData.sql` thêm khối `-- F10 Danh gia mau`: 3 đơn `DELIVERED` (COD) của `User` (`OD20261120-0001`, `OD20261124-0001`, `OD20261129-0001`) và 7 đánh giá (6 `VISIBLE`, 1 `HIDDEN`, không có ảnh). **Cần tạo lại CSDL ở lần chung sau PR CSDL `huy/db-f12-f9-f13`.**
+- **Kiểm thử (theo báo cáo coder, Playwright trên GlassFish `http://localhost:8080/furniture`):** 31/31 kịch bản mục 8 của kế hoạch đạt, 6 mục sửa thêm đạt, sao làm tròn xuống đạt. Huy thử tay luồng chính ngày 13/12.
+- **Giới hạn và việc cần kiểm lại:**
+  - Chưa thử: ảnh > 5 MB, file `.jpg` giả, 2 khách khác nhau cùng đánh giá. Tên rỗng hiện *Khách hàng* chỉ kiểm bằng javac. Seed không có ảnh mẫu.
+  - Che tên: Huy đổi quy tắc ngày 13/12 thành 5 ký tự đầu + `..` + ký tự cuối (tên 2–6 ký tự: ký tự đầu + `..` + cuối; VD `Nguyen Van A` → `Nguye..A`, `Minh` → `M..h`), thay cho `Nguyễn V. A.` ban đầu; kế hoạch mục 5.4 và kịch bản 28, 31 đã sửa theo.
+  - Sao làm tròn xuống dùng `fn:substringBefore(rating.average += '.', '.')`: `+=` là toán tử nối chuỗi của EL 3.0 (Jakarta EL), đã chạy trên GlassFish.
+  - `AccountReviewServlet` mượn `AccountAppointmentServlet.firstError`; nên gom ra `WebUtils` khi rảnh.
+- **Ghi thêm:**
+  - Quy trình dây chuyền 12/12 (coder tự test GlassFish): `docs/HomeNest_Prompts_Agents.md` mục 1.
+  - Đã chép đặc tả F13 *Thu cũ đổi mới* vào `HomeNest_Spec.md` (mục 4, 5, 6, 7).
+  - Đã có kế hoạch chốt cho #5 F12, #6 F9, #7 F8, #8 Thu cũ đổi mới (`docs/plans/f12-warranty.md`, `f9-quotes.md`, `f8-ai-consultant.md`, `trade-in.md`) và PR CSDL (`docs/plans/db-f12-f9-f13.md`).
 
 ### 10/12/2026 – F10 gắn không gian + sản phẩm vào bài, sửa /admin/spaces, trình soạn bài (Huy, đứng tên Vy)
 - **Làm từ 09/12, chạy thật 10/12.** Kế hoạch: `docs/plans/f10-post-links.md` (mục 0.1.1 số 2, đã ✅) và `docs/plans/fix-spaces-post-editor.md`. Không đổi CSDL (dùng `posts.space_id`, `post_products` có sẵn).
@@ -578,6 +609,8 @@ File chính: `service/CouponService`, `ShippingService`, `CartService`, `OrderSe
 - **So sánh `BigDecimal` trong EL** bằng `== 0` sai khi số có phần thập phân (`0.00`). Dùng `${x.signum() == 0}`.
 - **`data-confirm`:** trang khách dùng `confirm()` của trình duyệt, trang quản trị dùng hộp riêng trong `admin.js` (nút xác nhận lấy chữ từ `data-confirm-ok`). Test tự động phải bấm nút trong hộp đó.
 - **Query có tham số tùy chọn:** không `setParameter` cho tham số không có trong câu JPQL (EclipseLink báo lỗi). Xem `RentalService.listRentable`.
+- **Làm tròn điểm sao:** `fmt:formatNumber` (JSTL) không có thuộc tính `roundingMode`. Làm tròn xuống bằng cách cắt phần thập phân của chuỗi số bằng `fn:substringBefore`, không cộng 0.5.
+- **NetBeans có thể mở nhầm `HomeNest_Furniture-main`** (bản tải ZIP, không có Git). Run trong NetBeans khi đó chạy code cũ. Phải mở `HomeNest_Furniture-git`.
 
 - **Trước khi nộp bài: đổi `EventServiceLocal.UNLIMITED_SPINS` về `false`** (đang `true` để test vòng quay không giới hạn).
 - **Dữ liệu trong CSDL không tự song ngữ.** Họ tên, tên sản phẩm, bài viết vẫn giữ nguyên như đã nhập. Ví dụ tài khoản Admin có họ tên là "Quản trị viên", nên bản tiếng Anh hiện "Hello, Quản trị viên". Muốn song ngữ dữ liệu phải thêm cột (`name_en`…), đây là việc lớn và không bắt buộc cho đồ án.
