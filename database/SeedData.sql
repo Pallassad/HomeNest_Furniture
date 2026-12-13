@@ -12,7 +12,7 @@ BEGIN TRANSACTION;
 
 SET IDENTITY_INSERT [dbo].[users] ON;
 INSERT [dbo].[users] ([id], [username], [email], [password_hash], [full_name], [phone], [role], [status], [last_login_at], [created_at], [updated_at]) VALUES (1, N'Admin', N'admin@furniture.local', N'$2a$10$eurCKXFOcQCndOM1dhLUH.NhE3He2RpBONH.Fx6iOXLQXGX/QTET2', N'Quản trị viên', N'0900000001', N'ADMIN', N'ACTIVE', NULL, CAST(N'2026-11-02T16:06:06.7608251' AS DateTime2), CAST(N'2026-12-10T15:30:46.6285188' AS DateTime2))
-INSERT [dbo].[users] ([id], [username], [email], [password_hash], [full_name], [phone], [role], [status], [last_login_at], [created_at], [updated_at]) VALUES (2, N'User', N'user@furniture.local', N'$2a$10$8fHFU6mNDN9nJnrxEHR0G.KmIuLVg0D7ycD8qdPLL6txv8XJSms36', N'Khách hàng mẫu', N'0900000002', N'CUSTOMER', N'ACTIVE', NULL, CAST(N'2026-11-02T16:06:06.7608251' AS DateTime2), CAST(N'2026-12-10T15:29:16.4252793' AS DateTime2))
+INSERT [dbo].[users] ([id], [username], [email], [password_hash], [full_name], [phone], [role], [status], [last_login_at], [created_at], [updated_at]) VALUES (2, N'User', N'user@furniture.local', N'$2a$10$8fHFU6mNDN9nJnrxEHR0G.KmIuLVg0D7ycD8qdPLL6txv8XJSms36', N'Nguyễn Văn An', N'0900000002', N'CUSTOMER', N'ACTIVE', NULL, CAST(N'2026-11-02T16:06:06.7608251' AS DateTime2), CAST(N'2026-12-10T15:29:16.4252793' AS DateTime2))
 INSERT [dbo].[users] ([id], [username], [email], [password_hash], [full_name], [phone], [role], [status], [last_login_at], [created_at], [updated_at]) VALUES (8, N'Staff', N'staff@furniture.local', N'$2a$10$7uD0kv0SeoJWK9dY/cLsduESssvGTGcML3LU1lQ7cEr3c8Q6Y0hPy', N'Nhân viên mẫu', N'0900000003', N'STAFF', N'ACTIVE', NULL, CAST(N'2026-12-04T12:07:07.1839960' AS DateTime2), CAST(N'2026-12-10T15:29:29.1297871' AS DateTime2))
 SET IDENTITY_INSERT [dbo].[users] OFF;
 
@@ -288,8 +288,8 @@ INSERT @items VALUES
  ('OD20261124-0001', 'SOFA-OSLO-BE', 1), ('OD20261124-0001', 'GA-HAGIANG-XANH', 2), ('OD20261124-0001', 'BT-MAY-80', 1),
  ('OD20261129-0001', 'SOFA-OSLO-XAM', 1), ('OD20261129-0001', 'KS-3T-160', 1), ('OD20261129-0001', 'GVP-ERGO-DEN', 1);
 
-INSERT dbo.order_items (order_id, variant_id, product_name, variant_desc, sku, unit_price, qty)
-SELECT o.id, v.id, p.name, CONCAT_WS(N' · ', v.color, v.material), v.sku, v.price, i.qty
+INSERT dbo.order_items (order_id, variant_id, product_name, variant_desc, sku, unit_price, qty, warranty_months)
+SELECT o.id, v.id, p.name, CONCAT_WS(N' · ', v.color, v.material), v.sku, v.price, i.qty, p.warranty_months
 FROM @items i
 JOIN dbo.orders o ON o.code = i.code
 JOIN dbo.product_variants v ON v.sku = i.sku
@@ -314,6 +314,53 @@ SELECT @uid, oi.id, r.rating, r.content, NULL, r.status, r.at, r.at
 FROM @rv r
 JOIN dbo.orders o ON o.code = r.code
 JOIN dbo.order_items oi ON oi.order_id = o.id AND oi.sku = r.sku;
+
+COMMIT TRANSACTION;
+GO
+
+-- =============================================================
+-- F12 Bao hanh mau: 4 yeu cau cua User tren don mau F10.
+-- Mon con trong de thu gui moi: DEN-GOM-HA, BT-MAY-80, GVP-ERGO-DEN.
+-- =============================================================
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+
+DECLARE @uid BIGINT = (SELECT id FROM dbo.users WHERE username = N'User');
+DECLARE @tech BIGINT = (SELECT id FROM dbo.users WHERE username = N'Staff');
+DECLARE @addr NVARCHAR(500) = N'Khách hàng mẫu · 0900000002 · Địa chỉ mẫu, Cần Thơ';
+
+DECLARE @wc TABLE (code VARCHAR(20), ocode VARCHAR(20), sku VARCHAR(50), type VARCHAR(12), description NVARCHAR(2000), preferred DATE,
+ tech BIGINT, sched DATETIME2(0), status VARCHAR(12), note NVARCHAR(1000), done DATETIME2(7), at DATETIME2(7));
+INSERT @wc VALUES
+ ('BH20261125-0001', 'OD20261120-0001', 'SOFA-OSLO-XAM', 'MAINTENANCE', N'Nhờ kiểm tra khung sofa, hơi kêu khi ngồi, kèm vệ sinh nệm.', '2026-11-27', @tech, '2026-11-27T14:00:00', 'DONE', N'Đã siết lại khung, vệ sinh nệm.', '2026-11-27T15:30:00', '2026-11-25T08:00:00'),
+ ('BH20261201-0001', 'OD20261124-0001', 'GA-HAGIANG-XANH', 'ASSEMBLY', N'Cần nhân viên đến lắp 2 ghế ăn.', '2026-12-03', NULL, NULL, 'CANCELLED', NULL, NULL, '2026-12-01T20:00:00'),
+ ('BH20261205-0001', 'OD20261129-0001', 'KS-3T-160', 'REPAIR', N'Kệ bị xước một góc khi nhận hàng, nhờ xử lý lại.', '2026-12-07', @tech, '2026-12-29T09:00:00', 'ASSIGNED', NULL, NULL, '2026-12-05T09:00:00'),
+ ('BH20261210-0001', 'OD20261124-0001', 'SOFA-OSLO-BE', 'REPAIR', N'Đường may ở tay vịn sofa bị bung chỉ.', '2026-12-12', NULL, NULL, 'NEW', NULL, NULL, '2026-12-10T10:00:00');
+
+INSERT dbo.warranty_claims (code, order_item_id, user_id, type, description, images, service_address, preferred_date, technician_id, scheduled_at, is_paid, fee, status, result_note, completed_at, created_at, updated_at)
+SELECT w.code, oi.id, @uid, w.type, w.description, NULL, @addr, w.preferred, w.tech, w.sched, 0, 0, w.status, w.note, w.done, w.at, COALESCE(w.done, w.at)
+FROM @wc w
+JOIN dbo.orders o ON o.code = w.ocode
+JOIN dbo.order_items oi ON oi.order_id = o.id AND oi.sku = w.sku;
+
+COMMIT TRANSACTION;
+GO
+
+-- =============================================================
+-- Thu cu doi moi: khung gia mau (8 loai)
+-- =============================================================
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+
+INSERT dbo.trade_in_types (code, name, price_a, price_b, price_c, price_d, sort_order) VALUES
+ ('SOFA', N'Sofa', 3000000, 2000000, 1000000, 200000, 10),
+ ('BED', N'Giường', 2500000, 1600000, 800000, 150000, 20),
+ ('WARDROBE', N'Tủ quần áo', 2000000, 1300000, 600000, 100000, 30),
+ ('DINING_TABLE', N'Bàn ăn', 1500000, 1000000, 500000, 100000, 40),
+ ('DESK', N'Bàn làm việc', 1200000, 800000, 400000, 80000, 50),
+ ('SHELF', N'Kệ, tủ sách', 800000, 500000, 250000, 50000, 60),
+ ('COFFEE_TABLE', N'Bàn trà', 700000, 450000, 200000, 0, 70),
+ ('CHAIR', N'Ghế (ăn, làm việc)', 500000, 300000, 150000, 30000, 80);
 
 COMMIT TRANSACTION;
 GO

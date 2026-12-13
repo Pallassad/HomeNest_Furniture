@@ -1,5 +1,5 @@
 ﻿-- =============================================================
--- HomeNest - FurnitureShop: CAU TRUC CSDL (41 bang, khong du lieu)
+-- HomeNest - FurnitureShop: CAU TRUC CSDL (44 bang, khong du lieu)
 -- Chay 1 lan tren SQL Server (SSMS: mo file -> Execute).
 -- Sau do chay database/SeedData.sql de co du lieu mau.
 -- Script KHONG tu xoa CSDL cu: neu FurnitureShop da ton tai thi dung lai.
@@ -294,6 +294,7 @@ CREATE TABLE [dbo].[coupons](
 	[created_at] [datetime2](7) NOT NULL,
 	[updated_at] [datetime2](7) NOT NULL,
 	[user_id] [bigint] NULL,
+	[source] [varchar](10) NOT NULL,
 PRIMARY KEY CLUSTERED 
 (
 	[id] ASC
@@ -378,6 +379,7 @@ CREATE TABLE [dbo].[order_items](
 	[sku] [varchar](50) NOT NULL,
 	[unit_price] [decimal](18, 0) NOT NULL,
 	[qty] [int] NOT NULL,
+	[warranty_months] [int] NOT NULL,
 	[line_total]  AS ([unit_price]*[qty]) PERSISTED,
 PRIMARY KEY CLUSTERED 
 (
@@ -643,7 +645,7 @@ CREATE TABLE [dbo].[quote_requests](
 	[company_name] [nvarchar](200) NOT NULL,
 	[contact_name] [nvarchar](100) NOT NULL,
 	[phone] [varchar](15) NOT NULL,
-	[email] [varchar](255) NOT NULL,
+	[email] [varchar](255) NULL,
 	[space_group] [varchar](12) NOT NULL,
 	[area_m2] [decimal](8, 1) NULL,
 	[budget] [decimal](18, 0) NULL,
@@ -653,6 +655,13 @@ CREATE TABLE [dbo].[quote_requests](
 	[quoted_total] [decimal](18, 0) NULL,
 	[valid_until] [date] NULL,
 	[order_id] [bigint] NULL,
+	[appointment_id] [bigint] NULL,
+	[access_token] [char](64) NULL,
+	[reject_reason] [nvarchar](500) NULL,
+	[receiver_name] [nvarchar](100) NULL,
+	[receiver_phone] [varchar](15) NULL,
+	[province] [nvarchar](100) NULL,
+	[shipping_address] [nvarchar](400) NULL,
 	[created_at] [datetime2](7) NOT NULL,
 	[updated_at] [datetime2](7) NOT NULL,
 PRIMARY KEY CLUSTERED 
@@ -946,6 +955,103 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
+/****** Object:  Table [dbo].[trade_in_requests] ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[trade_in_requests](
+	[id] [bigint] IDENTITY(1,1) NOT NULL,
+	[code] [varchar](20) NOT NULL,
+	[user_id] [bigint] NOT NULL,
+	[description] [nvarchar](1000) NOT NULL,
+	[images] [nvarchar](max) NOT NULL,
+	[phone] [varchar](15) NOT NULL,
+	[method] [varchar](10) NOT NULL,
+	[showroom_id] [bigint] NULL,
+	[pickup_address] [nvarchar](500) NULL,
+	[type_id] [bigint] NULL,
+	[grade] [char](1) NULL,
+	[classified_by] [varchar](10) NULL,
+	[ai_note] [nvarchar](500) NULL,
+	[est_price] [decimal](18, 0) NULL,
+	[scheduled_at] [datetime2](0) NULL,
+	[staff_id] [bigint] NULL,
+	[final_type_id] [bigint] NULL,
+	[final_grade] [char](1) NULL,
+	[final_price] [decimal](18, 0) NULL,
+	[inspect_note] [nvarchar](500) NULL,
+	[coupon_id] [bigint] NULL,
+	[status] [varchar](12) NOT NULL,
+	[reason] [nvarchar](500) NULL,
+	[version] [int] NOT NULL,
+	[created_at] [datetime2](7) NOT NULL,
+	[updated_at] [datetime2](7) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [uq_tir_code] UNIQUE NONCLUSTERED 
+(
+	[code] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[trade_in_types] ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[trade_in_types](
+	[id] [bigint] IDENTITY(1,1) NOT NULL,
+	[code] [varchar](20) NOT NULL,
+	[name] [nvarchar](100) NOT NULL,
+	[price_a] [decimal](18, 0) NOT NULL,
+	[price_b] [decimal](18, 0) NOT NULL,
+	[price_c] [decimal](18, 0) NOT NULL,
+	[price_d] [decimal](18, 0) NOT NULL,
+	[sort_order] [int] NOT NULL,
+	[is_active] [bit] NOT NULL,
+	[version] [int] NOT NULL,
+	[created_at] [datetime2](7) NOT NULL,
+	[updated_at] [datetime2](7) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [uq_tit_code] UNIQUE NONCLUSTERED 
+(
+	[code] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[used_items] ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[used_items](
+	[id] [bigint] IDENTITY(1,1) NOT NULL,
+	[request_id] [bigint] NOT NULL,
+	[status] [varchar](12) NOT NULL,
+	[cost] [decimal](18, 0) NULL,
+	[disposal_price] [decimal](18, 0) NULL,
+	[note] [nvarchar](500) NULL,
+	[received_at] [datetime2](0) NOT NULL,
+	[closed_at] [datetime2](0) NULL,
+	[version] [int] NOT NULL,
+	[created_at] [datetime2](7) NOT NULL,
+	[updated_at] [datetime2](7) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [uq_ui_request] UNIQUE NONCLUSTERED 
+(
+	[request_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
 /****** Object:  Table [dbo].[users]    Script Date: 10/12/2026 5:02:16 CH ******/
 SET ANSI_NULLS ON
 GO
@@ -1197,6 +1303,73 @@ CREATE NONCLUSTERED INDEX [ix_wc_tech] ON [dbo].[warranty_claims]
 	[scheduled_at] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 GO
+/****** Object:  Index [ux_wc_open] ******/
+CREATE UNIQUE NONCLUSTERED INDEX [ux_wc_open] ON [dbo].[warranty_claims]
+(
+	[order_item_id] ASC
+)
+WHERE ([status] IN ('NEW','ASSIGNED','IN_PROGRESS'))
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [ux_qr_appt] ******/
+CREATE UNIQUE NONCLUSTERED INDEX [ux_qr_appt] ON [dbo].[quote_requests]
+(
+	[appointment_id] ASC
+)
+WHERE ([appointment_id] IS NOT NULL)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [ix_qr_status] ******/
+CREATE NONCLUSTERED INDEX [ix_qr_status] ON [dbo].[quote_requests]
+(
+	[status] ASC,
+	[valid_until] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [ix_qr_user] ******/
+CREATE NONCLUSTERED INDEX [ix_qr_user] ON [dbo].[quote_requests]
+(
+	[user_id] ASC
+)
+WHERE ([user_id] IS NOT NULL)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [ux_tir_coupon] ******/
+CREATE UNIQUE NONCLUSTERED INDEX [ux_tir_coupon] ON [dbo].[trade_in_requests]
+(
+	[coupon_id] ASC
+)
+WHERE ([coupon_id] IS NOT NULL)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [ix_tir_user] ******/
+CREATE NONCLUSTERED INDEX [ix_tir_user] ON [dbo].[trade_in_requests]
+(
+	[user_id] ASC,
+	[created_at] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [ix_tir_status] ******/
+CREATE NONCLUSTERED INDEX [ix_tir_status] ON [dbo].[trade_in_requests]
+(
+	[status] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [ix_tir_staff] ******/
+CREATE NONCLUSTERED INDEX [ix_tir_staff] ON [dbo].[trade_in_requests]
+(
+	[staff_id] ASC,
+	[scheduled_at] ASC
+)
+WHERE ([status]='SCHEDULED')
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [ix_ui_status] ******/
+CREATE NONCLUSTERED INDEX [ix_ui_status] ON [dbo].[used_items]
+(
+	[status] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
 ALTER TABLE [dbo].[addresses] ADD  DEFAULT ((0)) FOR [is_default]
 GO
 ALTER TABLE [dbo].[addresses] ADD  DEFAULT (sysdatetime()) FOR [created_at]
@@ -1423,6 +1596,36 @@ ALTER TABLE [dbo].[warranty_claims] ADD  DEFAULT (sysdatetime()) FOR [updated_at
 GO
 ALTER TABLE [dbo].[wishlists] ADD  DEFAULT (sysdatetime()) FOR [created_at]
 GO
+ALTER TABLE [dbo].[coupons] ADD  CONSTRAINT [df_coupons_source] DEFAULT ('MANUAL') FOR [source]
+GO
+ALTER TABLE [dbo].[trade_in_requests] ADD  DEFAULT ((0)) FOR [version]
+GO
+ALTER TABLE [dbo].[trade_in_requests] ADD  DEFAULT (sysdatetime()) FOR [created_at]
+GO
+ALTER TABLE [dbo].[trade_in_requests] ADD  DEFAULT (sysdatetime()) FOR [updated_at]
+GO
+ALTER TABLE [dbo].[trade_in_types] ADD  DEFAULT ((0)) FOR [version]
+GO
+ALTER TABLE [dbo].[trade_in_types] ADD  DEFAULT (sysdatetime()) FOR [created_at]
+GO
+ALTER TABLE [dbo].[trade_in_types] ADD  DEFAULT (sysdatetime()) FOR [updated_at]
+GO
+ALTER TABLE [dbo].[used_items] ADD  DEFAULT ((0)) FOR [version]
+GO
+ALTER TABLE [dbo].[used_items] ADD  DEFAULT (sysdatetime()) FOR [created_at]
+GO
+ALTER TABLE [dbo].[used_items] ADD  DEFAULT (sysdatetime()) FOR [updated_at]
+GO
+ALTER TABLE [dbo].[trade_in_requests] ADD  DEFAULT ('NEW') FOR [status]
+GO
+ALTER TABLE [dbo].[trade_in_types] ADD  DEFAULT ((0)) FOR [sort_order]
+GO
+ALTER TABLE [dbo].[trade_in_types] ADD  DEFAULT ((1)) FOR [is_active]
+GO
+ALTER TABLE [dbo].[used_items] ADD  DEFAULT ('CHECKING') FOR [status]
+GO
+ALTER TABLE [dbo].[used_items] ADD  DEFAULT (sysdatetime()) FOR [received_at]
+GO
 ALTER TABLE [dbo].[addresses]  WITH CHECK ADD  CONSTRAINT [fk_addresses_user] FOREIGN KEY([user_id])
 REFERENCES [dbo].[users] ([id])
 GO
@@ -1642,6 +1845,11 @@ GO
 ALTER TABLE [dbo].[quote_requests]  WITH CHECK ADD  CONSTRAINT [fk_qr_user] FOREIGN KEY([user_id])
 REFERENCES [dbo].[users] ([id])
 GO
+ALTER TABLE [dbo].[quote_requests]  WITH CHECK ADD  CONSTRAINT [fk_qr_appt] FOREIGN KEY([appointment_id])
+REFERENCES [dbo].[appointments] ([id])
+GO
+ALTER TABLE [dbo].[quote_requests] CHECK CONSTRAINT [fk_qr_appt]
+GO
 ALTER TABLE [dbo].[quote_requests] CHECK CONSTRAINT [fk_qr_user]
 GO
 ALTER TABLE [dbo].[rental_items]  WITH CHECK ADD  CONSTRAINT [fk_ri_rental] FOREIGN KEY([rental_id])
@@ -1729,6 +1937,41 @@ ALTER TABLE [dbo].[wishlists]  WITH CHECK ADD  CONSTRAINT [fk_wishlists_user] FO
 REFERENCES [dbo].[users] ([id])
 GO
 ALTER TABLE [dbo].[wishlists] CHECK CONSTRAINT [fk_wishlists_user]
+GO
+ALTER TABLE [dbo].[trade_in_requests]  WITH CHECK ADD  CONSTRAINT [fk_tir_user] FOREIGN KEY([user_id])
+REFERENCES [dbo].[users] ([id])
+GO
+ALTER TABLE [dbo].[trade_in_requests] CHECK CONSTRAINT [fk_tir_user]
+GO
+ALTER TABLE [dbo].[trade_in_requests]  WITH CHECK ADD  CONSTRAINT [fk_tir_showroom] FOREIGN KEY([showroom_id])
+REFERENCES [dbo].[showrooms] ([id])
+GO
+ALTER TABLE [dbo].[trade_in_requests] CHECK CONSTRAINT [fk_tir_showroom]
+GO
+ALTER TABLE [dbo].[trade_in_requests]  WITH CHECK ADD  CONSTRAINT [fk_tir_type] FOREIGN KEY([type_id])
+REFERENCES [dbo].[trade_in_types] ([id])
+GO
+ALTER TABLE [dbo].[trade_in_requests] CHECK CONSTRAINT [fk_tir_type]
+GO
+ALTER TABLE [dbo].[trade_in_requests]  WITH CHECK ADD  CONSTRAINT [fk_tir_ftype] FOREIGN KEY([final_type_id])
+REFERENCES [dbo].[trade_in_types] ([id])
+GO
+ALTER TABLE [dbo].[trade_in_requests] CHECK CONSTRAINT [fk_tir_ftype]
+GO
+ALTER TABLE [dbo].[trade_in_requests]  WITH CHECK ADD  CONSTRAINT [fk_tir_staff] FOREIGN KEY([staff_id])
+REFERENCES [dbo].[users] ([id])
+GO
+ALTER TABLE [dbo].[trade_in_requests] CHECK CONSTRAINT [fk_tir_staff]
+GO
+ALTER TABLE [dbo].[trade_in_requests]  WITH CHECK ADD  CONSTRAINT [fk_tir_coupon] FOREIGN KEY([coupon_id])
+REFERENCES [dbo].[coupons] ([id])
+GO
+ALTER TABLE [dbo].[trade_in_requests] CHECK CONSTRAINT [fk_tir_coupon]
+GO
+ALTER TABLE [dbo].[used_items]  WITH CHECK ADD  CONSTRAINT [fk_ui_request] FOREIGN KEY([request_id])
+REFERENCES [dbo].[trade_in_requests] ([id])
+GO
+ALTER TABLE [dbo].[used_items] CHECK CONSTRAINT [fk_ui_request]
 GO
 ALTER TABLE [dbo].[ai_messages]  WITH CHECK ADD  CONSTRAINT [ck_aim_json] CHECK  (([suggested_products] IS NULL OR isjson([suggested_products])=(1)))
 GO
@@ -1858,6 +2101,10 @@ ALTER TABLE [dbo].[order_items]  WITH CHECK ADD  CONSTRAINT [ck_oi_qty] CHECK  (
 GO
 ALTER TABLE [dbo].[order_items] CHECK CONSTRAINT [ck_oi_qty]
 GO
+ALTER TABLE [dbo].[order_items]  WITH CHECK ADD  CONSTRAINT [ck_oi_warranty] CHECK  (([warranty_months]>=(0) AND [warranty_months]<=(120)))
+GO
+ALTER TABLE [dbo].[order_items] CHECK CONSTRAINT [ck_oi_warranty]
+GO
 ALTER TABLE [dbo].[orders]  WITH CHECK ADD  CONSTRAINT [ck_orders_cancel] CHECK  (([status]<>'CANCELLED' OR [cancel_reason] IS NOT NULL))
 GO
 ALTER TABLE [dbo].[orders] CHECK CONSTRAINT [ck_orders_cancel]
@@ -1985,6 +2232,14 @@ GO
 ALTER TABLE [dbo].[quote_requests]  WITH CHECK ADD  CONSTRAINT [ck_qr_status] CHECK  (([status]='EXPIRED' OR [status]='REJECTED' OR [status]='CONVERTED' OR [status]='ACCEPTED' OR [status]='QUOTED' OR [status]='NEW'))
 GO
 ALTER TABLE [dbo].[quote_requests] CHECK CONSTRAINT [ck_qr_status]
+GO
+ALTER TABLE [dbo].[quote_requests]  WITH CHECK ADD  CONSTRAINT [ck_qr_email] CHECK  (([email] IS NOT NULL OR [status]='NEW' OR [status]='REJECTED'))
+GO
+ALTER TABLE [dbo].[quote_requests] CHECK CONSTRAINT [ck_qr_email]
+GO
+ALTER TABLE [dbo].[quote_requests]  WITH CHECK ADD  CONSTRAINT [ck_qr_delivery] CHECK  (([status]<>'CONVERTED' OR [receiver_name] IS NOT NULL AND [receiver_phone] IS NOT NULL AND [province] IS NOT NULL AND [shipping_address] IS NOT NULL))
+GO
+ALTER TABLE [dbo].[quote_requests] CHECK CONSTRAINT [ck_qr_delivery]
 GO
 ALTER TABLE [dbo].[rental_items]  WITH CHECK ADD  CONSTRAINT [ck_ri_price] CHECK  (([monthly_price]>(0) AND [deposit]>=(0)))
 GO
@@ -2114,7 +2369,7 @@ ALTER TABLE [dbo].[users]  WITH CHECK ADD  CONSTRAINT [ck_users_username] CHECK 
 GO
 ALTER TABLE [dbo].[users] CHECK CONSTRAINT [ck_users_username]
 GO
-ALTER TABLE [dbo].[warranty_claims]  WITH CHECK ADD  CONSTRAINT [ck_wc_assign] CHECK  (([status]='REJECTED' OR [status]='NEW' OR [technician_id] IS NOT NULL AND [scheduled_at] IS NOT NULL))
+ALTER TABLE [dbo].[warranty_claims]  WITH CHECK ADD  CONSTRAINT [ck_wc_assign] CHECK  (([status]='CANCELLED' OR [status]='REJECTED' OR [status]='NEW' OR [technician_id] IS NOT NULL AND [scheduled_at] IS NOT NULL))
 GO
 ALTER TABLE [dbo].[warranty_claims] CHECK CONSTRAINT [ck_wc_assign]
 GO
@@ -2134,13 +2389,81 @@ ALTER TABLE [dbo].[warranty_claims]  WITH CHECK ADD  CONSTRAINT [ck_wc_reject] C
 GO
 ALTER TABLE [dbo].[warranty_claims] CHECK CONSTRAINT [ck_wc_reject]
 GO
-ALTER TABLE [dbo].[warranty_claims]  WITH CHECK ADD  CONSTRAINT [ck_wc_status] CHECK  (([status]='REJECTED' OR [status]='DONE' OR [status]='IN_PROGRESS' OR [status]='ASSIGNED' OR [status]='NEW'))
+ALTER TABLE [dbo].[warranty_claims]  WITH CHECK ADD  CONSTRAINT [ck_wc_status] CHECK  (([status]='CANCELLED' OR [status]='REJECTED' OR [status]='DONE' OR [status]='IN_PROGRESS' OR [status]='ASSIGNED' OR [status]='NEW'))
 GO
 ALTER TABLE [dbo].[warranty_claims] CHECK CONSTRAINT [ck_wc_status]
 GO
 ALTER TABLE [dbo].[warranty_claims]  WITH CHECK ADD  CONSTRAINT [ck_wc_type] CHECK  (([type]='ASSEMBLY' OR [type]='MAINTENANCE' OR [type]='REPAIR'))
 GO
 ALTER TABLE [dbo].[warranty_claims] CHECK CONSTRAINT [ck_wc_type]
+GO
+ALTER TABLE [dbo].[coupons]  WITH CHECK ADD  CONSTRAINT [ck_coupons_source] CHECK  (([source]='MANUAL' OR [source]='TRADE_IN' OR [source]='EVENT'))
+GO
+ALTER TABLE [dbo].[coupons] CHECK CONSTRAINT [ck_coupons_source]
+GO
+ALTER TABLE [dbo].[trade_in_types]  WITH CHECK ADD  CONSTRAINT [ck_tit_price] CHECK  (([price_d]>=(0) AND [price_c]>=[price_d] AND [price_b]>=[price_c] AND [price_a]>=[price_b]))
+GO
+ALTER TABLE [dbo].[trade_in_types] CHECK CONSTRAINT [ck_tit_price]
+GO
+ALTER TABLE [dbo].[trade_in_types]  WITH CHECK ADD  CONSTRAINT [ck_tit_sort] CHECK  (([sort_order]>=(0) AND [sort_order]<=(999)))
+GO
+ALTER TABLE [dbo].[trade_in_types] CHECK CONSTRAINT [ck_tit_sort]
+GO
+ALTER TABLE [dbo].[trade_in_requests]  WITH CHECK ADD  CONSTRAINT [ck_tir_status] CHECK  (([status]='NEW' OR [status]='SCHEDULED' OR [status]='RECEIVED' OR [status]='OFFERED' OR [status]='COMPLETED' OR [status]='DECLINED' OR [status]='REJECTED' OR [status]='CANCELLED'))
+GO
+ALTER TABLE [dbo].[trade_in_requests] CHECK CONSTRAINT [ck_tir_status]
+GO
+ALTER TABLE [dbo].[trade_in_requests]  WITH CHECK ADD  CONSTRAINT [ck_tir_method] CHECK  (([method]='SHOWROOM' OR [method]='PICKUP'))
+GO
+ALTER TABLE [dbo].[trade_in_requests] CHECK CONSTRAINT [ck_tir_method]
+GO
+ALTER TABLE [dbo].[trade_in_requests]  WITH CHECK ADD  CONSTRAINT [ck_tir_place] CHECK  (([method]='SHOWROOM' AND [showroom_id] IS NOT NULL OR [method]='PICKUP' AND [pickup_address] IS NOT NULL))
+GO
+ALTER TABLE [dbo].[trade_in_requests] CHECK CONSTRAINT [ck_tir_place]
+GO
+ALTER TABLE [dbo].[trade_in_requests]  WITH CHECK ADD  CONSTRAINT [ck_tir_images] CHECK  ((isjson([images])=(1)))
+GO
+ALTER TABLE [dbo].[trade_in_requests] CHECK CONSTRAINT [ck_tir_images]
+GO
+ALTER TABLE [dbo].[trade_in_requests]  WITH CHECK ADD  CONSTRAINT [ck_tir_grade] CHECK  ((([grade] IS NULL OR ([grade]='A' OR [grade]='B' OR [grade]='C' OR [grade]='D')) AND ([final_grade] IS NULL OR ([final_grade]='A' OR [final_grade]='B' OR [final_grade]='C' OR [final_grade]='D'))))
+GO
+ALTER TABLE [dbo].[trade_in_requests] CHECK CONSTRAINT [ck_tir_grade]
+GO
+ALTER TABLE [dbo].[trade_in_requests]  WITH CHECK ADD  CONSTRAINT [ck_tir_class] CHECK  (([type_id] IS NULL AND [grade] IS NULL AND [classified_by] IS NULL AND [est_price] IS NULL OR [type_id] IS NOT NULL AND [grade] IS NOT NULL AND ([classified_by]='AI' OR [classified_by]='CUSTOMER') AND [est_price]>=(0)))
+GO
+ALTER TABLE [dbo].[trade_in_requests] CHECK CONSTRAINT [ck_tir_class]
+GO
+ALTER TABLE [dbo].[trade_in_requests]  WITH CHECK ADD  CONSTRAINT [ck_tir_sched] CHECK  (([status]<>'SCHEDULED' OR [scheduled_at] IS NOT NULL AND [staff_id] IS NOT NULL))
+GO
+ALTER TABLE [dbo].[trade_in_requests] CHECK CONSTRAINT [ck_tir_sched]
+GO
+ALTER TABLE [dbo].[trade_in_requests]  WITH CHECK ADD  CONSTRAINT [ck_tir_offer] CHECK  (([status] NOT IN ('OFFERED','COMPLETED','DECLINED') OR [final_type_id] IS NOT NULL AND [final_grade] IS NOT NULL AND [final_price]>=(0) AND [staff_id] IS NOT NULL))
+GO
+ALTER TABLE [dbo].[trade_in_requests] CHECK CONSTRAINT [ck_tir_offer]
+GO
+ALTER TABLE [dbo].[trade_in_requests]  WITH CHECK ADD  CONSTRAINT [ck_tir_coupon] CHECK  ((([coupon_id] IS NULL OR [status]='COMPLETED') AND ([status]<>'COMPLETED' OR [final_price]=(0) OR [coupon_id] IS NOT NULL)))
+GO
+ALTER TABLE [dbo].[trade_in_requests] CHECK CONSTRAINT [ck_tir_coupon]
+GO
+ALTER TABLE [dbo].[trade_in_requests]  WITH CHECK ADD  CONSTRAINT [ck_tir_reject] CHECK  (([status]<>'REJECTED' OR [reason] IS NOT NULL))
+GO
+ALTER TABLE [dbo].[trade_in_requests] CHECK CONSTRAINT [ck_tir_reject]
+GO
+ALTER TABLE [dbo].[used_items]  WITH CHECK ADD  CONSTRAINT [ck_ui_status] CHECK  (([status]='CHECKING' OR [status]='STORED' OR [status]='RECYCLED' OR [status]='LIQUIDATED' OR [status]='RETURNED'))
+GO
+ALTER TABLE [dbo].[used_items] CHECK CONSTRAINT [ck_ui_status]
+GO
+ALTER TABLE [dbo].[used_items]  WITH CHECK ADD  CONSTRAINT [ck_ui_closed] CHECK  (([status]='CHECKING' OR [status]='STORED' OR [closed_at] IS NOT NULL))
+GO
+ALTER TABLE [dbo].[used_items] CHECK CONSTRAINT [ck_ui_closed]
+GO
+ALTER TABLE [dbo].[used_items]  WITH CHECK ADD  CONSTRAINT [ck_ui_cost] CHECK  ((([cost] IS NULL OR [cost]>=(0)) AND ([status]='CHECKING' OR [status]='RETURNED' OR [cost] IS NOT NULL)))
+GO
+ALTER TABLE [dbo].[used_items] CHECK CONSTRAINT [ck_ui_cost]
+GO
+ALTER TABLE [dbo].[used_items]  WITH CHECK ADD  CONSTRAINT [ck_ui_disposal] CHECK  ((([disposal_price] IS NULL OR [disposal_price]>=(0)) AND ([status]<>'LIQUIDATED' OR [disposal_price] IS NOT NULL)))
+GO
+ALTER TABLE [dbo].[used_items] CHECK CONSTRAINT [ck_ui_disposal]
 GO
 SET NOEXEC OFF;
 GO

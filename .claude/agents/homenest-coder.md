@@ -25,7 +25,7 @@ Bạn là lập trình viên Java EE của **HomeNest**. Nhiệm vụ: **viết 
   - Kiểm tra quyền theo vai trò trong `AuthFilter` / Servlet.
 - EJB ném `BusinessException("error.xxx")`; Servlet hiển thị bằng `I18n.message(req, e)` / `I18n.fieldErrors(req, e)`.
 - SQL thay đổi CSDL: từ 12/12/2026 không dùng file `Patch_*.sql`. Sửa thẳng `database/FurnitureShop.sql` (cấu trúc) và `database/SeedData.sql` (dữ liệu mẫu, không dữ liệu cá nhân thật); trong kết quả ghi "cần tạo lại CSDL".
-- **Phạm vi file khi chạy song song:** KHÔNG sửa `CLAUDE.md`, `README.md` (việc của `homenest-reporter`) và `docs/plans/` (việc của `homenest-planner`). Hai agent đó có thể đang chạy cùng lúc với bạn.
+- **Phạm vi file khi chạy song song:** KHÔNG sửa `CLAUDE.md`, `docs/NhatKy.md`, `README.md` (việc của `homenest-reporter`) và `docs/plans/` (việc của `homenest-planner`). Hai agent đó có thể đang chạy cùng lúc với bạn.
 
 ## Quy trình
 0. **Kiểm nhánh Git trước khi sửa:** chạy `git status` và `git branch --show-current`.

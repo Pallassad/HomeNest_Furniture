@@ -24,14 +24,16 @@ reporter (nền, Haiku)                       [BC #3]→commit         [BC #5]�
 | **Mỗi lúc chỉ có 1 coder** | Máy chỉ có 1 GlassFish (cổng 8080), 1 CSDL `FurnitureShop` và 1 trình duyệt Playwright. Thêm nữa, 2 coder sẽ cùng sửa 2 file i18n, `_sidebar.jspf`, `AuthFilter`... |
 | **coder tự test trên GlassFish** (đổi 12/12/2026): tự tạo lại CSDL `FurnitureShop` trên máy bằng `sqlcmd -E` (`FurnitureShop.sql` → `SeedData.sql`, thêm `-I`), build bằng `mvn` (không có thì nhắn bạn bấm Clean and Build + Run EAR rồi chờ), `asadmin start-domain` nếu GlassFish chưa chạy, deploy, chạy hết kịch bản mục 8 bằng Playwright, sửa tới khi đạt | Không phải chờ bạn test từng kịch bản. Chỉ xóa / tạo lại CSDL `FurnitureShop` trên máy đã cho phép |
 | **Coder báo đạt → phiên chính gửi bạn 5 bước thử nhanh luồng chính** | Bạn tự bấm 5 bước, báo "ok" thì mới chạy reporter |
-| **reporter chạy sau khi bạn báo "ok"**, cùng lúc với planner | reporter sửa `CLAUDE.md` và đọc `git diff` của nhánh. Nếu coder chức năng sau đang đổi nhánh / sửa file thì báo cáo sẽ lẫn 2 chức năng |
+| **reporter chạy sau khi bạn báo "ok"**, cùng lúc với planner | reporter sửa `docs/NhatKy.md`, `CLAUDE.md` và đọc `git diff` của nhánh. Nếu coder chức năng sau đang đổi nhánh / sửa file thì báo cáo sẽ lẫn 2 chức năng |
 | **Commit chức năng N rồi mới gọi coder chức năng N+1** | Mỗi chức năng 1 nhánh, 1 PR, dễ cho Đăng / Nhật duyệt |
 
 **Vì sao không cho 2 coder chạy 2 worktree (`isolation: worktree`)?** Worktree tách được file, nhưng không tách được GlassFish, CSDL và trình duyệt. NetBeans cũng chỉ deploy từ 1 thư mục. Với đồ án này, cách đó dễ hỏng hơn là nhanh hơn.
 
-**Đã cài sẵn trong `.claude/agents/`:** `homenest-planner` và `homenest-reporter` có `background: true` (luôn chạy nền). `homenest-coder` không được sửa `CLAUDE.md`, `README.md`, `docs/plans/`, và phải kiểm nhánh Git trước khi sửa code. Mỗi agent có màu riêng (tím / xanh lá / xanh dương) để dễ nhìn.
+**Đã cài sẵn trong `.claude/agents/`:** `homenest-planner` và `homenest-reporter` có `background: true` (luôn chạy nền). `homenest-coder` không được sửa `CLAUDE.md`, `docs/NhatKy.md`, `README.md`, `docs/plans/`, và phải kiểm nhánh Git trước khi sửa code. Mỗi agent có màu riêng (tím / xanh lá / xanh dương) để dễ nhìn.
 
 ---
+
+> **Số PR trên GitHub khác số thứ tự chức năng ở mục 0.1.1** (VD F10 Đánh giá là PR #2 trên GitHub, còn trong mục 0.1.1 là số 3). Khi nói về PR, ghi cả số PR và tên chức năng.
 
 ## 2. Prompt cho từng bước của dây chuyền
 
@@ -89,10 +91,10 @@ Tìm nguyên nhân gốc trước khi sửa (CLAUDE.md mục 5.3 bẫy kỹ thu�
 **E. Báo cáo + commit (rồi mới sang chức năng sau)**
 ```
 Tôi đã test trên GlassFish: <Đạt hết / kịch bản X lỗi nhưng chấp nhận vì ...>.
-1. Dùng homenest-reporter báo cáo docs/plans/<file N>, cập nhật CLAUDE.md
-   (nhật ký mục 2, bảng tiến độ mục 1, đánh dấu ✅ ở mục 0.1.1).
+1. Dùng homenest-reporter báo cáo docs/plans/<file N>, ghi nhật ký vào
+   đầu docs/NhatKy.md, cập nhật CLAUDE.md (bảng tiến độ mục 1, đánh dấu ✅ ở mục 0.1.1).
 2. Reporter xong thì commit nhánh <nhánh N> với tác giả Pham Nhut Gia Huy <huyct481@gmail.com>,
-   không thêm Co-Authored-By, push và mở PR vào main.
+   không thêm Co-Authored-By, push và mở PR vào main (nếu PR chức năng trước chưa merge thì base là nhánh của chức năng trước, mô tả ghi "merge PR đó trước").
 3. Báo tôi các "Câu hỏi cần chốt" của kế hoạch chức năng tiếp theo (đã có sẵn trong docs/plans/).
 ```
 
@@ -103,7 +105,7 @@ Sau bước E quay lại bước C với chức năng tiếp theo.
 Làm chức năng <tên> theo quy trình:
 1. homenest-planner lập kế hoạch. DỪNG cho tôi đọc và trả lời câu hỏi.
 2. Sau khi tôi đồng ý: homenest-coder code theo kế hoạch trên nhánh <nhánh>.
-3. Tôi test xong thì homenest-reporter báo cáo và cập nhật CLAUDE.md.
+3. Tôi test xong thì homenest-reporter báo cáo, ghi docs/NhatKy.md và cập nhật CLAUDE.md.
 ```
 
 ---
