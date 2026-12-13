@@ -221,8 +221,9 @@ public class WarrantyClaim implements Serializable {
 	 * @return true nếu giờ hẹn không sau thời điểm hiện tại
 	 */
 	public boolean isStarted() {
-		return scheduledAt != null && !scheduledAt.truncatedTo(ChronoUnit.MINUTES)
-				.isAfter(LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES));
+		return scheduledAt != null
+				&& !scheduledAt.truncatedTo(ChronoUnit.MINUTES).isAfter(
+				LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES));
 	}
 
 	/**

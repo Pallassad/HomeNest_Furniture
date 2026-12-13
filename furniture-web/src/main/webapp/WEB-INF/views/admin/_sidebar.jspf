@@ -5,7 +5,8 @@
      Ô tìm nhanh Ctrl+K tự đọc danh sách mục từ menu này.
      Thứ tự mục theo chức năng F1 -> F12 (HomeNest_Spec.md mục 4).
      02/12: bỏ ô chọn chi nhánh, Báo cáo, Nhật ký hoạt động, Cài đặt (không thuộc 12 chức năng);
-     thêm Nhà cung cấp (F3) và Bảo hành & lắp đặt (F12). --%>
+     thêm Nhà cung cấp (F3) và Bảo hành & lắp đặt (F12).
+     13/12 (@vy): thêm mục Bảo hành & lắp đặt (/admin/warranty) (F12). --%>
 <aside class="side" id="side">
     <div class="side-top">
         <div class="brand-mark">H</div>

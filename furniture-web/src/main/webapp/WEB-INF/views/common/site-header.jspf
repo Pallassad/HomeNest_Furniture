@@ -3,7 +3,8 @@
      04/12 (Claude): thêm mục Thiết kế phòng 3D (/room-planner).
      07/12 (Đăng): thêm mục Vòng quay may mắn (/events, phải đăng nhập).
      08/12 (@nhat): thêm Thuê nội thất (/rentals) và Thuê nội thất của tôi.
-     10/12 (@huy): mục Không gian thành menu xổ (navSpaces do ShopNavFilter nạp). --%>
+     10/12 (@huy): mục Không gian thành menu xổ (navSpaces do ShopNavFilter nạp).
+     13/12 (@vy): thêm link Yêu cầu bảo hành vào menu tài khoản (F12). --%>
 <div class="notice"><fmt:message key="header.notice"/>&#32;<b><fmt:message key="header.7DayReturns"/></b></div>
 
 <header class="header">
