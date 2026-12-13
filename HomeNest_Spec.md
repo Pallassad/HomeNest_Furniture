@@ -126,6 +126,7 @@ Chỉ có **3 vai trò** (`users.role`): `CUSTOMER`, `STAFF`, `ADMIN`. **Admin k
 | F10 Bài viết, banner, đánh giá | Đọc, viết đánh giá | Viết bài | Banner, ẩn đánh giá |
 | F11 Showroom | Đặt lịch | Xác nhận, hoàn tất lịch | Quản lý showroom |
 | F12 Bảo hành & lắp đặt | Gửi yêu cầu | Phân công, cập nhật kết quả | Toàn quyền |
+| F13 Thu cũ đổi mới | Gửi yêu cầu, đồng ý / từ chối giá | Hẹn, nhận đồ, kiểm tra + chốt giá, từ chối, xử lý kho cũ; xem khung giá | Sửa khung giá |
 
 Cách làm trong code: `AuthFilter` chặn chung khu `/admin`. Từng servlet admin tự kiểm `SessionUser.isAdmin()` cho các việc ở cột Admin.
 
@@ -248,6 +249,49 @@ Mã use case (UC01–UC30) khớp với Form 02A và sơ đồ use case.
   5. Hoặc `REJECTED`: bắt buộc có `result_note` ghi lý do.
 - **Chưa có entity.**
 
+#### F13 Thu cũ đổi mới · bảng `trade_in_types`, `trade_in_requests`, `used_items`
+*(Chức năng chính bổ sung của Nhóm 1 – Huy, không thuộc 12 chức năng của Form 02A.)*
+- **Ý tưởng:** khách đổi món nội thất cũ lấy **mã giảm giá cá nhân dùng 1 lần** khi mua đồ mới. Không trả tiền mặt.
+- **Khung giá (Admin):** bảng `trade_in_types`.
+  - Mỗi loại đồ (mã, tên, thứ tự, bật / tắt) có **4 giá theo tình trạng**: A như mới, B tốt, C cũ cần sửa, D hỏng nặng chỉ tái chế.
+  - Ràng buộc A ≥ B ≥ C ≥ D ≥ 0.
+  - Staff chỉ xem. Loại đã có yêu cầu thì không xóa, chỉ tắt.
+- **Hẹn nhận đồ:** Staff chọn ngày giờ + nhân viên; kiểm trùng giờ bằng `StaffSchedule` dùng chung với F11, F12 (thu đồ chiếm ±90 phút, lịch hẹn ±60, bảo hành ±120; khoảng chặn = khoảng lớn hơn). F11, F12 cũng kiểm cả lịch thu đồ.
+- **Gửi yêu cầu (UC mới, khách đã đăng nhập):**
+  - 1 yêu cầu = 1 món: 1–5 ảnh, mô tả, SĐT, cách giao (mang tới showroom / nhân viên nhận tại địa chỉ trong sổ địa chỉ).
+  - Mã `TC20261212-0001`, status `NEW`.
+  - Giới hạn: 3 yêu cầu đang mở, 3 yêu cầu / ngày / khách.
+- **Phân loại bằng AI** (dùng lại `AiClient` của F8, gọi **ngoài transaction**):
+  - AI nhìn ảnh, chọn **loại đồ trong danh sách khung giá + tình trạng A/B/C/D**, kèm nhận xét ngắn.
+  - **AI không biết giá và không đặt giá.** Giá dự kiến = giá trong khung của (loại, tình trạng).
+  - AI chưa cấu hình: khách tự chọn trên form. AI lỗi / trả sai: yêu cầu vẫn lưu ở dạng *chưa phân loại*, khách tự chọn sau.
+- **Vòng đời yêu cầu:**
+
+| Từ | Sang | Ai | Ghi chú |
+| --- | --- | --- | --- |
+| — | NEW | Khách | Có / chưa có phân loại dự kiến |
+| NEW, SCHEDULED | SCHEDULED | Staff | Bắt buộc `scheduled_at`, `staff_id`; nhân viên không bận (`StaffSchedule`) |
+| NEW, SCHEDULED | RECEIVED | Staff | Đồ vào kho cũ `CHECKING` |
+| NEW, SCHEDULED, RECEIVED, OFFERED | OFFERED | Staff | Kiểm tra thực tế, có thể sửa loại / tình trạng; `final_price` = giá khung lúc chốt |
+| OFFERED | COMPLETED | Khách | Cùng 1 transaction: `CouponService.issuePersonal` (giá > 0), kho cũ `STORED` |
+| OFFERED | DECLINED | Khách | Kho cũ `RETURNED` (trả đồ) |
+| NEW, SCHEDULED | REJECTED | Staff | Bắt buộc lý do |
+| NEW, SCHEDULED | CANCELLED | Khách | |
+
+- **Mã thu cũ:**
+  - `THUCU-XXXXXXXX`, loại `AMOUNT` = giá chốt, `user_id` = khách, `usage_limit = 1`, hạn 90 ngày, `coupons.source = TRADE_IN`.
+  - Cột `coupons.source`: `MANUAL` (Admin tạo), `TRADE_IN` (thu cũ), `EVENT` (vòng quay phát sau này). Mã khác `MANUAL` Admin không sửa được, chỉ tắt.
+  - **Mã `TRADE_IN` không dùng chung với mã khác trên 1 đơn:** kiểm ở `CouponService.apply` theo `source` (hiện mỗi đơn 1 mã, `uq_cu_order`).
+- **Kho cũ `used_items` (tách hẳn khỏi tồn kho hàng mới):**
+  - `CHECKING` (chờ kiểm tra) → `STORED` (đã thu) → `RECYCLED` (tái chế) / `LIQUIDATED` (thanh lý, ghi giá); hoặc `RETURNED`.
+  - **Không bao giờ** đi qua `ProductCatalog.adjustStock`, không hiện ở trang sản phẩm.
+- Chạy chung với:
+  - F1: `AddressService`, `UserService.listStaff`, `MailService`.
+  - F5: `CouponService.issuePersonal`.
+  - F8: `AiClient`.
+  - F11: danh sách showroom.
+  - `UploadService`.
+
 ### Thống kê (Dashboard, UC30)
 
 Không tính là chức năng riêng. Hiển thị doanh thu, số đơn theo trạng thái và sản phẩm bán chạy theo khoảng thời gian.
@@ -276,6 +320,9 @@ Mỗi nhóm công bố các method dưới đây trong interface `@Local` của 
 | 3 | `OrderService.findDeliveredItem(orderItemId, userId)` | 4 (F10, F12) | Kiểm món đã giao, trả về ngày giao |
 | 4 | `QuoteService.createFromAppointment(appointmentId)` | 1 (F11) | Lập yêu cầu báo giá sau khảo sát |
 | 4 | `ReviewService.summary(productId)` | 2 (F2) | Điểm đánh giá trên trang sản phẩm |
+| 3 | `CouponService.issuePersonal(userId, prefix, amount, validDays, description)` | 1 (F13), 2 (vòng quay, sau này) | Phát mã giảm tiền cá nhân, dùng 1 lần; tiền tố `THUCU` → `source = TRADE_IN`, `LUCKY` → `EVENT` (Huy viết, file của Nhật) |
+| 1 | `StaffSchedule.isBusy(em, staffId, when, job, excludeId)` (lớp tiện ích) | 1 (F11, F13), 4 (F12) | Kiểm nhân viên bận: lịch hẹn, bảo hành, thu đồ cũ |
+| 1 | `AiClient.complete / extractJson / toDataUrl` (lớp tiện ích, không phải EJB) | 1 (F8, F13) | Gọi AI chuẩn OpenAI Chat Completions |
 
 Quy ước chung:
 - Method ghi dữ liệu dùng transaction của container (`REQUIRED`).
@@ -290,10 +337,12 @@ Chi tiết từng cột và ràng buộc: `database/FurnitureShop.sql` (hoặc F
 
 | Nhóm | Bảng |
 | --- | --- |
-| 1 | `users`, `addresses`, `password_reset_tokens`, `ai_sessions`, `ai_messages`, `showrooms`, `appointments` |
+| 1 | `users`, `addresses`, `password_reset_tokens`, `ai_sessions`, `ai_messages`, `showrooms`, `appointments`, `trade_in_types`, `trade_in_requests`, `used_items` (F13) |
 | 2 | `categories`, `spaces`, `brands`, `suppliers`, `products`, `product_spaces`, `product_variants`, `product_images`, `combos`, `combo_items`, `stock_receipts`, `stock_receipt_items` |
 | 3 | `cart_items`, `wishlists`, `coupons`, `coupon_usages`, `orders`, `order_items`, `payments`, `shipping_zones`, `shipping_zone_provinces` |
 | 4 | `quote_requests`, `quote_items`, `posts`, `post_products`, `banners`, `reviews`, `warranty_claims` |
+
+F13 (12/12/2026) thêm 3 bảng Nhóm 1 ở trên; bảng `coupons` (Nhóm 3) có thêm cột `source` (`MANUAL` / `TRADE_IN` / `EVENT`). Các thay đổi CSDL của F12, F9, F13 nằm trong PR CSDL `huy/db-f12-f9-f13`.
 
 Quy ước chung của bảng:
 - Khóa chính `id BIGINT IDENTITY`.
