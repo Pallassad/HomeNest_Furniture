@@ -2,7 +2,7 @@
 
 > File này tổng hợp **đề tài, 12 chức năng, luồng xử lý, CSDL, quy ước code và việc còn lại** của đồ án HomeNest.
 > Đọc file này trước khi viết code cho bất kỳ chức năng nào.
-> Cách cài đặt và chạy: `README.md`. Nhật ký thay đổi và cách dùng đa ngôn ngữ VI | EN: `Claude.md`.
+> Cách cài đặt và chạy: `README.md`. Nhật ký thay đổi và cách dùng đa ngôn ngữ VI | EN: `docs/NhatKy.md` (nhật ký) và `CLAUDE.md` (cách dùng đa ngôn ngữ).
 > Cập nhật: 02/12/2026.
 
 ---

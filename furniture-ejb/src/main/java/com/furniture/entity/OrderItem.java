@@ -5,6 +5,11 @@
 //  Author			:	Nhom 6
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Pham Nhut Gia Huy
+//  Edit date		:	13/12/2026
+//  Content			:	Them warranty_months chup luc mua (F12)
+//  ChangedSign		:	@vy
 
 package com.furniture.entity;
 
@@ -52,6 +57,9 @@ public class OrderItem implements Serializable {
 
 	@Column(name = "qty", nullable = false)
 	private Integer qty;
+
+	@Column(name = "warranty_months", nullable = false) // @vy
+	private Integer warrantyMonths;
 
 	@Column(name = "line_total", precision = 18, scale = 0, insertable = false,
 			updatable = false)
@@ -137,6 +145,14 @@ public class OrderItem implements Serializable {
 
 	public void setQty(Integer qty) {
 		this.qty = qty;
+	}
+
+	public Integer getWarrantyMonths() { // @vy
+		return warrantyMonths;
+	}
+
+	public void setWarrantyMonths(Integer warrantyMonths) { // @vy
+		this.warrantyMonths = warrantyMonths;
 	}
 
 	/** Do SQL Server tự tính (unit_price * qty), chỉ đọc. */
