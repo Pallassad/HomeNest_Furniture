@@ -12,6 +12,11 @@
 //						tim, xem, xac nhan, giao, huy, nhan hang tra; dat
 //						hang tu gio, don cua toi, VNPAY, thanh toan
 //  ChangedSign		:	@nhat
+//---------------------------- EDIT2 ---------------------------//
+//  Editor			:	Pham Nhut Gia Huy
+//  Edit date		:	13/12/2026
+//  Content			:	Chup warranty_months vao order_items (F12)
+//  ChangedSign		:	@vy
 
 package com.furniture.service;
 
@@ -737,6 +742,7 @@ public class OrderService implements OrderServiceLocal {
 		it.setSku(v.getSku());
 		it.setUnitPrice(v.getPrice());
 		it.setQty(c.getQty());
+		it.setWarrantyMonths(v.getProduct().getWarrantyMonths()); // @vy
 		return it;
 	}
 

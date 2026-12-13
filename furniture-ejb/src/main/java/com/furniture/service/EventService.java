@@ -5,6 +5,11 @@
 //  Author			:	Nguyen Van Dang
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Pham Nhut Gia Huy
+//  Edit date		:	13/12/2026
+//  Content			:	Chi cho chon ma dung chung (user_id IS NULL) lam o qua
+//  ChangedSign		:	@huy
 
 package com.furniture.service;
 
@@ -121,8 +126,9 @@ public class EventService implements EventServiceLocal {
 	 */
 	@Override
 	public List<Coupon> listCoupons() {
-		return em.createQuery("SELECT c FROM Coupon c ORDER BY c.code",
-				Coupon.class).getResultList();
+		// @huy: chỉ mã dùng chung
+		return em.createQuery("SELECT c FROM Coupon c WHERE c.user IS NULL "
+				+ "ORDER BY c.code", Coupon.class).getResultList();
 	}
 
 	/**
@@ -321,7 +327,7 @@ public class EventService implements EventServiceLocal {
 			if (r.getCouponId() != null) {
 				Long cid = parseId(r.getCouponId());
 				coupon = cid == null ? null : em.find(Coupon.class, cid);
-				if (coupon == null) {
+				if (coupon == null || coupon.getUser() != null) { // @huy
 					return "error.event.prizeCoupon";
 				}
 			}
