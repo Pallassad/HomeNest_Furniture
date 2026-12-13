@@ -17,6 +17,11 @@
 //  Edit date		:	13/12/2026
 //  Content			:	Chup warranty_months vao order_items (F12)
 //  ChangedSign		:	@vy
+//---------------------------- EDIT3 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	13/12/2026
+//  Content			:	Viet createFromQuote (F9); tach newItem nhan don gia
+//  ChangedSign		:	@vy
 
 package com.furniture.service;
 
@@ -33,6 +38,8 @@ import com.furniture.entity.Order;
 import com.furniture.entity.OrderItem;
 import com.furniture.entity.Payment;
 import com.furniture.entity.ProductVariant;
+import com.furniture.entity.QuoteItem;
+import com.furniture.entity.QuoteRequest;
 import com.furniture.entity.ShippingZone;
 import com.furniture.entity.User;
 import com.furniture.exception.BusinessException;
@@ -97,15 +104,55 @@ public class OrderService implements OrderServiceLocal {
 	private AddressServiceLocal addressService;
 
 	/**
-	 * Tạo đơn từ báo giá B2B, dùng đơn giá trong báo giá.
-	 * TODO Nhóm 3 (F6): chờ Nhóm 4 (F9) công bố cách đọc báo giá.
-	 * @author Nhom 6
+	 * Tạo đơn từ báo giá B2B đã được khách đồng ý: giá theo báo giá,
+	 * COD, phí giao 0, trừ kho. Địa chỉ giao đọc từ báo giá. Chạy chung
+	 * transaction với QuoteService.convert, thiếu kho thì hủy cả hai.
+	 * @author Nguyen Ngoc Tuong Vy
 	 * @param quoteId mã yêu cầu báo giá đã ACCEPTED
 	 * @return đơn hàng vừa tạo
 	 */
 	@Override
 	public Order createFromQuote(Long quoteId) {
-		throw new BusinessException("error.notImplemented");
+		QuoteRequest q = quoteId == null ? null
+				: em.find(QuoteRequest.class, quoteId);
+		Order o = new Order();
+
+		if (q == null || !QuoteRequest.ACCEPTED.equals(q.getStatus())
+				|| q.getUser() == null || q.getReceiverName() == null
+				|| q.getReceiverPhone() == null || q.getProvince() == null
+				|| q.getShippingAddress() == null) {
+			throw new BusinessException("error.quote.badStatus",
+					q == null ? "" : q.getCode());
+		}
+		for (QuoteItem i : q.getItems()) {
+			if (!i.getVariant().isActive()) {
+				throw new BusinessException("error.checkout.unavailable",
+						i.getVariant().getSku());
+			}
+			o.getItems().add(newItem(o, i.getVariant(), i.getQty(),
+					i.getUnitPrice()));
+		}
+		o.setCode(ShopUtil.nextCode(em, "Orders", "OD"));
+		o.setUser(q.getUser());
+		o.setStatus("PENDING");
+		o.setPaymentMethod("COD");
+		o.setReceiverName(q.getReceiverName());
+		o.setReceiverPhone(q.getReceiverPhone());
+		o.setProvince(q.getProvince());
+		o.setShippingAddress(q.getShippingAddress() + ", "
+				+ q.getProvince());
+		o.setSubtotal(q.getItemsTotal());
+		o.setDiscount(BigDecimal.ZERO);
+		o.setShippingFee(BigDecimal.ZERO);
+		o.setTotal(o.getSubtotal());
+		o.setNote("B2B " + q.getCode());
+		em.persist(o);
+		em.flush();
+		for (QuoteItem i : q.getItems()) {
+			productCatalog.adjustStock(i.getVariant().getId(), -i.getQty());
+		}
+		em.flush();
+		return o;
 	}
 
 	/**
@@ -411,7 +458,8 @@ public class OrderService implements OrderServiceLocal {
 					"error.checkout.zeroVnpay");
 		}
 		for (CartItem c : cart) {
-			o.getItems().add(newItem(o, c));
+			o.getItems().add(newItem(o, c.getVariant(), c.getQty(),
+					c.getVariant().getPrice()));
 		}
 		em.persist(o);
 		em.flush();
@@ -728,11 +776,13 @@ public class OrderService implements OrderServiceLocal {
 	 * Dòng đơn chụp lại tên, mô tả, SKU, đơn giá lúc mua.
 	 * @author Nguyen Si Minh Nhat
 	 * @param o đơn
-	 * @param c dòng giỏ
+	 * @param v biến thể được mua
+	 * @param qty số lượng
+	 * @param unitPrice đơn giá chốt (giá bán hoặc giá báo B2B)
 	 * @return dòng đơn
 	 */
-	private static OrderItem newItem(Order o, CartItem c) {
-		ProductVariant v = c.getVariant();
+	private static OrderItem newItem(Order o, ProductVariant v, int qty,
+			BigDecimal unitPrice) {
 		OrderItem it = new OrderItem();
 
 		it.setOrder(o);
@@ -740,8 +790,8 @@ public class OrderService implements OrderServiceLocal {
 		it.setProductName(v.getProduct().getName());
 		it.setVariantDesc(TextUtil.trimToNull(v.getLabel()));
 		it.setSku(v.getSku());
-		it.setUnitPrice(v.getPrice());
-		it.setQty(c.getQty());
+		it.setUnitPrice(unitPrice);
+		it.setQty(qty);
 		it.setWarrantyMonths(v.getProduct().getWarrantyMonths()); // @vy
 		return it;
 	}

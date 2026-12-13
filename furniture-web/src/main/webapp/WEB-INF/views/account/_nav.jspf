@@ -1,5 +1,5 @@
-<%-- Menu trái trang cá nhân. Servlet đặt accountTab = profile | orders | rentals | password | addresses | appointments | warranty để tô đậm mục đang xem.
-     13/12 (@vy): thêm mục Bảo hành (warranty) vào menu (F12). --%>
+<%-- Menu trái trang cá nhân. Servlet đặt accountTab = profile | orders | rentals | password | addresses | appointments | warranty | quotes để tô đậm mục đang xem.
+     13/12 (@vy): thêm mục Bảo hành (warranty) vào menu (F12); mục Báo giá của tôi (quotes) (F9). --%>
 <aside class="acc-side">
     <div class="acc-who">
         <div class="acc-av" aria-hidden="true"><c:out value="${sessionScope.currentUser.initials}"/></div>
@@ -14,6 +14,7 @@
         <a href="${ctx}/account/rentals" class="${accountTab == 'rentals' ? 'on' : ''}" ${accountTab == 'rentals' ? 'aria-current="page"' : ''}><fmt:message key="rental.mine.nav"/></a>
         <a href="${ctx}/account/addresses" class="${accountTab == 'addresses' ? 'on' : ''}" ${accountTab == 'addresses' ? 'aria-current="page"' : ''}><fmt:message key="account.nav.addresses"/></a>
         <a href="${ctx}/account/appointments" class="${accountTab == 'appointments' ? 'on' : ''}" ${accountTab == 'appointments' ? 'aria-current="page"' : ''}><fmt:message key="account.nav.appointments"/></a>
+        <a href="${ctx}/account/quotes" class="${accountTab == 'quotes' ? 'on' : ''}" ${accountTab == 'quotes' ? 'aria-current="page"' : ''}><fmt:message key="quotes.mine.nav"/></a>
         <a href="${ctx}/account/warranty" class="${accountTab == 'warranty' ? 'on' : ''}" ${accountTab == 'warranty' ? 'aria-current="page"' : ''}><fmt:message key="warranty.mine.nav"/></a>
         <a href="${ctx}/account/password" class="${accountTab == 'password' ? 'on' : ''}" ${accountTab == 'password' ? 'aria-current="page"' : ''}><fmt:message key="account.nav.password"/></a>
         <c:if test="${sessionScope.currentUser.canAccessAdmin}">
