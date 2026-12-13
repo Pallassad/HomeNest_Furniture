@@ -5,15 +5,26 @@
 //  Author			:	Nhom 6
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	13/12/2026
+//  Content			:	Hang trang thai, named query, ham doc cho JSP (F12)
+//  ChangedSign		:	@vy
 
 package com.furniture.entity;
+
+import com.furniture.util.JsonUtil;
 
 import jakarta.persistence.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 
 /**
@@ -23,11 +34,37 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "warranty_claims")
-@NamedQuery(name = "WarrantyClaim.findAll", query =
-		"SELECT x FROM WarrantyClaim x")
+@NamedQueries({
+	@NamedQuery(name = "WarrantyClaim.findAll", query =
+			"SELECT x FROM WarrantyClaim x"),
+	@NamedQuery(name = "WarrantyClaim.countOpenByItem", query =
+			"SELECT COUNT(x) FROM WarrantyClaim x WHERE x.orderItem.id"
+			+ " = :item AND x.status IN ('NEW','ASSIGNED','IN_PROGRESS')"),
+	@NamedQuery(name = "WarrantyClaim.countTechBusy", query =
+			"SELECT COUNT(x) FROM WarrantyClaim x WHERE x.technician.id"
+			+ " = :staffId AND x.status IN ('ASSIGNED','IN_PROGRESS')"
+			+ " AND x.scheduledAt > :from AND x.scheduledAt < :to"
+			+ " AND x.id <> :excludeId")
+})
 public class WarrantyClaim implements Serializable {
 
 	private static final long serialVersionUID = 1L;
+
+	public static final String NEW = "NEW";
+	public static final String ASSIGNED = "ASSIGNED";
+	public static final String IN_PROGRESS = "IN_PROGRESS";
+	public static final String DONE = "DONE";
+	public static final String REJECTED = "REJECTED";
+	public static final String CANCELLED = "CANCELLED";
+	public static final Set<String> TYPES =
+			Set.of("REPAIR", "MAINTENANCE", "ASSEMBLY");
+	/** Thứ tự các tab ở trang quản trị. */
+	public static final List<String> STATUSES =
+			List.of(NEW, ASSIGNED, IN_PROGRESS, DONE, REJECTED, CANCELLED);
+	private static final DateTimeFormatter DATE_TIME =
+			DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+	private static final DateTimeFormatter DATE =
+			DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -74,7 +111,7 @@ public class WarrantyClaim implements Serializable {
 	private BigDecimal fee = BigDecimal.ZERO;
 
 	@Column(name = "status", nullable = false, length = 12)
-	private String status = "NEW";
+	private String status = NEW;
 
 	@Column(name = "result_note", length = 1000)
 	private String resultNote;
@@ -110,6 +147,92 @@ public class WarrantyClaim implements Serializable {
 	@PreUpdate
 	protected void onUpdate() {
 		updatedAt = LocalDateTime.now();
+	}
+
+	// ---- Hàm đọc cho JSP (@vy) ----
+
+	/**
+	 * Danh sách link ảnh đọc từ cột images.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @return link ảnh; rỗng nếu không có
+	 */
+	public List<String> getImageList() {
+		return JsonUtil.toList(images);
+	}
+
+	/**
+	 * Yêu cầu còn đang mở (chưa xong, chưa bị từ chối / hủy).
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @return true nếu NEW, ASSIGNED hoặc IN_PROGRESS
+	 */
+	public boolean isOpen() {
+		return NEW.equals(status) || ASSIGNED.equals(status)
+				|| IN_PROGRESS.equals(status);
+	}
+
+	/**
+	 * Ngày gửi dạng dd/MM/yyyy HH:mm.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @return chuỗi ngày giờ
+	 */
+	public String getCreatedAtText() {
+		return createdAt == null ? "" : createdAt.format(DATE_TIME);
+	}
+
+	/**
+	 * Giờ hẹn dạng dd/MM/yyyy HH:mm.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @return chuỗi ngày giờ; rỗng nếu chưa hẹn
+	 */
+	public String getScheduledAtText() {
+		return scheduledAt == null ? "" : scheduledAt.format(DATE_TIME);
+	}
+
+	/**
+	 * Giờ hoàn tất dạng dd/MM/yyyy HH:mm.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @return chuỗi ngày giờ; rỗng nếu chưa xong
+	 */
+	public String getCompletedAtText() {
+		return completedAt == null ? "" : completedAt.format(DATE_TIME);
+	}
+
+	/**
+	 * Ngày khách mong muốn dạng dd/MM/yyyy.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @return chuỗi ngày; rỗng nếu không nhập
+	 */
+	public String getPreferredDateText() {
+		return preferredDate == null ? "" : preferredDate.format(DATE);
+	}
+
+	/**
+	 * Ngày hẹn dạng yyyy-MM-dd (điền sẵn ô input type=date).
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @return chuỗi ngày; rỗng nếu chưa hẹn
+	 */
+	public String getScheduledDateIso() {
+		return scheduledAt == null ? "" : scheduledAt.toLocalDate().toString();
+	}
+
+	/**
+	 * Đã tới giờ hẹn chưa (so tới phút; không phải cột CSDL).
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @return true nếu giờ hẹn không sau thời điểm hiện tại
+	 */
+	public boolean isStarted() {
+		return scheduledAt != null && !scheduledAt.truncatedTo(ChronoUnit.MINUTES)
+				.isAfter(LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES));
+	}
+
+	/**
+	 * Giờ hẹn dạng HH:mm (điền sẵn ô input type=time).
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @return chuỗi giờ; rỗng nếu chưa hẹn
+	 */
+	public String getScheduledTimeIso() {
+		return scheduledAt == null ? ""
+				: scheduledAt.toLocalTime().toString().substring(0, 5);
 	}
 
 	@Override
