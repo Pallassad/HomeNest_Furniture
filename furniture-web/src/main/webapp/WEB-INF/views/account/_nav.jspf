@@ -1,4 +1,5 @@
-<%-- Menu trái trang cá nhân. Servlet đặt accountTab = profile | orders | rentals | password | addresses | appointments | warranty để tô đậm mục đang xem. --%>
+<%-- Menu trái trang cá nhân. Servlet đặt accountTab = profile | orders | rentals | password | addresses | appointments | warranty để tô đậm mục đang xem.
+     13/12 (@vy): thêm mục Bảo hành (warranty) vào menu (F12). --%>
 <aside class="acc-side">
     <div class="acc-who">
         <div class="acc-av" aria-hidden="true"><c:out value="${sessionScope.currentUser.initials}"/></div>
