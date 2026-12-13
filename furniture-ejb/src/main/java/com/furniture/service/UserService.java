@@ -6,6 +6,11 @@
 //  Author			:	Pham Nhut Gia Huy
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	13/12/2026
+//  Content			:	Dung TextUtil.randomToken / sha256 thay ban rieng
+//  ChangedSign		:	@vy
 
 package com.furniture.service;
 
@@ -27,14 +32,9 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceException;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
-import java.util.Base64;
 import java.util.HashMap;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -392,7 +392,7 @@ public class UserService implements UserServiceLocal {
 		User user = new User();
 		user.setUsername(newUsername(localPart));
 		user.setEmail(mail);
-		user.setPasswordHash(PasswordUtil.hash(randomToken(18)));
+		user.setPasswordHash(PasswordUtil.hash(TextUtil.randomToken(18)));
 		user.setFullName(name);
 		user.setPhone(PhoneUtil.isValid(cleanPhone) ? cleanPhone : null);
 		user.setRole(Role.CUSTOMER);
@@ -502,10 +502,10 @@ public class UserService implements UserServiceLocal {
 		}
 		invalidateResetTokens(user.getId());
 
-		String token = randomToken(RESET_TOKEN_BYTES);
+		String token = TextUtil.randomToken(RESET_TOKEN_BYTES);
 		PasswordResetToken t = new PasswordResetToken();
 		t.setUser(user);
-		t.setTokenHash(sha256(token));
+		t.setTokenHash(TextUtil.sha256(token));
 		t.setCreatedAt(now);
 		t.setExpiresAt(now.plusMinutes(RESET_MINUTES));
 		t.setUsed(false);
@@ -731,19 +731,6 @@ public class UserService implements UserServiceLocal {
 	}
 
 	/**
-	 * Chuỗi ngẫu nhiên an toàn (SecureRandom), mã hóa Base64 dùng được
-	 * trên URL. Dùng cho token quên mật khẩu và mật khẩu tạo hộ khách.
-	 * @author Pham Nhut Gia Huy
-	 * @param bytes số byte ngẫu nhiên
-	 * @return chuỗi ngẫu nhiên
-	 */
-	private static String randomToken(int bytes) {
-		byte[] b = new byte[bytes];
-		RANDOM.nextBytes(b);
-		return Base64.getUrlEncoder().withoutPadding().encodeToString(b);
-	}
-
-	/**
 	 * Cắt khoảng trắng, đổi chữ thường; null thành chuỗi rỗng.
 	 * @author Pham Nhut Gia Huy
 	 * @param email email người dùng nhập
@@ -790,7 +777,7 @@ public class UserService implements UserServiceLocal {
 		}
 		List<PasswordResetToken> found = em.createNamedQuery(
 				"PasswordResetToken.findByHash", PasswordResetToken.class)
-				.setParameter("hash", sha256(token.trim()))
+				.setParameter("hash", TextUtil.sha256(token.trim()))
 				.getResultList();
 		if (found.isEmpty()) {
 			return null;
@@ -815,23 +802,6 @@ public class UserService implements UserServiceLocal {
 				.getResultList();
 		for (PasswordResetToken t : open) {
 			t.setUsed(true);
-		}
-	}
-
-	/**
-	 * Băm SHA-256, trả 64 ký tự hex thường (cột token_hash CHAR(64)).
-	 * @author Pham Nhut Gia Huy
-	 * @param s chuỗi cần băm
-	 * @return chuỗi hex 64 ký tự
-	 */
-	private static String sha256(String s) {
-		try {
-			return HexFormat.of().formatHex(MessageDigest
-					.getInstance("SHA-256")
-					.digest(s.getBytes(StandardCharsets.UTF_8)));
-		} catch (NoSuchAlgorithmException e) {
-			// JDK nào cũng có SHA-256, không thể xảy ra.
-			throw new IllegalStateException(e);
 		}
 	}
 

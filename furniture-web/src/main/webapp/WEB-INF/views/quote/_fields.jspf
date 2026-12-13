@@ -1,0 +1,47 @@
+<%-- Các ô thông tin yêu cầu báo giá (F9 – Nguyễn Ngọc Tường Vy), dùng chung form khách (/quotes/new) và form quản trị.
+     Trang gọi đặt trước khi include: ${form} (QuoteForm), ${errors}; ${fieldCls} = field (khách) hoặc fld (quản trị); ${inpCls} = input hoặc inp. --%>
+<div class="${fieldCls}">
+    <label for="companyName"><fmt:message key="quotes.field.company"/> *</label>
+    <input type="text" id="companyName" name="companyName" maxlength="200" autocomplete="organization" class="${inpCls} ${not empty errors.companyName ? 'is-invalid' : ''}" value="<c:out value='${form.companyName}'/>">
+    <span class="invalid-feedback"><c:out value="${errors.companyName}"/></span>
+</div>
+<div class="${fieldCls}">
+    <label for="contactName"><fmt:message key="quotes.field.contact"/> *</label>
+    <input type="text" id="contactName" name="contactName" maxlength="100" autocomplete="name" class="${inpCls} ${not empty errors.contactName ? 'is-invalid' : ''}" value="<c:out value='${form.contactName}'/>">
+    <span class="invalid-feedback"><c:out value="${errors.contactName}"/></span>
+</div>
+<div class="${fieldCls}">
+    <label for="phone"><fmt:message key="quotes.field.phone"/> *</label>
+    <input type="tel" id="phone" name="phone" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="0912 345 678" class="${inpCls} ${not empty errors.phone ? 'is-invalid' : ''}" value="<c:out value='${form.phone}'/>">
+    <span class="invalid-feedback"><c:out value="${errors.phone}"/></span>
+</div>
+<div class="${fieldCls}">
+    <label for="email"><fmt:message key="quotes.field.email"/> *</label>
+    <input type="email" id="email" name="email" maxlength="255" autocomplete="email" class="${inpCls} ${not empty errors.email ? 'is-invalid' : ''}" value="<c:out value='${form.email}'/>">
+    <span class="invalid-feedback"><c:out value="${errors.email}"/></span>
+</div>
+<div class="${fieldCls}">
+    <label for="spaceGroup"><fmt:message key="quotes.field.spaceGroup"/> *</label>
+    <select id="spaceGroup" name="spaceGroup" class="${inpCls} ${not empty errors.spaceGroup ? 'is-invalid' : ''}">
+        <option value=""><fmt:message key="quotes.field.pickSpace"/></option>
+        <c:forEach var="g" items="${['HOME','OFFICE','RESTAURANT']}">
+            <option value="${g}" ${g == form.spaceGroup ? 'selected' : ''}><fmt:message key="appt.space.${g}"/></option>
+        </c:forEach>
+    </select>
+    <span class="invalid-feedback"><c:out value="${errors.spaceGroup}"/></span>
+</div>
+<div class="${fieldCls}">
+    <label for="area"><fmt:message key="quotes.field.area"/></label>
+    <input type="text" id="area" name="area" maxlength="10" inputmode="decimal" class="${inpCls} ${not empty errors.area ? 'is-invalid' : ''}" value="<c:out value='${form.area}'/>">
+    <span class="invalid-feedback"><c:out value="${errors.area}"/></span>
+</div>
+<div class="${fieldCls}">
+    <label for="budget"><fmt:message key="quotes.field.budget"/></label>
+    <input type="text" id="budget" name="budget" maxlength="20" inputmode="numeric" class="${inpCls} ${not empty errors.budget ? 'is-invalid' : ''}" value="<c:out value='${form.budget}'/>">
+    <span class="invalid-feedback"><c:out value="${errors.budget}"/></span>
+</div>
+<div class="${fieldCls} full">
+    <label for="requirement"><fmt:message key="quotes.field.requirement"/> *</label>
+    <textarea id="requirement" name="requirement" rows="5" maxlength="4000" class="${inpCls} ta ${not empty errors.requirement ? 'is-invalid' : ''}"><c:out value="${form.requirement}"/></textarea>
+    <span class="invalid-feedback"><c:out value="${errors.requirement}"/></span>
+</div>

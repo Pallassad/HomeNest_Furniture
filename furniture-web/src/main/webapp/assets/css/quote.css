@@ -1,0 +1,26 @@
+/* Báo giá doanh nghiệp B2B (F9 - Nguyễn Ngọc Tường Vy) */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.qt-pre { white-space: pre-line; overflow-wrap: anywhere; }
+.qt-old { color: #8a857c; text-decoration: line-through; }
+.qt-off { padding: 2px 8px; font-size: 12px; font-weight: 600; border-radius: 999px; background: #e8f3ea; color: #174d23; }
+.qt-ok { padding: 10px 14px; margin-top: 14px; border-radius: 8px; background: #e8f3ea; color: #174d23; }
+.qt-wrap { overflow-x: auto; margin-top: 16px; }
+.qt-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.qt-tbl th, .qt-tbl td { padding: 8px 10px; border-bottom: 1px solid #e6e1d8; text-align: left; }
+.qt-tbl .r { text-align: right; white-space: nowrap; }
+.qt-sum { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 14px 0 6px; max-width: 420px; margin-left: auto; }
+.qt-sum dd { margin: 0; text-align: right; }
+.qt-act { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 18px; align-items: flex-start; }
+.qt-reject { display: flex; flex-direction: column; gap: 6px; flex: 1 1 260px; }
+
+/* Nhãn trạng thái */
+.qt-NEW .ord-st { background: #fdf3dc; color: #5c4307; }
+.qt-QUOTED .ord-st { background: var(--ink); color: #fff; }
+.qt-ACCEPTED .ord-st, .qt-CONVERTED .ord-st { background: #e8f3ea; color: #174d23; }
+.qt-REJECTED .ord-st { background: #fbeceb; color: #7a1d17; }
+.qt-EXPIRED .ord-st { background: #ece8e1; color: #5a5650; }
+
+/* Khu quản trị: dòng tổng và cảnh báo giảm sâu */
+.qt-totals { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: flex-end; padding: 12px 16px; }
+.qt-warn { color: #7a1d17; font-weight: 600; }
+.qt-line-err { color: #b3261e; font-size: 12px; margin-top: 4px; }
