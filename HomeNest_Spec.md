@@ -62,7 +62,7 @@ Nhóm **2 và 3 là trục của hệ thống**: `product_variants` và `orders`
 
 ```
 furniture-shop/
-├─ database/FurnitureShop.sql          # script tạo toàn bộ CSDL (35 bảng) + 2 tài khoản mẫu
+├─ database/FurnitureShop.sql          # script tạo toàn bộ CSDL (44 bảng) + 2 tài khoản mẫu
 ├─ furniture-ejb/src/main/java/com/furniture/
 │  ├─ entity/      # 1 entity / bảng (+ khóa kép ComboItemPK, WishlistPK, enum Role, UserStatus)
 │  ├─ session/     # XxxFacade + XxxFacadeLocal (CRUD sinh từ NetBeans, kế thừa AbstractFacade)
@@ -90,7 +90,7 @@ Thứ tự filter: `LocaleFilter` → `CsrfFilter` → `AuthFilter`.
 
 | Hạng mục | Trạng thái |
 | --- | --- |
-| CSDL 35 bảng (`FurnitureShop.sql`) | ✅ Xong |
+| CSDL 44 bảng (`FurnitureShop.sql`) | ✅ Xong |
 | Entity + Facade cho 32 bảng | ✅ Xong |
 | Entity cho `showrooms`, `appointments`, `warranty_claims` | ❌ **Chưa có** |
 | Trường `warrantyMonths` trong `Product.java` (cột `products.warranty_months`) | ❌ **Chưa có** |
@@ -331,7 +331,7 @@ Quy ước chung:
 
 ---
 
-## 7. CSDL – 35 bảng theo nhóm
+## 7. CSDL – 44 bảng theo nhóm
 
 Chi tiết từng cột và ràng buộc: `database/FurnitureShop.sql` (hoặc Form 06 trong hồ sơ).
 

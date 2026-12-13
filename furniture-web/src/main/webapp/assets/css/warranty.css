@@ -1,0 +1,26 @@
+/* Bảo hành & lắp đặt (F12 - Nguyễn Ngọc Tường Vy) */
+.wc-photos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.wc-photos img { width: 80px; height: 80px; object-fit: cover; border-radius: 6px; border: 1px solid #e6e1d8; display: block; }
+.wc-body { white-space: pre-line; overflow-wrap: anywhere; }
+
+/* Nhãn trạng thái */
+.wc-NEW .ord-st { background: #fdf3dc; color: #5c4307; }
+.wc-ASSIGNED .ord-st, .wc-IN_PROGRESS .ord-st { background: var(--ink); color: #fff; }
+.wc-DONE .ord-st { background: #e8f3ea; color: #174d23; }
+.wc-REJECTED .ord-st { background: #fbeceb; color: #7a1d17; }
+.wc-CANCELLED .ord-st { background: #ece8e1; color: #5a5650; }
+
+/* Nhãn hạn bảo hành */
+.wc-until { padding: 10px 14px; margin-bottom: 18px; border-radius: 8px; font-size: 14px; }
+.wc-until.ok { background: #e8f3ea; color: #174d23; }
+.wc-until.paid { background: #fdf0dc; color: #7a4a00; }
+.wc-tag { padding: 2px 10px; font-size: 12px; font-weight: 600; border-radius: 999px; background: #fdf0dc; color: #7a4a00; }
+.wc-tag.free { background: #e8f3ea; color: #174d23; }
+
+/* Chọn loại yêu cầu dạng thẻ */
+.wc-types { display: flex; flex-wrap: wrap; gap: 10px; }
+.wc-types label { flex: 1 1 160px; margin: 0; padding: 10px 12px; border: 1px solid #d9d3c7; border-radius: 8px; cursor: pointer; font-weight: 400; }
+.wc-types input { margin-right: 6px; }
+.wc-types label:has(input:checked) { border-color: #1d1d1d; background: #f6f3ee; }
+.wc-types b { display: inline; }
+.wc-types small { display: block; color: #6f6f6f; margin-top: 4px; }

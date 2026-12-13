@@ -10,6 +10,11 @@
 //  Edit date		:	12/12/2026
 //  Content			:	Viet nghiep vu danh gia that (F10)
 //  ChangedSign		:	@vy
+//---------------------------- EDIT2 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	13/12/2026
+//  Content			:	Dung JsonUtil.toArray thay ham toJson rieng (F12)
+//  ChangedSign		:	@vy
 
 package com.furniture.service;
 
@@ -21,14 +26,13 @@ import com.furniture.entity.Review;
 import com.furniture.entity.User;
 import com.furniture.exception.BusinessException;
 import com.furniture.util.CatalogUtil;
+import com.furniture.util.JsonUtil;
 import com.furniture.util.TextUtil;
 
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.ejb.TransactionAttribute;
 import jakarta.ejb.TransactionAttributeType;
-import jakarta.json.Json;
-import jakarta.json.JsonArrayBuilder;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.PersistenceException;
@@ -284,7 +288,7 @@ public class ReviewService implements ReviewServiceLocal {
 				item.getOrderItemId()));
 		r.setRating(rating.shortValue());
 		r.setContent(text);
-		r.setImages(toJson(images));
+		r.setImages(JsonUtil.toArray(images)); // @vy
 		em.persist(r);
 		try {
 			em.flush();
@@ -339,14 +343,5 @@ public class ReviewService implements ReviewServiceLocal {
 						+ " ORDER BY r.createdAt DESC, r.id DESC",
 						Review.class),
 				params, page, size);
-	}
-
-	private String toJson(List<String> images) {
-		if (images.isEmpty()) {
-			return null;
-		}
-		JsonArrayBuilder array = Json.createArrayBuilder();
-		images.forEach(array::add);
-		return array.build().toString();
 	}
 }

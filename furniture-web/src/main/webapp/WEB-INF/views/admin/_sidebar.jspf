@@ -83,7 +83,7 @@
             </c:otherwise>
         </c:choose>
         <a class="nav-a ${activeMenu == 'appointments' ? 'on' : ''}" href="${ctx}/admin/appointments" title="<fmt:message key='appt.nav.admin'/>"><svg class="ic"><use href="#i-calendar"/></svg><span><fmt:message key="appt.nav.admin"/></span></a>
-        <button type="button" class="nav-a js-coming-soon" data-feature="<fmt:message key='nav.warranty'/>" title="<fmt:message key='nav.warranty'/>"><svg class="ic"><use href="#i-shield-check"/></svg><span><fmt:message key="nav.warranty"/></span></button>
+        <a class="nav-a ${activeMenu == 'warranty' ? 'on' : ''}" href="${ctx}/admin/warranty" title="<fmt:message key='nav.warranty'/>"><svg class="ic"><use href="#i-shield-check"/></svg><span><fmt:message key="nav.warranty"/></span></a>
 
         <div class="grp" aria-hidden="true"></div>
         <a class="nav-a" href="${ctx}/" title="<fmt:message key='nav.viewStore'/>"><svg class="ic"><use href="#i-arrow-up-right"/></svg><span><fmt:message key="nav.viewStore"/></span></a>
