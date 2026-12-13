@@ -5,6 +5,11 @@
 //  Author			:	Nhom 6
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	13/12/2026
+//  Content			:	Them getLineTotal, getRetailPrice (F9)
+//  ChangedSign		:	@vy
 
 package com.furniture.entity;
 
@@ -43,6 +48,33 @@ public class QuoteItem implements Serializable {
 
 	@Column(name = "unit_price", nullable = false, precision = 18, scale = 0)
 	private BigDecimal unitPrice;
+
+	/**
+	 * Thành tiền theo giá báo.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @return đơn giá báo x số lượng
+	 */
+	public BigDecimal getLineTotal() {
+		return unitPrice.multiply(BigDecimal.valueOf(qty));
+	}
+
+	/**
+	 * Giá lẻ hiện tại của biến thể.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @return giá lẻ
+	 */
+	public BigDecimal getRetailPrice() {
+		return variant.getPrice();
+	}
+
+	/**
+	 * Thành tiền theo giá lẻ hiện tại.
+	 * @author Nguyen Ngoc Tuong Vy
+	 * @return giá lẻ x số lượng
+	 */
+	public BigDecimal getRetailLineTotal() {
+		return variant.getPrice().multiply(BigDecimal.valueOf(qty));
+	}
 
 	@Override
 	public boolean equals(Object o) {

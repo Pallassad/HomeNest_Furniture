@@ -4,6 +4,33 @@
 
 ## Nhật ký thay đổi
 
+### 13/12/2026 – F9 Báo giá B2B (Huy, đứng tên Vy)
+- **Kế hoạch:** `docs/plans/f9-quotes.md` (mục 0.1.1 số 6, đã ✅). Quyết định đã chốt 12/12 ở mục 9 của kế hoạch.
+- **CSDL:** không đổi trong đợt này. Cấu trúc F9 (`appointment_id`, `access_token`, `reject_reason`, 4 cột giao hàng, `email` NULL + `ck_qr_email`, `ck_qr_delivery`, `ux_qr_appt`) đã nằm ở PR `huy/db-f12-f9-f13`. Repo có `.gitattributes` ép LF.
+- **Khách:** `/quotes/new` cho cả khách vãng lai lẫn người đã đăng nhập (đăng nhập thì điền sẵn họ tên, email, SĐT). Gửi xong có mã `QR…` và email xác nhận (không có link). Có ô ẩn `website` chống bot (điền thì báo thành công giả, không lưu) và 1 yêu cầu / 60 giây / phiên. Xem báo giá bằng link `/quotes/view?code=&t=` (token 32 byte, CSDL chỉ lưu SHA-256, trang có `no-referrer`); Đồng ý / Từ chối (lý do không bắt buộc). Đã đăng nhập: `/account/quotes` và `/account/quotes/view?id=` (chỉ báo giá của mình).
+- **Staff / Admin:** `/admin/quotes` (STAFF + ADMIN): tab trạng thái có số đếm, tìm theo mã / công ty / liên hệ / email / SĐT; tạo tay `/admin/quotes/new`. Khi `NEW`: sửa thông tin, soạn dòng báo giá (biến thể đang bán, SL 1–9999, giá báo từ 1 đến giá lẻ, tối đa 30 dòng, không trùng), gửi (hạn mặc định +14 ngày, tối đa 90), từ chối (lý do bắt buộc). Báo giá lại từ `QUOTED` / `EXPIRED` / `REJECTED`. Khi `ACCEPTED`: chuyển thành đơn (nhập người nhận, SĐT, tỉnh, địa chỉ chi tiết).
+- **Giảm sâu:** tổng báo thấp hơn giá lẻ quá 20 % thì chỉ ADMIN gửi được (chặn ở EJB). Thông báo hiện % thật, làm tròn lên 1 số lẻ (`CEILING`), nên không hiện 20,0 % khi thực tế trên 20 %.
+- **Hết hạn:** `@Schedule(minute = "5", hour = "*", persistent = false)` đổi `QUOTED` quá hạn thành `EXPIRED`, rồi xóa cache EclipseLink. Vẫn kiểm khi đọc và khi khách đồng ý.
+- **EJB:** `QuoteService` và `QuoteServiceLocal` (bỏ bản khung): submit, update, saveLines, send, reopen, decline, respondMine / respondByToken, convert, expireOverdue. `createFromAppointment(appointmentId)` tạo yêu cầu `NEW` điền sẵn từ lịch khảo sát `HOME_VISIT` đã hoàn tất (giữ chữ ký; nút ở `/admin/appointments/view`; mỗi lịch tối đa 1 báo giá).
+- **Chuyển thành đơn:** `QuoteService.convert` + `OrderService.createFromQuote(Long)` (giữ chữ ký) chạy cùng 1 transaction: đơn `PENDING` COD, giá theo báo giá, phí giao 0, trừ kho qua `adjustStock`. Khách vãng lai được gắn tài khoản qua `UserService.findOrCreateCustomer`. Thiếu kho thì rollback, báo giá vẫn `ACCEPTED`.
+- **Hàm dùng chung đã chuyển:** `TextUtil.randomToken` / `sha256` (từ `UserService`), `WebUtils.baseUrl` (từ `ForgotPasswordServlet`).
+- **Email:** `web/util/QuoteMail`: báo đã nhận, gửi báo giá, từ chối, đã thành đơn, khách trả lời (gửi cho Staff phụ trách).
+- **File mới:** `dto/QuoteForm`, `dto/QuoteLine`, `dto/QuoteDelivery`; `controller/QuoteServlet`, `controller/AccountQuoteServlet`, `controller/admin/AdminQuoteServlet`; `web/util/QuoteMail`; JSP `quote/` (`new`, `view`, `_detail`, `_fields`), `account/quotes`, `account/quote-view`, `admin/quotes/` (`list`, `view`, `form`); `assets/css/quote.css`, `assets/js/quote-form.js`.
+- **File sửa:** `entity/QuoteRequest`, `entity/QuoteItem` (khối EDIT1 @vy); `service/QuoteService`, `QuoteServiceLocal`; `service/OrderService` (Nhật, khối EDIT @vy: viết `createFromQuote`, tách `newItem` nhận đơn giá, vẫn chụp `warrantyMonths`); `service/UserService` và `controller/ForgotPasswordServlet` (Huy F1, khối EDIT @vy, chỉ chuyển hàm dùng chung); `controller/admin/AdminAppointmentServlet` và `admin/appointments/view.jsp` (Huy F11, khối EDIT @vy: flash dùng mã báo giá, nút xem báo giá đã tạo); `util/TextUtil`, `web/util/WebUtils`; `account/_nav.jspf`, `common/site-header.jspf`, `admin/_sidebar.jspf` (menu thật, có ghi chú @vy ở đầu file); 2 file i18n.
+- **Người khác cần biết:** báo Nhật (`OrderService`: `createFromQuote` và `newItem`). Báo Đăng nếu có đụng `_sidebar.jspf`.
+- **i18n:** thêm 134 khóa mỗi file (`quotes.*`, `error.quote.*`, `mail.quote.*`); đổi 1 khóa `appt.flash.quoted` thành "Đã tạo yêu cầu báo giá {0}.". 2 file khớp nhau.
+- **Kiểm thử (theo báo cáo coder, Playwright + SQL trên GlassFish `http://localhost:8080/furniture`, 13/12):** 34 kịch bản mục 8 của kế hoạch đạt, gồm hết hạn (sửa `valid_until` rồi chạy timer) và sửa thông báo giảm sâu thành 20,3 %. Huy thử tay 5 bước đạt ngày 13/12.
+- **Giới hạn và việc cần kiểm lại:**
+  - (a) Giới hạn 1 yêu cầu / 60 giây tính theo phiên, không theo IP; chưa có CAPTCHA.
+  - (b) Báo giá tạo từ lịch của khách vãng lai thiếu email (bảng `appointments` không lưu email). Staff phải bổ sung email ở form sửa trước khi gửi.
+  - (c) Khách vãng lai nhập email của người khác thì đơn sẽ vào tài khoản của email đó. Staff **phải gọi xác nhận** trước khi chuyển đơn.
+  - (d) Ô ẩn chống bot trả thành công giả, nên bot không biết mình bị chặn.
+  - (e) Ngoài lỗi từng ô còn có banner chung "Dữ liệu chưa hợp lệ" (chưa gọn).
+  - (f) Còn comment TODO cũ trong `AppointmentService.requestQuote` nói `QuoteService` là bản khung, nay đã làm. Cần xóa comment đó.
+  - (g) Cache EclipseLink: sửa SQL phải redeploy.
+  - (h) Kịch bản 31 (hết hạn) trong kế hoạch ghi "cần người dùng thử bằng SSMS". Báo cáo coder ghi đạt, nên người nhóm chạy lại một lần.
+- **Việc phụ ghi lại cho 0.1.2:** xuất PDF báo giá; email nhắc sắp hết hạn; nhãn *Đơn từ báo giá* ở `/admin/orders/view`; CAPTCHA; tab *Cần Admin duyệt*; khách tự chọn địa chỉ giao.
+
 ### 13/12/2026 – F12 Bảo hành & lắp đặt (Huy, đứng tên Vy)
 - **Kế hoạch:** `docs/plans/f12-warranty.md` (mục 0.1.1 số 5, đã ✅). Quyết định đã chốt 12/12 ở mục 9 của kế hoạch. CSDL làm ở PR `huy/db-f12-f9-f13` (đợt này không đổi cấu trúc).
 - **Khách:** ở `/account/orders/view?id=` có link *Yêu cầu bảo hành* cạnh từng món đã giao (đơn `DELIVERED`, `RETURN_REQUESTED`). Form `/account/warranty/new?item=`: loại Sửa chữa / Bảo trì / Lắp đặt, mô tả tối đa 2000 ký tự, tối đa 5 ảnh, địa chỉ làm việc trong sổ địa chỉ, ngày mong muốn (không bắt buộc). Hạn bảo hành = ngày giao + `order_items.warranty_months` (chụp lúc mua); quá hạn hoặc sản phẩm 0 tháng thì *có tính phí*. Món đang có yêu cầu chưa xong thì không gửi thêm.
@@ -320,6 +347,11 @@
 5. `User` yêu cầu trả → `Admin` nhận hàng trả → kho về như cũ, thanh toán *Đã hoàn tiền*.
 6. Cho thuê: `/rentals` → Thuê → thử 2 tháng (báo tối thiểu) → gửi → `Admin` xác nhận (kho cho thuê giảm) → giao → `User` báo trả → `Admin` nhận về với phí hư hỏng → hoàn cọc đúng, kho về đủ.
 7. Có VNPAY: đặt đơn VNPAY → trả bằng thẻ test → đơn *Đã thanh toán*, `/admin/payments` có mã giao dịch.
+
+**13/12 – F9 Báo giá B2B (coder theo kế hoạch `docs/plans/f9-quotes.md`, Playwright + SQL trên GlassFish `http://localhost:8080/furniture`):**
+- 34 kịch bản mục 8 của kế hoạch đạt (theo báo cáo coder), gồm hết hạn (sửa `valid_until` rồi chạy timer) và sửa thông báo giảm sâu thành 20,3 %.
+- Huy thử tay 5 bước ngày 13/12 đạt.
+- Email chưa gửi SMTP thật: `MailService` chỉ ghi nội dung vào `server.log`.
 
 **PR CSDL F12 + F9 + F13 (13/12, coder, Playwright + SQL trên GlassFish):**
 - Chạy `FurnitureShop.sql` rồi `SeedData.sql`: không lỗi, 44 bảng. `order_items.warranty_months` không NULL; 4 yêu cầu bảo hành mẫu; 8 loại thu cũ; `coupons.source` chỉ có `MANUAL`.

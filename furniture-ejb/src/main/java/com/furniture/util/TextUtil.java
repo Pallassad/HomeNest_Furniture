@@ -22,12 +22,24 @@
 //  Edit date		:	12/12/2026
 //  Content			:	Them maskName (che ten nguoi danh gia, F10)
 //  ChangedSign		:	@vy
+//---------------------------- EDIT4 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	13/12/2026
+//  Content			:	Them randomToken, sha256 (chuyen tu UserService,
+//						dung chung cho link bao gia F9)
+//  ChangedSign		:	@vy
 
 package com.furniture.util;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.text.Normalizer;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
+import java.util.Base64;
+import java.util.HexFormat;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -44,6 +56,7 @@ public final class TextUtil {
 	/** Độ dài tối đa các cột link (image_url, link_url...). */
 	public static final int MAX_URL = 500;
 
+	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final Pattern EMAIL =
 			Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$");
 
@@ -186,5 +199,36 @@ public final class TextUtil {
 		int head = cps.length > 6 ? 5 : 1;
 		String start = new String(cps, 0, head).stripTrailing();
 		return start + ".." + new String(cps, cps.length - 1, 1);
+	}
+
+	/**
+	 * Chuỗi ngẫu nhiên an toàn (SecureRandom), mã hóa Base64 dùng được
+	 * trên URL. Dùng cho token quên mật khẩu, link báo giá và mật khẩu
+	 * tạo hộ khách.
+	 * @author Pham Nhut Gia Huy
+	 * @param bytes số byte ngẫu nhiên
+	 * @return chuỗi ngẫu nhiên
+	 */
+	public static String randomToken(int bytes) {
+		byte[] b = new byte[bytes];
+		RANDOM.nextBytes(b);
+		return Base64.getUrlEncoder().withoutPadding().encodeToString(b);
+	}
+
+	/**
+	 * Băm SHA-256, trả 64 ký tự hex thường (cột CHAR(64)).
+	 * @author Pham Nhut Gia Huy
+	 * @param s chuỗi cần băm
+	 * @return chuỗi hex 64 ký tự
+	 */
+	public static String sha256(String s) {
+		try {
+			return HexFormat.of().formatHex(MessageDigest
+					.getInstance("SHA-256")
+					.digest(s.getBytes(StandardCharsets.UTF_8)));
+		} catch (NoSuchAlgorithmException e) {
+			// JDK nào cũng có SHA-256, không thể xảy ra.
+			throw new IllegalStateException(e);
+		}
 	}
 }

@@ -1,0 +1,86 @@
+<%-- Chi tiết 1 báo giá cho khách (F9 – Nguyễn Ngọc Tường Vy), dùng ở /quotes/view (link token) và /account/quotes/view.
+     Trang gọi đặt trước khi include: ${q} (QuoteRequest), ${owner} (đúng chủ tài khoản, để hiện link đơn), ${tokenMode} (true khi vào bằng link: form gửi code + t, ngược lại gửi id).
+     Chữ người dùng nhập luôn in bằng c:out; đã quá hạn thì hiện Hết hạn dù timer chưa chạy (displayStatus). --%>
+<c:set var="st" value="${q.displayStatus}"/>
+<article class="ord-card qt-${st}">
+    <div class="ord-top">
+        <span class="mono"><c:out value="${q.code}"/></span>
+        <span class="ord-flags"><span class="ord-st"><fmt:message key="quotes.status.${st}"/></span></span>
+    </div>
+    <dl class="acc-facts">
+        <dt><fmt:message key="quotes.field.company"/></dt><dd><c:out value="${q.companyName}"/></dd>
+        <dt><fmt:message key="quotes.field.contact"/></dt><dd><c:out value="${q.contactName}"/> · <c:out value="${q.phone}"/></dd>
+        <dt><fmt:message key="quotes.field.spaceGroup"/></dt><dd><fmt:message key="appt.space.${q.spaceGroup}"/></dd>
+        <dt><fmt:message key="quotes.field.requirement"/></dt><dd class="qt-pre"><c:out value="${q.requirement}"/></dd>
+        <dt><fmt:message key="quotes.col.created"/></dt><dd><c:out value="${q.createdAtText}"/></dd>
+        <c:if test="${not empty q.validUntil}"><dt><fmt:message key="quotes.col.validUntil"/></dt><dd><c:out value="${q.validUntilText}"/></dd></c:if>
+        <c:if test="${not empty q.rejectReason}"><dt><fmt:message key="quotes.view.rejectReason"/></dt><dd class="qt-pre"><c:out value="${q.rejectReason}"/></dd></c:if>
+    </dl>
+
+    <c:choose>
+        <c:when test="${q.status == 'NEW'}"><p class="grey"><fmt:message key="quotes.view.pending"/></p></c:when>
+        <c:when test="${not empty q.items}">
+            <div class="qt-wrap">
+                <table class="qt-tbl">
+                    <thead><tr>
+                        <th><fmt:message key="quotes.line.product"/></th>
+                        <th class="r"><fmt:message key="quotes.line.qty"/></th>
+                        <th class="r"><fmt:message key="quotes.line.retail"/></th>
+                        <th class="r"><fmt:message key="quotes.line.price"/></th>
+                        <th class="r"><fmt:message key="quotes.line.lineTotal"/></th>
+                    </tr></thead>
+                    <tbody>
+                    <c:forEach var="i" items="${q.items}">
+                        <tr>
+                            <td><c:out value="${i.variant.product.name}"/><c:if test="${not empty i.variant.label}"> · <c:out value="${i.variant.label}"/></c:if></td>
+                            <td class="r">${i.qty}</td>
+                            <td class="r qt-old"><fmt:formatNumber value="${i.retailPrice}" maxFractionDigits="0"/> ₫</td>
+                            <td class="r"><fmt:formatNumber value="${i.unitPrice}" maxFractionDigits="0"/> ₫</td>
+                            <td class="r"><fmt:formatNumber value="${i.lineTotal}" maxFractionDigits="0"/> ₫</td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+            </div>
+            <dl class="qt-sum">
+                <dt><fmt:message key="quotes.sum.retail"/></dt><dd class="qt-old"><fmt:formatNumber value="${q.retailTotal}" maxFractionDigits="0"/> ₫</dd>
+                <dt><fmt:message key="quotes.sum.quoted"/><c:if test="${q.discountPercent > 0}"> <span class="qt-off"><fmt:message key="quotes.sum.discount"><fmt:param value="${q.discountPercent}"/></fmt:message></span></c:if></dt>
+                <dd><b><fmt:formatNumber value="${q.itemsTotal}" maxFractionDigits="0"/> ₫</b></dd>
+            </dl>
+            <p class="grey small"><fmt:message key="quotes.view.shippingIncluded"/></p>
+        </c:when>
+    </c:choose>
+
+    <c:if test="${q.status == 'CONVERTED'}">
+        <p class="qt-ok"><fmt:message key="quotes.view.order"><fmt:param value="${q.order.code}"/></fmt:message>
+            <c:if test="${owner}"> <a class="u" href="${ctx}/account/orders/view?id=${q.order.id}"><fmt:message key="account.orders.detail"/></a></c:if></p>
+    </c:if>
+
+    <c:if test="${q.status == 'QUOTED' and not q.overdue}">
+        <c:set var="respondUrl" value="${tokenMode ? '/quotes/respond' : '/account/quotes/respond'}"/>
+        <div class="qt-act">
+            <form action="${ctx}${respondUrl}" method="post">
+                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+                <c:choose>
+                    <c:when test="${tokenMode}"><input type="hidden" name="code" value="<c:out value='${q.code}'/>"><input type="hidden" name="t" value="<c:out value='${t}'/>"></c:when>
+                    <c:otherwise><input type="hidden" name="id" value="${q.id}"></c:otherwise>
+                </c:choose>
+                <input type="hidden" name="stamp" value="${q.stamp}">
+                <input type="hidden" name="decision" value="accept">
+                <button type="submit" class="btn btn-ink"><fmt:message key="quotes.view.accept"/></button>
+            </form>
+            <form action="${ctx}${respondUrl}" method="post" class="qt-reject">
+                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+                <c:choose>
+                    <c:when test="${tokenMode}"><input type="hidden" name="code" value="<c:out value='${q.code}'/>"><input type="hidden" name="t" value="<c:out value='${t}'/>"></c:when>
+                    <c:otherwise><input type="hidden" name="id" value="${q.id}"></c:otherwise>
+                </c:choose>
+                <input type="hidden" name="stamp" value="${q.stamp}">
+                <input type="hidden" name="decision" value="reject">
+                <label for="qtReason"><fmt:message key="quotes.view.reasonOptional"/></label>
+                <textarea id="qtReason" name="reason" rows="2" maxlength="500" class="input ta"></textarea>
+                <button type="submit" class="btn btn-line" data-confirm="<fmt:message key='quotes.view.rejectConfirm'/>"><fmt:message key="quotes.view.reject"/></button>
+            </form>
+        </div>
+    </c:if>
+</article>

@@ -17,6 +17,7 @@ Bạn là lập trình viên Java EE của **HomeNest**. Nhiệm vụ: **viết 
 - Chuẩn CUSC Java; code **ngắn gọn nhất mà vẫn dễ đọc**, không dài dòng, không lặp.
 - Theo đúng kiểu code đã có trong project: đọc 1 module mẫu (ví dụ User / Address) trước khi viết module mới.
 - Header file nguồn ghi đúng `Author` theo phân công trong kế hoạch. Sửa file của người khác thì thêm khối `EDIT1` (Editor, Edit date, Content, ChangedSign) theo `CLAUDE.md` mục 0, không đổi `Author` gốc.
+- File văn bản luôn lưu LF; trước khi báo xong chạy `git diff --stat` để chắc không có file đổi toàn bộ vì xuống dòng.
 - Không làm việc phụ ngoài kế hoạch (`CLAUDE.md` mục 0.1). Thấy việc phụ thì ghi vào mục "Việc còn dở / rủi ro" của kết quả.
 - **i18n**: không viết cứng chữ. Thêm khóa vào CẢ `messages_vi.properties` và `messages_en.properties`. Không dùng `"` trong nội dung; câu có `{0}` thì `'` viết thành `''`.
 - **Bảo mật**:

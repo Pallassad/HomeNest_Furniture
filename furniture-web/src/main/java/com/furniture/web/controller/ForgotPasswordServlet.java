@@ -6,6 +6,11 @@
 //  Author			:	Pham Nhut Gia Huy
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	13/12/2026
+//  Content			:	Dung WebUtils.baseUrl thay ban rieng (F9 dung chung)
+//  ChangedSign		:	@vy
 
 package com.furniture.web.controller;
 
@@ -44,8 +49,6 @@ import java.nio.charset.StandardCharsets;
 @WebServlet(name = "ForgotPasswordServlet", urlPatterns = "/forgot-password")
 public class ForgotPasswordServlet extends HttpServlet {
 
-	/** Tên biến môi trường chứa địa chỉ gốc của website. */
-	public static final String BASE_URL_ENV = "HOMENEST_BASE_URL";
 	private static final String VIEW = "/WEB-INF/views/auth/forgot.jsp";
 
 	@EJB
@@ -80,7 +83,7 @@ public class ForgotPasswordServlet extends HttpServlet {
 		try {
 			PasswordResetTicket ticket = userService.issueResetToken(email);
 			if (ticket != null) {
-				String link = baseUrl(req) + "/reset-password?token="
+				String link = WebUtils.baseUrl(req) + "/reset-password?token="
 						+ URLEncoder.encode(ticket.getToken(),
 								StandardCharsets.UTF_8);
 				mailService.send(ticket.getEmail(),
@@ -127,26 +130,6 @@ public class ForgotPasswordServlet extends HttpServlet {
 				+ escapeHtml(I18n.t(req, "mail.reset.ignore")) + "</p>"
 				+ "<p>" + escapeHtml(I18n.t(req, "mail.signature")) + "</p>"
 				+ "</div>";
-	}
-
-	/**
-	 * Địa chỉ gốc của website (không có dấu / ở cuối).
-	 * @author Pham Nhut Gia Huy
-	 * @param req request hiện tại
-	 * @return VD http://localhost:8080/furniture-web
-	 */
-	private static String baseUrl(HttpServletRequest req) {
-		String env = System.getenv(BASE_URL_ENV);
-		if (env != null && !env.isBlank()) {
-			String b = env.trim();
-			return b.endsWith("/") ? b.substring(0, b.length() - 1) : b;
-		}
-		String scheme = req.getScheme();
-		int port = req.getServerPort();
-		boolean defaultPort = ("http".equals(scheme) && port == 80)
-				|| ("https".equals(scheme) && port == 443);
-		return scheme + "://" + req.getServerName()
-				+ (defaultPort ? "" : ":" + port) + req.getContextPath();
 	}
 
 	/**
