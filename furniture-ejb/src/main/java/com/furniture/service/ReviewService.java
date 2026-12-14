@@ -87,7 +87,7 @@ public class ReviewService implements ReviewServiceLocal {
 	@Override
 	@TransactionAttribute(TransactionAttributeType.SUPPORTS)
 	public RatingSummary summary(Long productId) {
-		return ReviewServiceLocal.toSummary(starCounts(productId));
+		return RatingSummary.of(starCounts(productId));
 	}
 
 	/**

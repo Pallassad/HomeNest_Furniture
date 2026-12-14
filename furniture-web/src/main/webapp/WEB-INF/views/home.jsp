@@ -15,7 +15,8 @@
 
 <%-- 10/12 (@huy): ô Không gian văn phòng link tới không gian văn phòng đầu tiên có hàng.
      Banner (hero), "Cảm hứng" (F10) và "Mới về" (F2) lấy từ CSDL; chưa có dữ liệu
-     thì hiện bản MẪU bên dưới. --%>
+     thì hiện bản MẪU bên dưới.
+     13/12 (@huy): khối Trợ lý chọn đồ thành form thật gửi tới /account/advisor/new (F8). --%>
 <main>
   <!-- ============ HERO: banner do Admin quản lý (F10), chưa có thì dùng cảnh mẫu ============ -->
   <c:choose>
@@ -191,8 +192,8 @@
           <p><fmt:message key="home.assistantOnlyPicksItems"/></p>
         </div>
         <div>
-          <div class="chips"><button type="button" class="chip" aria-pressed="true"><fmt:message key="space.home"/></button><button type="button" class="chip" aria-pressed="false"><fmt:message key="space.office"/></button><button type="button" class="chip" aria-pressed="false"><fmt:message key="space.restaurant"/></button></div>
-          <form class="ask" onsubmit="return false;"><label for="askInput" class="sr-only"><fmt:message key="home.describeRoom"/></label><input id="askInput" placeholder="<fmt:message key='home.askPlaceholder'/>"><button type="submit" class="js-coming-soon" data-feature="<fmt:message key='home.furnitureAssistant'/>"><fmt:message key="home.send"/></button></form>
+          <div class="chips"><button type="button" class="chip" data-group="HOME" aria-pressed="true"><fmt:message key="space.home"/></button><button type="button" class="chip" data-group="OFFICE" aria-pressed="false"><fmt:message key="space.office"/></button><button type="button" class="chip" data-group="RESTAURANT" aria-pressed="false"><fmt:message key="space.restaurant"/></button></div>
+          <form class="ask" id="askForm" method="get" action="${ctx}/account/advisor/new"><input type="hidden" name="group" value="HOME"><label for="askInput" class="sr-only"><fmt:message key="home.describeRoom"/></label><input id="askInput" name="q" maxlength="500" placeholder="<fmt:message key='home.askPlaceholder'/>"><button type="submit"><fmt:message key="home.send"/></button></form>
         </div>
       </div>
       <div class="right">
