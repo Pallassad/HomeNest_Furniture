@@ -1,0 +1,35 @@
+<%-- Lưới thẻ gợi ý (F8 – Phạm Nhựt Gia Huy), dùng chung cho câu trả lời của AI và gợi ý dự phòng.
+     Biến: items (List<AiSuggestion>), total, overBudget, budget. Tên, giá, ảnh do server đọc từ CSDL; chữ in bằng <c:out>. --%>
+<c:if test="${not empty items}">
+    <div class="ai-cards">
+        <c:forEach var="x" items="${items}">
+            <div class="ai-card ${x.found and x.available ? '' : 'off'}">
+                <div class="ai-img">
+                    <c:choose>
+                        <c:when test="${not empty x.imageUrl}"><img src="${fn:startsWith(x.imageUrl, '/') ? ctx : ''}<c:out value='${x.imageUrl}'/>" alt="" loading="lazy"></c:when>
+                        <c:otherwise><span aria-hidden="true"><c:out value="${fn:substring(x.name, 0, 1)}"/></span></c:otherwise>
+                    </c:choose>
+                </div>
+                <div class="ai-info">
+                    <c:choose>
+                        <c:when test="${not x.found}"><b class="ai-name"><fmt:message key="ai.card.removed"/></b></c:when>
+                        <c:when test="${x.available}"><a class="ai-name" href="${ctx}/products/<c:out value='${x.slug}'/>"><c:out value="${x.name}"/></a></c:when>
+                        <c:otherwise><b class="ai-name"><c:out value="${x.name}"/></b><span class="ai-off"><fmt:message key="ai.card.unavailable"/></span></c:otherwise>
+                    </c:choose>
+                    <c:if test="${not empty x.variantLabel}"><span class="ai-var"><c:out value="${x.variantLabel}"/></span></c:if>
+                    <c:if test="${x.found}">
+                        <fmt:formatNumber value="${x.price}" maxFractionDigits="0" var="priceText"/>
+                        <span class="ai-price"><fmt:message key="ai.card.qty"><fmt:param value="${x.qty}"/><fmt:param value="${priceText} ₫"/></fmt:message></span>
+                    </c:if>
+                    <c:if test="${not empty x.reason}"><p class="ai-reason"><c:out value="${x.reason}"/></p></c:if>
+                </div>
+            </div>
+        </c:forEach>
+    </div>
+    <fmt:formatNumber value="${total}" maxFractionDigits="0" var="totalText"/>
+    <p class="ai-total"><fmt:message key="ai.card.total"><fmt:param value="${totalText} ₫"/></fmt:message></p>
+    <c:if test="${overBudget}">
+        <fmt:formatNumber value="${total - budget}" maxFractionDigits="0" var="overText"/>
+        <p class="ai-over" role="alert"><fmt:message key="ai.card.overBudget"><fmt:param value="${overText} ₫"/></fmt:message></p>
+    </c:if>
+</c:if>

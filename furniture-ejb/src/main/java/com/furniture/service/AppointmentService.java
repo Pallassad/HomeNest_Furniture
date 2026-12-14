@@ -12,6 +12,11 @@
 //  Content			:	Kiem nhan vien ban qua StaffSchedule.isBusy (chung voi
 //						bao hanh, thu cu), bo STAFF_GAP_MINUTES va staffBusy
 //  ChangedSign		:	@vy
+//---------------------------- EDIT2 ---------------------------//
+//  Editor			:	Pham Nhut Gia Huy
+//  Edit date		:	13/12/2026
+//  Content			:	Xoa ghi chu TODO cu cua requestQuote (F9 da lam)
+//  ChangedSign		:	@huy
 
 package com.furniture.service;
 
@@ -310,8 +315,6 @@ public class AppointmentService implements AppointmentServiceLocal {
 				|| !Appointment.COMPLETED.equals(a.getStatus())) {
 			throw new BusinessException("error.appt.quoteNotAllowed");
 		}
-		// TODO Nhóm 4 (F9): QuoteService.createFromAppointment hiện là
-		// bản giả, ném error.notImplemented cho tới khi Nhóm 4 làm xong.
 		return quoteService.createFromAppointment(a.getId());
 	}
 

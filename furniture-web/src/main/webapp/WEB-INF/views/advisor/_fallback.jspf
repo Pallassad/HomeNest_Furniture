@@ -1,0 +1,39 @@
+<%-- Khối / trang dự phòng khi AI không dùng được (F8 – Phạm Nhựt Gia Huy). Biến: picks (AiPicks), styles, available, reason.
+     Không gọi AI, không ghi CSDL; gợi ý lấy từ bộ lọc. --%>
+<c:if test="${not available or not empty reason}">
+    <p class="ai-notice"><b>⚠ <fmt:message key="ai.fallback.notice"/></b></p>
+    <c:if test="${not empty reason}"><p class="ai-reason small"><c:out value="${reason}"/></p></c:if>
+</c:if>
+<form class="ai-filter" method="get" action="${ctx}/account/advisor/quick">
+    <select name="group" class="input" aria-label="<fmt:message key='ai.field.spaceGroup'/>">
+        <c:forEach var="g" items="${['HOME','OFFICE','RESTAURANT']}">
+            <option value="${g}" ${picks.group == g ? 'selected' : ''}><fmt:message key="catalog.group.${g}"/></option>
+        </c:forEach>
+    </select>
+    <input class="input" name="budget" inputmode="numeric" maxlength="14" value="<c:out value='${picks.budget}'/>" placeholder="<fmt:message key='ai.field.budget'/>" aria-label="<fmt:message key='ai.field.budget'/>">
+    <select name="style" class="input" aria-label="<fmt:message key='ai.field.style'/>">
+        <option value=""><fmt:message key="ai.style.any"/></option>
+        <c:forEach var="st" items="${styles}"><option value="<c:out value='${st}'/>" ${picks.style == st ? 'selected' : ''}><c:out value="${st}"/></option></c:forEach>
+    </select>
+    <button type="submit" class="btn btn-line"><fmt:message key="ai.fallback.filter"/></button>
+</form>
+<c:choose>
+    <c:when test="${empty picks.items}"><p class="ai-empty"><fmt:message key="ai.fallback.empty"/></p></c:when>
+    <c:otherwise>
+        <c:set var="items" value="${picks.items}"/>
+        <c:set var="total" value="${picks.total}"/>
+        <c:set var="overBudget" value="${picks.overBudget}"/>
+        <c:set var="budget" value="${picks.budget}"/>
+        <%@ include file="/WEB-INF/views/advisor/_cards.jspf" %>
+        <c:if test="${total.signum() > 0}">
+            <form method="post" action="${ctx}/account/advisor/quick/cart">
+                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+                <input type="hidden" name="group" value="<c:out value='${picks.group}'/>">
+                <input type="hidden" name="budget" value="<c:out value='${picks.budget}'/>">
+                <input type="hidden" name="style" value="<c:out value='${picks.style}'/>">
+                <button type="submit" class="btn btn-ink"><fmt:message key="ai.addAll"/></button>
+            </form>
+        </c:if>
+    </c:otherwise>
+</c:choose>
+<c:if test="${available}"><p class="small"><a class="u" href="${ctx}/account/advisor/new?group=${picks.group}"><fmt:message key="ai.fallback.retry"/></a></p></c:if>

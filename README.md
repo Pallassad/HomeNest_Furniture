@@ -176,7 +176,26 @@ Các thành phần có sẵn trong `admin.css`: `.btn` (`.pri`, `.ghost`, `.sm`,
 
 JVM option chỉ lưu trên máy đã thêm. Ai muốn dùng VNPAY thì tự thêm trên máy mình (cả nhóm dùng chung 1 cặp mã test được).
 
-### 2.4 Antigravity
+### 2.4 Trợ lý tư vấn AI (không bắt buộc)
+Chưa đặt key thì trang tư vấn vẫn chạy ở chế độ **dự phòng** (gợi ý theo bộ lọc, không gọi AI). Chỉ làm mục này khi muốn AI trả lời thật.
+1. Tạo key miễn phí ở https://aistudio.google.com (đăng nhập Google, tạo *API key*). Mỗi người tự tạo key riêng. **Không dán key vào repo, file, chat hay commit.**
+2. Đặt key bằng **biến môi trường** `HOMENEST_AI_KEY`, **không** đặt bằng JVM option (GlassFish ghi giá trị JVM option vào `server.log`). Trên Windows, mở CMD rồi chạy (thay `<key-cua-ban>` bằng key của bạn):
+   ```
+   setx HOMENEST_AI_KEY "<key-cua-ban>"
+   ```
+   Đóng rồi mở lại NetBeans (hoặc cửa sổ đang chạy GlassFish) để nhận biến mới, sau đó khởi động lại GlassFish.
+3. JVM option tùy chọn: GlassFish → http://localhost:4848 → **Configurations → server-config → JVM Settings → JVM Options** → *Add JVM Option*, dán, **Save**, khởi động lại GlassFish. Hai dòng dưới có mặc định, có thể bỏ qua:
+   ```
+   -Dhomenest.ai.baseUrl=https://generativelanguage.googleapis.com/v1beta/openai/
+   -Dhomenest.ai.model=gemini-3.1-flash-lite
+   ```
+   `-Dhomenest.ai.mock=true` chỉ để thử giao diện, không gọi AI thật. **Không bật khi demo hoặc nộp bài** (xem ⚠️ đầu `CLAUDE.md`). Đổi sang nhà cung cấp khác: đổi `baseUrl`, `model` và key; nhà cung cấp phải theo chuẩn OpenAI Chat Completions.
+4. Kiểm tra: mở `/account/advisor/new`. Không còn dòng "Trợ lý AI tạm ngừng" là đã gọi được AI. `server.log` có dòng `AI config: ... key: đã đặt` (log không bao giờ ghi key).
+5. Giới hạn: 5 phiên / ngày / khách, 20 câu / phiên, 500 ký tự / câu, 300 câu trả lời AI / ngày toàn hệ thống. Hết lượt thì chuyển sang gợi ý theo bộ lọc.
+6. Gói miễn phí của Google dùng nội dung trò chuyện để cải tiến sản phẩm của Google, nên **chỉ nhập dữ liệu demo**, không nhập thông tin thật của khách.
+7. Lỗi `PKIX path building failed` / `SSLHandshakeException`: xem `CLAUDE.md` mục 5.3.
+
+### 2.5 Antigravity
 Cài các extension: **Extension Pack for Java**, **Maven for Java**.
 Project đã có sẵn các task trong `.vscode/tasks.json`. Mở bằng `Ctrl+Shift+P → Tasks: Run Task`:
 - `1. Build (mvn clean package)`

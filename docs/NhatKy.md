@@ -4,6 +4,38 @@
 
 ## Nhật ký thay đổi
 
+### 14/12/2026 – F8 Tư vấn nội thất bằng AI (Huy)
+- **Kế hoạch:** `docs/plans/f8-ai-consultant.md` (mục 0.1.1 số 7, đã ✅). Quyết định chốt ở mục 9 và cuối kế hoạch (SSL chốt 14/12).
+- **CSDL:** không đổi. Dùng `ai_sessions`, `ai_messages` có sẵn; không cần tạo lại CSDL.
+- **Khách** (đăng nhập): `/account/advisor/new` mở phiên (nhóm không gian bắt buộc, diện tích, ngân sách, phong cách, số người, câu hỏi); `/account/advisor/view?id=` chat bằng fetch, không tải lại trang; `/account/advisor` lịch sử của mình, 10 phiên / trang, không có nút xóa; *Thêm tất cả vào giỏ* cho từng câu trả lời.
+- **Dự phòng:** `/account/advisor/quick` và khối dự phòng trong chat. Khi chưa đặt key, AI lỗi, quá giờ hoặc hết lượt thì hiện dòng "Trợ lý AI tạm ngừng, đây là gợi ý theo bộ lọc", form chọn nhanh và thẻ sản phẩm lấy từ `ProductCatalog.searchForAdvice`. Không báo lỗi 500. Gợi ý dự phòng không ghi vào `ai_messages`.
+- **Staff / Admin:** `/admin/ai-sessions` (chỉ xem): tìm theo tiêu đề / username / email, lọc nhóm, xem hội thoại.
+- **Lối vào:** link *Tư vấn AI* trên header (máy tính và điện thoại). Khối *Trợ lý chọn đồ* ở trang chủ thành form thật.
+- **EJB:** `AiService` (@Stateless) và `AiServiceLocal`. Gọi AI **ngoài transaction** (lưu câu hỏi → gọi AI → lưu câu trả lời; lỗi thì xóa câu hỏi, không trừ lượt). `util/AiClient` là lớp gọi Chat Completions dùng chung, Thu cũ đổi mới dùng lại (gửi được ảnh). AI chỉ chọn `variantId` có trong danh sách server gửi; tên, giá, ảnh đọc từ CSDL.
+- **Cấu hình:** JVM option `homenest.ai.baseUrl`, `homenest.ai.model`, `homenest.ai.mock`. Key đọc từ biến môi trường `HOMENEST_AI_KEY`, không đặt bằng JVM option (GlassFish ghi giá trị JVM option vào `server.log`). Mặc định: Google Gemini gói miễn phí, model `gemini-3.1-flash-lite`. Hướng dẫn ở `README.md` mục 2.4.
+- **Giới hạn:** 5 phiên / ngày / khách, 20 câu / phiên, 500 ký tự / câu, 300 câu trả lời AI / ngày toàn hệ thống, chờ tối đa 30 giây, khoảng 1500 token trả lời. Sau một lỗi AI, 60 giây sau không gọi AI nữa.
+- **File tạo mới:**
+  - EJB: `util/AiClient`, `dto/AiForm`, `dto/AiSuggestion`, `dto/AiTurn`, `dto/AiPicks`, `service/AiService`, `service/AiServiceLocal`.
+  - Web: `controller/AdvisorServlet`, `controller/admin/AdminAiSessionServlet`; JSP `advisor/` (`new`, `chat`, `list`, `quick`, `_turn`, `_message.jspf`, `_cards.jspf`, `_fallback.jsp`, `_fallback.jspf`), `admin/ai-sessions/` (`list`, `view`); `assets/css/advisor.css`, `assets/js/advisor.js`.
+- **File sửa của F8 (Huy):** `entity/AiSession`, `entity/AiMessage` (khối EDIT1 @huy); `service/AppointmentService` (F11, khối EDIT2 @huy: bỏ ghi chú TODO cũ trong `requestQuote`).
+- **File người khác đã sửa** (báo người phụ trách):
+  - `dto/RatingSummary` (EDIT1 @vy) và `service/ReviewServiceLocal` (EDIT2 @vy): hàm tính điểm chuyển từ `ReviewServiceLocal.toSummary` sang `RatingSummary.of`, vì interface `@Local` không có hàm `static`. `service/ReviewService` (F10, Vy) chỉ đổi 1 dòng gọi `RatingSummary.of`, **chưa có khối EDIT mới**. `controller/ProductServlet` (Đăng, F10 của Vy): khối EDIT4 @vy.
+  - `site-header.jspf`, `account/_nav.jspf`, `admin/_sidebar.jspf`, `home.jsp`, `assets/js/home.js`: ghi chú `@huy` trong comment đầu file, chưa có khối EDIT (cùng cách F9 / F12 đã làm). Báo Đăng nếu có đụng `_sidebar.jspf`.
+- **i18n:** thêm 65 khóa mỗi file (`ai.*`, `error.ai.*`); tổng 2021 khóa mỗi file, 2 file khớp.
+- **Kiểm thử:** xem mục *Kiểm tra đã chạy* cuối file.
+- **Giới hạn và việc cần kiểm lại:**
+  - Gói miễn phí của Google dùng nội dung chat để cải tiến sản phẩm: **chỉ dùng dữ liệu demo**.
+  - AI có thể chọn tổng vượt ngân sách. Hệ thống chỉ cảnh báo, không chặn.
+  - Gợi ý dự phòng không lưu vào lịch sử: khi AI lỗi, câu hỏi không còn trong `ai_messages`.
+  - Không xóa được phiên tư vấn (theo đặc tả).
+  - Tên sản phẩm "Bàn ăn gỗ óc chó 6 ghế" dễ khiến AI gợi ý thêm 6 ghế: báo Đăng đổi tên.
+  - `docs/plans/trade-in.md` kịch bản 25 còn dùng option `homenest.ai.timeout` đã bỏ: đổi sang `[mock:timeout]` khi làm Thu cũ đổi mới.
+  - `docs/HomeNest_Prompts_Agents.md` (khoảng dòng 228) còn ghi đặt key bằng JVM option `homenest.ai.apiKey`: cần sửa cho khớp.
+  - Chưa thử trên điện thoại thật.
+  - Chữ trả lời AI chưa xuống dòng đúng như mong muốn. `advisor.css` đã có `white-space: pre-line` cho `.ai-txt`, cần kiểm lại trên trình duyệt.
+  - System prompt đã rút gọn, khoảng 115 từ (đếm `wc -w`, gồm cả mẫu JSON).
+- **Việc phụ ghi lại cho 0.1.2:** trang Admin hiện trạng AI; lưu gợi ý dự phòng; khách xóa / đổi tên phiên; nút *Hỏi lại*; chat xuống dòng; `searchForAdvice` xếp theo giá tăng dần (Đăng).
+
 ### 13/12/2026 – F9 Báo giá B2B (Huy, đứng tên Vy)
 - **Kế hoạch:** `docs/plans/f9-quotes.md` (mục 0.1.1 số 6, đã ✅). Quyết định đã chốt 12/12 ở mục 9 của kế hoạch.
 - **CSDL:** không đổi trong đợt này. Cấu trúc F9 (`appointment_id`, `access_token`, `reject_reason`, 4 cột giao hàng, `email` NULL + `ck_qr_email`, `ck_qr_delivery`, `ux_qr_appt`) đã nằm ở PR `huy/db-f12-f9-f13`. Repo có `.gitattributes` ép LF.
@@ -347,6 +379,14 @@
 5. `User` yêu cầu trả → `Admin` nhận hàng trả → kho về như cũ, thanh toán *Đã hoàn tiền*.
 6. Cho thuê: `/rentals` → Thuê → thử 2 tháng (báo tối thiểu) → gửi → `Admin` xác nhận (kho cho thuê giảm) → giao → `User` báo trả → `Admin` nhận về với phí hư hỏng → hoàn cọc đúng, kho về đủ.
 7. Có VNPAY: đặt đơn VNPAY → trả bằng thẻ test → đơn *Đã thanh toán*, `/admin/payments` có mã giao dịch.
+
+**14/12 – F8 Tư vấn AI (theo kế hoạch `docs/plans/f8-ai-consultant.md`, báo cáo coder và Huy thử tay):**
+- Chế độ thử (`-Dhomenest.ai.mock=true`): A1–A30 đã chạy.
+- Không key, không mock: B1–B8 đã chạy. B3–B5 và A21 chạy lại. B6 đổi hành vi: ngân sách quá thấp thì ra 1 món rẻ nhất kèm cảnh báo *Vượt ngân sách*, không còn báo trống.
+- AI thật (key trên máy demo): 5 tin tới AI. 4 tin trả lời đúng tiếng Việt, thẻ là sản phẩm thật, giá đúng CSDL, `finish_reason` = `stop`. 1 tin dùng để chẩn đoán lỗi `SSLHandshakeException`, đã xử lý bằng `SSLContext` riêng trong `AiClient`.
+- Điểm sao trang sản phẩm F10 sau khi đổi sang `RatingSummary.of`: đã kiểm.
+- Chưa ghi nhận: D5 (dự phòng khi mất mạng thật).
+- Chưa kiểm `finish_reason` và token cho chế độ thử (chế độ thử không gọi AI).
 
 **13/12 – F9 Báo giá B2B (coder theo kế hoạch `docs/plans/f9-quotes.md`, Playwright + SQL trên GlassFish `http://localhost:8080/furniture`):**
 - 34 kịch bản mục 8 của kế hoạch đạt (theo báo cáo coder), gồm hết hạn (sửa `valid_until` rồi chạy timer) và sửa thông báo giảm sâu thành 20,3 %.

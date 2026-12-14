@@ -7,7 +7,8 @@
      02/12: bỏ ô chọn chi nhánh, Báo cáo, Nhật ký hoạt động, Cài đặt (không thuộc 12 chức năng);
      thêm Nhà cung cấp (F3) và Bảo hành & lắp đặt (F12).
      13/12 (@vy): thêm mục Bảo hành & lắp đặt (/admin/warranty) (F12).
-     13/12 (@vy): mục Báo giá doanh nghiệp (/admin/quotes) thành link thật (F9). --%>
+     13/12 (@vy): mục Báo giá doanh nghiệp (/admin/quotes) thành link thật (F9).
+     13/12 (@huy): mục Phiên tư vấn AI (/admin/ai-sessions) thành link thật (F8). --%>
 <aside class="side" id="side">
     <div class="side-top">
         <div class="brand-mark">H</div>
@@ -58,7 +59,7 @@
 
         <%-- F8 Tư vấn AI (Huy) · F9 Báo giá doanh nghiệp (Vy) --%>
         <div class="grp"><fmt:message key="nav.consulting"/></div>
-        <button type="button" class="nav-a js-coming-soon" data-feature="<fmt:message key='nav.aiConsultations'/>" title="<fmt:message key='nav.aiConsultations'/>"><svg class="ic"><use href="#i-sparkles"/></svg><span><fmt:message key="nav.aiConsultations"/></span></button>
+        <a class="nav-a ${activeMenu == 'aiSessions' ? 'on' : ''}" href="${ctx}/admin/ai-sessions" title="<fmt:message key='nav.aiConsultations'/>"><svg class="ic"><use href="#i-sparkles"/></svg><span><fmt:message key="nav.aiConsultations"/></span></a>
         <a class="nav-a ${activeMenu == 'quotes' ? 'on' : ''}" href="${ctx}/admin/quotes" title="<fmt:message key='common.businessQuotes'/>"><svg class="ic"><use href="#i-briefcase-business"/></svg><span><fmt:message key="common.businessQuotes"/></span></a>
 
         <%-- F10 Bài viết, banner, đánh giá (Vy) --%>
