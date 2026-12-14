@@ -75,6 +75,9 @@
         var chip = e.target.closest('.chip');
         if (chip) {
             chip.parentElement.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c === chip); });
+            // @huy (F8): chip mang data-group thì gán vào ô ẩn group của form tư vấn AI
+            var ask = document.getElementById('askForm');
+            if (chip.dataset.group && ask) { ask.elements.group.value = chip.dataset.group; }
         }
     });
 

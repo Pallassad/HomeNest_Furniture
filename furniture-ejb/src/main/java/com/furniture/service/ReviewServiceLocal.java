@@ -10,6 +10,12 @@
 //  Edit date		:	12/12/2026
 //  Content			:	Them nghiep vu danh gia that (F10)
 //  ChangedSign		:	@vy
+//---------------------------- EDIT2 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	14/12/2026
+//  Content			:	Bo ham static toSummary (interface @Local khong
+//						duoc co static), chuyen sang RatingSummary.of
+//  ChangedSign		:	@vy
 
 package com.furniture.service;
 
@@ -54,23 +60,6 @@ public interface ReviewServiceLocal {
 	 * @return mảng 6 phần tử, chỉ số 1..5 là số lượt mỗi mức sao
 	 */
 	long[] starCounts(Long productId);
-
-	/**
-	 * Tính điểm trung bình từ số đếm theo sao, không truy vấn CSDL.
-	 * @author Nguyen Ngoc Tuong Vy
-	 * @param counts mảng 6 phần tử như starCounts
-	 * @return điểm trung bình và tổng số lượt
-	 */
-	static RatingSummary toSummary(long[] counts) {
-		long count = 0;
-		long sum = 0;
-		for (int i = 1; i <= 5; i++) {
-			count += counts[i];
-			sum += i * counts[i];
-		}
-		return count == 0 ? new RatingSummary(0, 0)
-				: new RatingSummary((double) sum / count, count);
-	}
 
 	/**
 	 * Đánh giá đang hiện của sản phẩm, mới nhất trước.

@@ -5,6 +5,12 @@
 //  Author			:	Nhom 6
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Pham Nhut Gia Huy
+//  Edit date		:	13/12/2026
+//  Content			:	Them MAX_QUESTIONS, countToday, messageCount,
+//						getQuestionCount, isFull, isPending (F8)
+//  ChangedSign		:	@huy
 
 package com.furniture.entity;
 
@@ -12,6 +18,7 @@ import jakarta.persistence.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -23,10 +30,21 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "ai_sessions")
-@NamedQuery(name = "AiSession.findAll", query = "SELECT x FROM AiSession x")
+@NamedQueries({
+	@NamedQuery(name = "AiSession.findAll",
+			query = "SELECT x FROM AiSession x"),
+	@NamedQuery(name = "AiSession.countToday", query = "SELECT COUNT(s) FROM "
+			+ "AiSession s WHERE s.user.id = :u AND s.createdAt >= :since")
+})
 public class AiSession implements Serializable {
 
 	private static final long serialVersionUID = 1L;
+
+	/** Số câu hỏi tối đa của một phiên. */
+	public static final int MAX_QUESTIONS = 20;
+
+	private static final DateTimeFormatter TIME =
+			DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -66,6 +84,10 @@ public class AiSession implements Serializable {
 	@OrderBy("createdAt ASC")
 	private List<AiMessage> messages = new ArrayList<>();
 
+	/** Số tin của phiên, service điền cho trang danh sách. */
+	@Transient
+	private long messageCount;
+
 	/**
 	 * Gán thời điểm tạo trước khi lưu lần đầu (@PrePersist).
 	 * @author Nhom 6
@@ -88,6 +110,55 @@ public class AiSession implements Serializable {
 	@PreUpdate
 	protected void onUpdate() {
 		updatedAt = LocalDateTime.now();
+	}
+
+	/**
+	 * Số câu hỏi đã được trả lời (tin USER cuối chưa có trả lời không
+	 * tính).
+	 * @author Pham Nhut Gia Huy
+	 * @return số câu hỏi đã dùng
+	 */
+	public int getQuestionCount() {
+		long asked = messages.stream().filter(m -> !m.isAssistant())
+				.count();
+		return (int) asked - (isPending() ? 1 : 0);
+	}
+
+	/**
+	 * Phiên đã đủ số câu hỏi.
+	 * @author Pham Nhut Gia Huy
+	 * @return true nếu hết lượt hỏi
+	 */
+	public boolean isFull() {
+		return getQuestionCount() >= MAX_QUESTIONS;
+	}
+
+	/**
+	 * Tin cuối là câu hỏi của khách, chưa có trả lời.
+	 * @author Pham Nhut Gia Huy
+	 * @return true nếu còn câu chưa trả lời
+	 */
+	public boolean isPending() {
+		return !messages.isEmpty()
+				&& !messages.get(messages.size() - 1).isAssistant();
+	}
+
+	/**
+	 * Ngày tạo dạng dd/MM/yyyy HH:mm.
+	 * @author Pham Nhut Gia Huy
+	 * @return chữ ngày giờ
+	 */
+	public String getCreatedAtText() {
+		return createdAt == null ? "" : createdAt.format(TIME);
+	}
+
+	/**
+	 * Lần cập nhật cuối dạng dd/MM/yyyy HH:mm.
+	 * @author Pham Nhut Gia Huy
+	 * @return chữ ngày giờ
+	 */
+	public String getUpdatedAtText() {
+		return updatedAt == null ? "" : updatedAt.format(TIME);
 	}
 
 	@Override
@@ -194,5 +265,13 @@ public class AiSession implements Serializable {
 
 	public void setMessages(List<AiMessage> messages) {
 		this.messages = messages;
+	}
+
+	public long getMessageCount() {
+		return messageCount;
+	}
+
+	public void setMessageCount(long messageCount) {
+		this.messageCount = messageCount;
 	}
 }
