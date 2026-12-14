@@ -3,7 +3,7 @@
 > File này ghi lại **những gì đã làm trong project** và **cách dùng đa ngôn ngữ VI | EN**, để cả nhóm (và Claude ở phiên sau) nắm nhanh.
 > Hướng dẫn cài đặt / chạy xem `README.md`.
 > **Đặc tả đầy đủ đề tài, 12 chức năng, luồng xử lý, hợp đồng EJB và việc còn lại: `HomeNest_Spec.md`. Chỉ đọc mục của chức năng đang làm.**
-> Cập nhật lần cuối: 14/12/2026 (F8 Tư vấn AI xong; F9 Báo giá B2B xong; F12 Bảo hành & lắp đặt xong; PR CSDL F12 + F9 + F13: 44 bảng).
+> Cập nhật lần cuối: 14/12/2026 (F8 Tư vấn AI xong; F9 Báo giá B2B xong; F12 Bảo hành & lắp đặt xong; F13 Thu cũ đổi mới xong; PR CSDL F12 + F9 + F13: 44 bảng).
 
 Đặc tả: `HomeNest_Spec.md` – chỉ đọc mục của chức năng đang làm.
 
@@ -118,7 +118,7 @@
 | ✅ 5 | **F12** Bảo hành & lắp đặt (`warranty_claims`) | Huy (đứng tên Vy) | Khách gửi yêu cầu; vòng đời NEW → ASSIGNED → IN_PROGRESS → DONE / REJECTED; hạn = ngày giao + `warranty_months`, quá hạn tính phí | Entity `WarrantyClaim`, `findDeliveredItem`, `UserService.listStaff`. Chốt khi làm: chụp `warranty_months` vào `order_items` (đặc tả mục 12) |
 | ✅ 6 | **F9** Báo giá B2B (`quote_requests`, `quote_items`) | Huy (đứng tên Vy) | Gửi yêu cầu (cả khách vãng lai), Staff lập báo giá, khách đồng ý / từ chối, hết hạn; `QuoteService.createFromAppointment` (F11); `OrderService.createFromQuote` (cùng 1 transaction) | `UserService.findOrCreateCustomer` (đã làm, xem nhật ký 13/12) |
 | ✅ 7 | **F8** Tư vấn AI (`ai_sessions`, `ai_messages`) | Huy | Chọn nhà cung cấp AI + nơi giữ API key, giao diện chat, gợi ý từ `searchForAdvice`, nút *Thêm tất cả vào giỏ* | `ProductCatalog.searchForAdvice`, `CartService.addItems` |
-| 8 | **Thu cũ đổi mới** (chức năng chính, chưa có trong `HomeNest_Spec.md`) | Huy | Khách gửi yêu cầu thu (ảnh đồ cũ), AI phân loại đồ + tình trạng A/B/C/D (AI lỗi thì khách tự chọn), giá lấy từ bảng khung giá Admin quản lý, chốt giá thì phát **mã giảm giá cá nhân dùng 1 lần**, đồ thu về vào **kho cũ** riêng (chờ kiểm tra → đã thu → tái chế / thanh lý) | Cách gọi AI của F8; cần thêm `CouponService.issuePersonal` (làm cùng chức năng này) và bảng mới. Mã thu cũ không dùng chung với mã khác trên 1 đơn |
+| ✅ 8 | **Thu cũ đổi mới** (F13 trong `HomeNest_Spec.md` mục 5) | Huy | Khách gửi yêu cầu thu (ảnh đồ cũ), AI phân loại đồ + tình trạng A/B/C/D (AI lỗi thì khách tự chọn), giá lấy từ bảng khung giá Admin quản lý, chốt giá thì phát **mã giảm giá cá nhân dùng 1 lần**, đồ thu về vào **kho cũ** riêng (chờ kiểm tra → đã thu → tái chế / thanh lý) | Cách gọi AI của F8; cần thêm `CouponService.issuePersonal` (làm cùng chức năng này) và bảng mới. Mã thu cũ không dùng chung với mã khác trên 1 đơn |
 
 Xong mỗi dòng thì đánh dấu ✅ ở bảng tiến độ mục 1 và ghi nhật ký ở mục 2.
 
@@ -161,9 +161,12 @@ Xong mỗi dòng thì đánh dấu ✅ ở bảng tiến độ mục 1 và ghi n
 | Chữ trả lời AI xuống dòng đúng ý (kiểm lại trên trình duyệt; `advisor.css` đã có `pre-line`) | Cải tiến F8 | Huy báo chưa đúng |
 | Tên *Bàn ăn gỗ óc chó 6 ghế* dễ khiến AI gợi ý thêm 6 ghế: đổi tên cho rõ | Dữ liệu mẫu | Báo Đăng. Không tự sửa `SeedData.sql` |
 | `ProductCatalog.searchForAdvice` (Đăng): xếp theo giá tăng dần, chưa lọc danh mục ẩn | Cải tiến F8 | F8 tự lọc bằng `findVisible`. Nên xếp theo độ khớp phong cách / bán chạy |
-| `docs/plans/trade-in.md` kịch bản 25 dùng `homenest.ai.timeout` (đã bỏ) | Cải tiến #8 | Đổi sang `[mock:timeout]` khi làm Thu cũ đổi mới |
-| `docs/HomeNest_Prompts_Agents.md` (khoảng dòng 228) ghi đặt key bằng JVM option `homenest.ai.apiKey` | Tài liệu | Sửa theo cách đặt bằng biến môi trường `HOMENEST_AI_KEY` |
 | Đặt thử trong phòng 3D từ thẻ gợi ý; khối *Trợ lý chọn đồ* trên trang chủ hiện gợi ý thật | Cải tiến F8 | Chưa làm |
+| Tự hết hạn giá chốt (`OFFERED`) sau n ngày | Cải tiến F13 | Dùng timer như F9. Hiện giá chốt không tự hết hiệu lực |
+| Trang thanh toán gợi ý *Bạn có mã thu cũ chưa dùng* | Cải tiến F13 | Đọc mã cá nhân còn hạn của khách |
+| Khối *Thu cũ đổi mới* trên trang chủ | Cải tiến F13 | Chưa làm |
+| Thống kê kho cũ (tổng giá vốn, tổng thu thanh lý) ở Dashboard | Thống kê UC30 | Gộp vào việc dashboard số liệu thật |
+| Ảnh đồ cũ của yêu cầu bị hủy / từ chối vẫn nằm trên đĩa | Dọn dữ liệu | Dọn chung với *Dọn ảnh mồ côi* |
 
 **Làm bất cứ lúc nào (không tính là việc phụ):** chạy thử banner trên GlassFish (bài viết đã chạy 10/12); đổi mật khẩu `sa` (mật khẩu cũ còn trong lịch sử Git); trước khi nộp đổi `UNLIMITED_SPINS` về `false`.
 
@@ -185,12 +188,12 @@ Xong mỗi dòng thì đánh dấu ✅ ở bảng tiến độ mục 1 và ghi n
 
 | Hạng mục | Trạng thái |
 | --- | --- |
-| CSDL `FurnitureShop` (44 bảng gồm cấu trúc F12, F9, F13 đã chốt; ràng buộc, dữ liệu mẫu, 3 tài khoản mẫu; code F13 chưa làm) | ✅ `database/FurnitureShop.sql` (cấu trúc) + `database/SeedData.sql` (dữ liệu mẫu) |
+| CSDL `FurnitureShop` (44 bảng gồm cấu trúc F12, F9, F13 đã chốt; ràng buộc, dữ liệu mẫu, 3 tài khoản mẫu) | ✅ `database/FurnitureShop.sql` (cấu trúc) + `database/SeedData.sql` (dữ liệu mẫu) |
 | Maven EAR `furniture-ejb` / `furniture-web` / `furniture-ear` (GlassFish 7, Jakarta EE 10) | ✅ |
 | Entity + Facade cho toàn bộ bảng (gồm `Showroom`, `Appointment`, `WarrantyClaim`, `Product.warrantyMonths`) | ✅ |
 | Interface `@Local` + bản stub cho các nhóm (`ProductCatalog`, `CartService`, `CouponService`, `OrderService`, `ShippingService`, `ReviewService`) | ✅ Khung, thân ném `error.notImplemented` |
 | `MailService` (SMTP qua JNDI `mail/HomeNest`, chưa cấu hình thì ghi nội dung vào `server.log`) | ✅ |
-| Đa ngôn ngữ VI / EN (2021 khóa mỗi file, khớp nhau; đếm 14/12/2026) | ✅ |
+| Đa ngôn ngữ VI / EN (2200 khóa mỗi file, khớp nhau; đếm 14/12/2026) | ✅ |
 | **F1** Đăng nhập / đăng ký / đăng xuất, quản lý người dùng | ✅ |
 | **F1** Trang cá nhân `/account`: hồ sơ, đổi mật khẩu, sổ địa chỉ 2 cấp + bản đồ | ✅ (làm lại 02/12) |
 | **F1** Quên mật khẩu qua email (token SHA-256, 30 phút, dùng 1 lần) | ✅ |
@@ -223,6 +226,7 @@ Xong mỗi dòng thì đánh dấu ✅ ở bảng tiến độ mục 1 và ghi n
 | **F12** Bảo hành & lắp đặt (`/account/warranty`, `/admin/warranty`, `StaffSchedule` dùng chung F11–F13) | ✅ (13/12; 36 kịch bản kế hoạch đạt theo báo cáo coder trên GlassFish, Huy thử tay đạt; kịch bản 31, 36 cần chạy SQL thủ công. Xem nhật ký 13/12 trong `docs/NhatKy.md`) |
 | **F9** Báo giá B2B (`/quotes/new`, `/account/quotes`, `/admin/quotes`; `QuoteService`, `OrderService.createFromQuote`, timer hết hạn) | ✅ (13/12; 34 kịch bản kế hoạch đạt theo báo cáo coder trên GlassFish, Huy thử tay 5 bước đạt. Xem nhật ký 13/12 trong `docs/NhatKy.md`) |
 | **F8** Tư vấn nội thất AI (`/account/advisor`, `/admin/ai-sessions`; `AiService`, `AiClient`; dự phòng khi AI lỗi) | ✅ (14/12; chế độ thử A1–A30, không key B1–B8, AI thật 4 tin đạt, Huy thử tay đạt. Xem nhật ký 14/12 trong `docs/NhatKy.md`) |
+| **F13** Thu cũ đổi mới (`trade_in_types`, `trade_in_requests`, `used_items`; `/trade-in`, `/account/trade-ins`, `/admin/trade-ins`, `/admin/trade-ins/prices`, `/admin/trade-ins/stock`; mã `THUCU` qua `CouponService.issuePersonal`) | ✅ (14/12; nhóm không AI 23 bước đạt, chế độ thử 21/22, Huy thử tay với AI thật đạt. Xem nhật ký 14/12 trong `docs/NhatKy.md`) |
 | F6 yêu thích (Nhật); F2 combo (Đăng) | ⏳ Chưa làm. Thứ tự làm: xem **mục 0.1.1** |
 
 **Tài khoản mẫu:** `Admin` / `Admin123` (vào `/admin`) · `Staff` / `Staff123` (nhân viên, vào `/admin` nhưng không vào Người dùng, Showroom) · `User` / `User123` (khách). Mật khẩu phân biệt hoa/thường. Cài CSDL mới (xem README mục 2.1): chạy `database/FurnitureShop.sql` (chỉ tạo cấu trúc 44 bảng; nếu CSDL `FurnitureShop` đã tồn tại thì script tự dừng, không xóa gì) rồi chạy `database/SeedData.sql` (dữ liệu mẫu + 3 tài khoản trên). Muốn tạo lại từ đầu thì tự xóa CSDL cũ trong SSMS trước. Từ 12/12 bỏ các file `Patch_*.sql`; CSDL cũ thì tạo lại bằng `FurnitureShop.sql` + `SeedData.sql` (mất dữ liệu thử cũ). **Không commit bản SQL xuất từ CSDL có dữ liệu thật** (repo public).
@@ -339,7 +343,7 @@ Cách chạy, bật VNPAY, dữ liệu để thử: `README.md` mục 2.1, 2.3, 
 | # | Việc | Cách làm |
 | --- | --- | --- |
 | 1 | **Danh sách yêu thích (`wishlists`, F6)** chưa có chức năng | Entity `Wishlist` + `WishlistFacade` đã sinh sẵn. Cần: nút tim ở trang sản phẩm / thẻ sản phẩm, trang `/account/wishlist`, nút *Thêm vào giỏ* từ danh sách. Làm giống `CartService`: thêm `WishlistService` @Stateless, servlet dưới `/account/wishlist` để `AuthFilter` tự chặn. |
-| 2 | **Vòng quay phát mã dùng chung** (`LUCKY5`...), ai biết mã cũng dùng được | Thêm `Coupon CouponService.issuePersonal(Long templateCouponId, Long userId)`: chép điều kiện của mã mẫu, sinh mã mới không trùng (ví dụ `LUCKY5-7KQ2`), `usage_limit = 1`, gán `user_id` (cột đã có). Sau đó Đăng gọi trong `EventService.spin` khi trúng thưởng và hiện mã mới cho khách. Code của Đăng không sửa thẳng bảng `coupons`. |
+| 2 | **Vòng quay phát mã dùng chung** (`LUCKY5`...), ai biết mã cũng dùng được | Đã có hàm `Coupon CouponService.issuePersonal(Long userId, String prefix, BigDecimal amount, int validDays, String description)` (F13, 14/12). Đăng gọi `issuePersonal(userId, "LUCKY", số tiền của mã mẫu, số ngày, tên sự kiện)` trong `EventService.spin` khi trúng thưởng, cùng transaction. Mã mới dạng `LUCKY-XXXXXXXX`, dùng 1 lần, `user_id` = khách, `source = EVENT`; hiện mã cho khách. Code của Đăng không sửa thẳng bảng `coupons`. |
 | 3 | ✅ **`OrderService.createFromQuote(quoteId)`** (đã làm 13/12, F9) | Giá theo báo giá (không đọc lại giá bán), đơn `PENDING` COD, trừ kho qua `adjustStock`, chụp `warranty_months`. `QuoteService.convert` ghi `order_id` + `CONVERTED` trong cùng transaction; địa chỉ giao đọc từ báo giá (Staff nhập lúc chuyển đơn). |
 | 4 | **Combo theo không gian: nút *Thêm vào giỏ*** (F2 của Đăng) | Giỏ hàng đã chạy. Gọi `CartService.addItems(userId, lines)` (tách combo thành từng biến thể) hoặc gửi form `POST /cart/add` với `variantId`, `qty`, `back`. |
 
@@ -363,6 +367,7 @@ Cách chạy, bật VNPAY, dữ liệu để thử: `README.md` mục 2.1, 2.3, 
 | `CouponServiceLocal.preview(code, userId, subtotal)` | F6 | Kiểm mã và tính tiền giảm, **không ghi CSDL** |
 | `CouponServiceLocal.apply(code, userId, orderId, subtotal)` | F6 | Gọi trong transaction đặt hàng; khóa dòng mã, tăng lượt dùng |
 | `CouponServiceLocal.release(orderId)` | F6 | Hoàn lượt khi hủy đơn |
+| `CouponServiceLocal.issuePersonal(userId, prefix, amount, validDays, description)` | F13 (`THUCU`), vòng quay (`LUCKY`) | Phát mã cá nhân dùng 1 lần; `source` theo tiền tố (`THUCU` → `TRADE_IN`, `LUCKY` → `EVENT`). Chạy trong transaction của bên gọi |
 | `ShippingServiceLocal.quote(province, amount)` | F6, cho thuê | Phí giao theo tỉnh, có cờ miễn phí |
 | `OrderServiceLocal.findDeliveredItem(orderItemId, userId)` | F10 (đánh giá), F12 (bảo hành) | Món thuộc khách này và đơn đã giao; trả ngày giao |
 | `OrderServiceLocal.createFromQuote(quoteId)` | F9 (`QuoteService.convert`) | Đã làm 13/12 (mục 5.1 số 3) |

@@ -1,0 +1,2 @@
+<%-- Nhãn trạng thái yêu cầu thu cũ (F13 – Phạm Nhựt Gia Huy). Trang gọi đặt ${st} (mã trạng thái) trước khi include. --%>
+<span class="ord-st ti-st ti-${st}"><fmt:message key="tradein.status.${st}"/></span>

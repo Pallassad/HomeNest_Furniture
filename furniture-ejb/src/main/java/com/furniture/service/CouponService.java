@@ -11,6 +11,12 @@
 //  Content			:	Viet nghiep vu that: preview / apply / release va
 //						quan tri ma (tim, them, sua, bat tat, xoa) (F5)
 //  ChangedSign		:	@nhat
+//---------------------------- EDIT2 ---------------------------//
+//  Editor			:	Pham Nhut Gia Huy
+//  Edit date		:	14/12/2026
+//  Content			:	Them issuePersonal, khoa ma da phat, ma thu cu khong
+//						dung chung (Thu cu doi moi)
+//  ChangedSign		:	@huy
 
 package com.furniture.service;
 
@@ -34,6 +40,7 @@ import jakarta.persistence.TypedQuery;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -64,6 +71,12 @@ public class CouponService implements CouponServiceLocal {
 	private static final Set<String> STATES =
 			Set.of("RUNNING", "UPCOMING", "EXPIRED", "OFF");
 	private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
+	// @huy: bỏ chữ, số dễ nhầm (O, 0, I, 1)
+	private static final String CODE_CHARS =
+			"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+	private static final int CODE_LENGTH = 8;
+	private static final int CODE_TRIES = 5;
+	private static final SecureRandom RANDOM = new SecureRandom();
 
 	@PersistenceContext(unitName = "FurniturePU")
 	private EntityManager em;
@@ -101,9 +114,11 @@ public class CouponService implements CouponServiceLocal {
 	public CouponResult apply(String code, Long userId, Long orderId,
 			BigDecimal subtotal) {
 		Coupon c = findByCode(code, true);
-		BigDecimal amount = discount(c, userId, subtotal);
+		BigDecimal amount;
 		CouponUsage u = new CouponUsage();
 
+		checkAlone(c, orderId); // @huy
+		amount = discount(c, userId, subtotal);
 		c.setUsedCount(c.getUsedCount() + 1);
 		u.setCoupon(c);
 		u.setUser(em.getReference(User.class, userId));
@@ -217,6 +232,9 @@ public class CouponService implements CouponServiceLocal {
 		User owner = null;
 		boolean percent;
 
+		if (c.isIssued()) { // @huy
+			throw new BusinessException("error.coupon.autoLocked");
+		}
 		form.normalize();
 		percent = "PERCENT".equals(form.getType());
 		checkCode(form.getCode(), c, errors);
@@ -308,7 +326,8 @@ public class CouponService implements CouponServiceLocal {
 	public boolean delete(Long id) {
 		Coupon c = require(id);
 
-		if (c.getUsedCount() > 0 || refCount("Orders", id) > 0
+		if (c.isIssued() || c.getUsedCount() > 0 // @huy
+				|| refCount("Orders", id) > 0
 				|| refCount("EventPrize", id) > 0
 				|| refCount("EventSpin", id) > 0) {
 			c.setActive(false);
@@ -318,7 +337,79 @@ public class CouponService implements CouponServiceLocal {
 		return true;
 	}
 
+	// @huy: phát mã cá nhân (REQUIRED, chạy trong transaction của bên gọi)
+	/**
+	 * Phát mã giảm tiền cá nhân dùng 1 lần, dạng PREFIX-8KÝTỰ.
+	 * @author Pham Nhut Gia Huy
+	 * @param userId chủ mã
+	 * @param prefix khóa của PERSONAL_SOURCES
+	 * @param amount số tiền giảm
+	 * @param validDays số ngày dùng được (1 đến 365)
+	 * @param description ghi chú nguồn
+	 * @return mã vừa phát
+	 */
+	@Override
+	public Coupon issuePersonal(Long userId, String prefix,
+			BigDecimal amount, int validDays, String description) {
+		String source = PERSONAL_SOURCES.get(prefix);
+		LocalDateTime now = LocalDateTime.now();
+		Coupon c = new Coupon();
+
+		if (source == null || validDays < 1 || validDays > 365) {
+			throw new IllegalArgumentException("issuePersonal: " + prefix);
+		}
+		if (amount == null || amount.signum() <= 0
+				|| amount.compareTo(CatalogUtil.MAX_MONEY) > 0) {
+			throw new BusinessException("error.coupon.amount");
+		}
+		c.setCode(freeCode(prefix));
+		c.setDescription(description);
+		c.setType("AMOUNT");
+		c.setValue(amount);
+		c.setMinOrder(BigDecimal.ZERO);
+		c.setStartAt(now);
+		c.setEndAt(now.plusDays(validDays));
+		c.setUsageLimit(1);
+		c.setSource(source);
+		c.setUser(em.getReference(User.class, userId));
+		em.persist(c);
+		em.flush();
+		return c;
+	}
+
 	// ===================== HÀM NỘI BỘ =====================
+
+	// @huy: mã chưa ai dùng, thử lại tối đa CODE_TRIES lần
+	private String freeCode(String prefix) {
+		for (int i = 0; i < CODE_TRIES; i++) {
+			StringBuilder sb = new StringBuilder(prefix).append('-');
+
+			for (int j = 0; j < CODE_LENGTH; j++) {
+				sb.append(CODE_CHARS.charAt(
+						RANDOM.nextInt(CODE_CHARS.length())));
+			}
+			if (em.createQuery("SELECT COUNT(x) FROM Coupon x WHERE x.code"
+					+ " = :c", Long.class).setParameter("c", sb.toString())
+					.getSingleResult() == 0) {
+				return sb.toString();
+			}
+		}
+		throw new BusinessException("error.coupon.codeTaken");
+	}
+
+	// @huy: đơn đã có mã thì không áp thêm; mã thu cũ không dùng chung
+	private void checkAlone(Coupon c, Long orderId) {
+		List<String> used = em.createQuery("SELECT u.coupon.source FROM"
+				+ " CouponUsage u WHERE u.order.id = :o", String.class)
+				.setParameter("o", orderId).getResultList();
+
+		if (!used.isEmpty()) {
+			throw new BusinessException(c.isTradeIn()
+					|| used.contains(Coupon.TRADE_IN)
+					? "error.coupon.notCombinable"
+					: "error.coupon.onePerOrder");
+		}
+	}
 
 	/**
 	 * Tìm mã khách nhập; không có thì báo lỗi.
