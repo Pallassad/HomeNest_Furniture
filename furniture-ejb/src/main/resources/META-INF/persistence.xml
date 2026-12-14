@@ -45,6 +45,9 @@
         <class>com.furniture.entity.StockReceipt</class>
         <class>com.furniture.entity.StockReceiptItem</class>
         <class>com.furniture.entity.Supplier</class>
+        <class>com.furniture.entity.TradeInRequest</class>
+        <class>com.furniture.entity.TradeInType</class>
+        <class>com.furniture.entity.UsedItem</class>
         <class>com.furniture.entity.User</class>
         <class>com.furniture.entity.WarrantyClaim</class>
         <class>com.furniture.entity.Wishlist</class>

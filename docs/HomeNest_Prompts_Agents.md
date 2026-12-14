@@ -225,8 +225,9 @@ Theo HomeNest_Spec.md mục 5 F8:
 - Lưu ai_messages; gợi ý lưu cột suggested_products JSON [{productId, variantId, qty, reason}] (dùng jakarta.json).
 - Giao diện chat (trang khách), thẻ sản phẩm gợi ý, nút "Thêm tất cả vào giỏ" → CartService.addItems.
 - Quản trị: STAFF / ADMIN xem lịch sử phiên (thay nút mẫu nav.aiConsultations).
-- API key đặt bằng JVM option như VNPAY (ví dụ -Dhomenest.ai.apiKey=...), chưa cấu hình thì trang báo
-  "tạm ngừng" và không lỗi. Không commit key (repo public).
+- API key đặt bằng biến môi trường HOMENEST_AI_KEY (xem README mục 2.4), KHÔNG đặt bằng JVM option
+  (GlassFish ghi giá trị JVM option vào server.log). Chưa đặt key thì trang báo "tạm ngừng" và không lỗi.
+  Không commit key (repo public).
 - Giới hạn chi phí demo: số tin nhắn / phiên, số phiên / ngày / khách, giới hạn token, thời gian chờ (timeout) gọi API.
 - Gọi HTTP bằng java.net.http.HttpClient (không thêm thư viện nếu không cần).
 Câu hỏi cần chốt: so sánh 2–3 nhà cung cấp AI (chất lượng tiếng Việt, giá, có gói miễn phí / thử không, cách lấy key)

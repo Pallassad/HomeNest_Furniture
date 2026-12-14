@@ -8,7 +8,8 @@
      thêm Nhà cung cấp (F3) và Bảo hành & lắp đặt (F12).
      13/12 (@vy): thêm mục Bảo hành & lắp đặt (/admin/warranty) (F12).
      13/12 (@vy): mục Báo giá doanh nghiệp (/admin/quotes) thành link thật (F9).
-     13/12 (@huy): mục Phiên tư vấn AI (/admin/ai-sessions) thành link thật (F8). --%>
+     13/12 (@huy): mục Phiên tư vấn AI (/admin/ai-sessions) thành link thật (F8).
+     14/12 (@huy): 3 mục Thu cũ đổi mới, Khung giá thu cũ, Kho đồ cũ (F13). --%>
 <aside class="side" id="side">
     <div class="side-top">
         <div class="brand-mark">H</div>
@@ -87,6 +88,9 @@
         </c:choose>
         <a class="nav-a ${activeMenu == 'appointments' ? 'on' : ''}" href="${ctx}/admin/appointments" title="<fmt:message key='appt.nav.admin'/>"><svg class="ic"><use href="#i-calendar"/></svg><span><fmt:message key="appt.nav.admin"/></span></a>
         <a class="nav-a ${activeMenu == 'warranty' ? 'on' : ''}" href="${ctx}/admin/warranty" title="<fmt:message key='nav.warranty'/>"><svg class="ic"><use href="#i-shield-check"/></svg><span><fmt:message key="nav.warranty"/></span></a>
+        <a class="nav-a ${activeMenu == 'tradeIns' ? 'on' : ''}" href="${ctx}/admin/trade-ins" title="<fmt:message key='nav.tradeIns'/>"><svg class="ic"><use href="#i-refresh-cw"/></svg><span><fmt:message key="nav.tradeIns"/></span></a>
+        <a class="nav-a ${activeMenu == 'tradeInPrices' ? 'on' : ''}" href="${ctx}/admin/trade-ins/prices" title="<fmt:message key='nav.tradeInPrices'/>"><svg class="ic"><use href="#i-tag"/></svg><span><fmt:message key="nav.tradeInPrices"/></span></a>
+        <a class="nav-a ${activeMenu == 'usedStock' ? 'on' : ''}" href="${ctx}/admin/trade-ins/stock" title="<fmt:message key='nav.usedStock'/>"><svg class="ic"><use href="#i-warehouse"/></svg><span><fmt:message key="nav.usedStock"/></span></a>
 
         <div class="grp" aria-hidden="true"></div>
         <a class="nav-a" href="${ctx}/" title="<fmt:message key='nav.viewStore'/>"><svg class="ic"><use href="#i-arrow-up-right"/></svg><span><fmt:message key="nav.viewStore"/></span></a>

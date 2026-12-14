@@ -4,6 +4,31 @@
 
 ## Nhật ký thay đổi
 
+### 14/12/2026 – F13 Thu cũ đổi mới (Huy)
+- **Kế hoạch:** `docs/plans/trade-in.md` (mục 0.1.1 số 8, đã ✅). Đặc tả F13 nằm ở mục 5 `HomeNest_Spec.md`.
+- **CSDL:** không đổi. Dùng `trade_in_types`, `trade_in_requests`, `used_items` và cột `coupons.source` đã có trong `FurnitureShop.sql`; khung giá mẫu 8 loại ở `SeedData.sql`. Không cần tạo lại CSDL.
+- **Khách:** `/trade-in` (4 bước, bảng khung giá đang bật, nút *Gửi yêu cầu thu* đưa tới đăng nhập); `/account/trade-ins/new` (1–5 ảnh, mô tả, SĐT, mang tới showroom hoặc nhân viên tới nhận tại địa chỉ trong sổ); `/account/trade-ins` (danh sách, 10 / trang); `/account/trade-ins/view?id=` (chi tiết, sửa loại / tình trạng khi chưa phân loại, hủy khi NEW / SCHEDULED, đồng ý hoặc từ chối giá, mã giảm giá có nút *Chép mã*).
+- **AI phân loại:** AI chỉ chọn loại đồ trong khung và tình trạng A–D, không đặt giá; giá dự kiến lấy từ khung. Khi AI chưa sẵn sàng (chưa có key, hoặc tạm ngừng 60 giây) form hiện 2 ô để khách tự chọn. Khi AI lỗi giữa chừng, yêu cầu vẫn được lưu ở trạng thái *chưa phân loại*. Không trường hợp nào ra 500.
+- **Staff:** `/admin/trade-ins` (tab trạng thái có số đếm, tìm theo mã / username / email / SĐT); trong chi tiết có hẹn ngày giờ + nhân viên (kiểm trùng bằng `StaffSchedule`), nhận đồ, kiểm tra và chốt giá, từ chối (bắt buộc lý do). Giá chốt luôn = giá khung của (loại, tình trạng) lúc chốt; không có ô nhập giá tay.
+- **Admin:** `/admin/trade-ins/prices` (STAFF chỉ xem; ADMIN thêm / sửa / bật tắt / xóa, loại đã có yêu cầu thì chỉ tắt). `/admin/trade-ins/stock`: kho đồ cũ, *Đã thu* → *Tái chế* hoặc *Thanh lý* (ghi giá thanh lý). Kho cũ không đi qua `ProductCatalog.adjustStock`.
+- **Đồng ý giá:** cùng 1 transaction, phát mã `THUCU-XXXXXXXX` (1 lần, hạn 90 ngày, giảm đúng giá chốt, `source = TRADE_IN`) và chuyển kho cũ sang *Đã thu*. Giá 0 đ thì hoàn tất, không phát mã. Từ chối giá: kho cũ sang *Trả khách*.
+- **EJB:** `TradeInService` (@Stateless) và `TradeInServiceLocal`. Gọi AI **ngoài transaction** theo mẫu 3 bước của F8 (lưu yêu cầu → gọi AI → lưu kết quả; lỗi AI chỉ ghi log). Mã yêu cầu `TC…` qua `ShopUtil.nextCode`.
+- **Email:** `util/TradeInMail` báo khách khi được hẹn ngày nhận, có giá chốt, bị từ chối.
+- **File tạo mới:**
+  - EJB: `entity/TradeInRequest`, `entity/TradeInType`, `entity/UsedItem`; `dto/TradeInForm`, `dto/TradeInTypeForm`; `service/TradeInService`, `service/TradeInServiceLocal`.
+  - Web: `controller/TradeInServlet`, `controller/AccountTradeInServlet`, `controller/admin/AdminTradeInServlet`, `util/TradeInMail`; JSP `tradein/` (`intro`, `_grades`, `_status`), `account/tradein-list|tradein-new|tradein-view`, `admin/trade-ins/` (`list`, `view`, `prices`, `price-form`, `stock`); `assets/css/tradein.css`, `assets/js/tradein.js`.
+- **File của Nhật đã sửa (EDIT2 @huy):**
+  - `entity/Coupon`: thêm cột `source` (`MANUAL` / `TRADE_IN` / `EVENT`, mặc định `MANUAL`) và hằng cho 3 giá trị đó.
+  - `service/CouponService`, `service/CouponServiceLocal`: thêm `issuePersonal(userId, prefix, amount, validDays, description)` (tiền tố `THUCU` → `TRADE_IN`, `LUCKY` → `EVENT`; mã dạng `PREFIX-8 ký tự`, không trùng). Mã do hệ thống phát: Admin không sửa được (`error.coupon.autoLocked`), xóa thì chỉ tắt. `apply` kiểm mã `TRADE_IN` không dùng chung với mã khác trên 1 đơn (kiểm theo `source`, không theo tiền tố).
+- **File khác đã sửa:** `persistence.xml` (thêm 3 entity); `site-header.jspf`, `account/_nav.jspf`, `admin/_sidebar.jspf` (ghi chú `@huy` trong comment đầu file, chưa có khối EDIT; 3 mục menu quản trị ở nhóm *Dịch vụ*); 2 file i18n.
+- **i18n:** thêm 181 khóa mỗi file (`tradein.*` 148, `error.tradein.*` 27, `error.coupon.*` 3, `nav.*` 3); 2 file khớp, tổng 2200 khóa mỗi file.
+- **Kiểm thử:** xem mục *Kiểm tra đã chạy* cuối file.
+- **Giới hạn và việc cần kiểm lại:**
+  - Dữ liệu thử trên localhost (`ti_user2`..`ti_user8`, `TC20261214-0001`..`0019`, `OD20261214-0001`..`0005`) không đưa lên repo; tạo lại CSDL trước khi demo.
+  - Ảnh đồ cũ của yêu cầu bị hủy / từ chối vẫn nằm trong thư mục ảnh tải lên.
+  - Hẹn giờ kiểm tra trùng bằng `StaffSchedule` (thu đồ chiếm ±90 phút).
+- **Việc phụ ghi lại cho 0.1.2:** tự hết hạn giá chốt; gợi ý mã thu cũ ở trang thanh toán; khối trên trang chủ; thống kê kho cũ ở Dashboard; dọn ảnh đồ cũ bị hủy / từ chối (đã ghi ở `CLAUDE.md` mục 0.1.2).
+
 ### 14/12/2026 – F8 Tư vấn nội thất bằng AI (Huy)
 - **Kế hoạch:** `docs/plans/f8-ai-consultant.md` (mục 0.1.1 số 7, đã ✅). Quyết định chốt ở mục 9 và cuối kế hoạch (SSL chốt 14/12).
 - **CSDL:** không đổi. Dùng `ai_sessions`, `ai_messages` có sẵn; không cần tạo lại CSDL.
@@ -379,6 +404,14 @@
 5. `User` yêu cầu trả → `Admin` nhận hàng trả → kho về như cũ, thanh toán *Đã hoàn tiền*.
 6. Cho thuê: `/rentals` → Thuê → thử 2 tháng (báo tối thiểu) → gửi → `Admin` xác nhận (kho cho thuê giảm) → giao → `User` báo trả → `Admin` nhận về với phí hư hỏng → hoàn cọc đúng, kho về đủ.
 7. Có VNPAY: đặt đơn VNPAY → trả bằng thẻ test → đơn *Đã thanh toán*, `/admin/payments` có mã giao dịch.
+
+**14/12 – F13 Thu cũ đổi mới (Huy thử tay, kịch bản kế hoạch `docs/plans/trade-in.md` mục 8, GlassFish):**
+- Nhóm B (không AI, không key, không mock): 23 bước đạt.
+- Nhóm A (chế độ thử `-Dhomenest.ai.mock=true`): 21/22 đạt. A3 (gửi 2 ảnh trong một lần) chưa chạy bằng Playwright; Huy đã thử tay gửi 2 ảnh với AI thật, đạt.
+- Nhóm C (AI thật): Playwright 3 lần trả `UNKNOWN` do chưa dùng ảnh đồ thật, không phải lỗi code. Huy thử tay với ảnh đồ thật, AI nhận ra đúng loại, đạt.
+- Huy thử tay đạt: đường tự chọn cho giá đúng; Staff đổi tình trạng thì giá đổi theo khung; mã `THUCU` giảm đúng, dùng lần 2 báo hết lượt; kho cũ, khung giá và khóa mã đúng.
+- Lỗi sửa trong lúc làm: đồng ý giá 0 đ. Đã thêm flash `tradein.flash.acceptedFree` và hộp xác nhận `tradein.view.acceptConfirmFree`.
+- Dữ liệu thử localhost (`ti_user2`..`ti_user8`, `TC20261214-0001`..`0019`, đơn `OD20261214-0001`..`0005`): tạo lại CSDL trước demo.
 
 **14/12 – F8 Tư vấn AI (theo kế hoạch `docs/plans/f8-ai-consultant.md`, báo cáo coder và Huy thử tay):**
 - Chế độ thử (`-Dhomenest.ai.mock=true`): A1–A30 đã chạy.

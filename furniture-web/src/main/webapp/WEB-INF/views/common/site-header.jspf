@@ -6,7 +6,8 @@
      10/12 (@huy): mục Không gian thành menu xổ (navSpaces do ShopNavFilter nạp).
      13/12 (@vy): thêm link Yêu cầu bảo hành vào menu tài khoản (F12).
      13/12 (@vy): mục Doanh nghiệp trỏ về /quotes/new (F9).
-     13/12 (@huy): link Tư vấn AI (menu chính, menu điện thoại), Lịch sử tư vấn trỏ /account/advisor (F8). --%>
+     13/12 (@huy): link Tư vấn AI (menu chính, menu điện thoại), Lịch sử tư vấn trỏ /account/advisor (F8).
+     14/12 (@huy): link Thu cũ đổi mới (menu chính, menu điện thoại) (F13). --%>
 <div class="notice"><fmt:message key="header.notice"/>&#32;<b><fmt:message key="header.7DayReturns"/></b></div>
 
 <header class="header">
@@ -26,6 +27,7 @@
             </div>
             <a href="${ctx}/posts"><fmt:message key="common.inspiration"/></a>
             <a href="${ctx}/account/advisor/new"><fmt:message key="ai.nav"/></a>
+            <a href="${ctx}/trade-in"><fmt:message key="tradein.nav"/></a>
             <a href="${ctx}/quotes/new"><fmt:message key="header.business"/></a>
             <a href="${ctx}/showrooms"><fmt:message key="showroom.nav"/></a>
             <a href="${ctx}/rentals"><fmt:message key="rental.nav"/></a>
@@ -90,6 +92,7 @@
         </details>
         <a href="${ctx}/posts"><fmt:message key="common.inspiration"/></a>
         <a href="${ctx}/account/advisor/new"><fmt:message key="ai.nav"/></a>
+        <a href="${ctx}/trade-in"><fmt:message key="tradein.nav"/></a>
         <a href="${ctx}/quotes/new"><fmt:message key="header.business"/></a>
         <a href="${ctx}/showrooms"><fmt:message key="showroom.nav"/></a>
         <a href="${ctx}/rentals"><fmt:message key="rental.nav"/></a>
