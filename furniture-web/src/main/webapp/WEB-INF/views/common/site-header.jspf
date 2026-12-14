@@ -5,7 +5,8 @@
      08/12 (@nhat): thêm Thuê nội thất (/rentals) và Thuê nội thất của tôi.
      10/12 (@huy): mục Không gian thành menu xổ (navSpaces do ShopNavFilter nạp).
      13/12 (@vy): thêm link Yêu cầu bảo hành vào menu tài khoản (F12).
-     13/12 (@vy): mục Doanh nghiệp trỏ về /quotes/new (F9). --%>
+     13/12 (@vy): mục Doanh nghiệp trỏ về /quotes/new (F9).
+     13/12 (@huy): link Tư vấn AI (menu chính, menu điện thoại), Lịch sử tư vấn trỏ /account/advisor (F8). --%>
 <div class="notice"><fmt:message key="header.notice"/>&#32;<b><fmt:message key="header.7DayReturns"/></b></div>
 
 <header class="header">
@@ -24,6 +25,7 @@
                 </div>
             </div>
             <a href="${ctx}/posts"><fmt:message key="common.inspiration"/></a>
+            <a href="${ctx}/account/advisor/new"><fmt:message key="ai.nav"/></a>
             <a href="${ctx}/quotes/new"><fmt:message key="header.business"/></a>
             <a href="${ctx}/showrooms"><fmt:message key="showroom.nav"/></a>
             <a href="${ctx}/rentals"><fmt:message key="rental.nav"/></a>
@@ -59,7 +61,7 @@
                             <a href="${ctx}/events"><fmt:message key="event.mine"/></a>
                             <a href="${ctx}/account/orders"><fmt:message key="header.myOrders"/></a>
                             <a href="${ctx}/account/rentals"><fmt:message key="rental.mine.nav"/></a>
-                            <button type="button" class="js-coming-soon" data-feature="<fmt:message key='header.consultationHistory'/>"><fmt:message key="header.consultationHistory"/></button>
+                            <a href="${ctx}/account/advisor"><fmt:message key="header.consultationHistory"/></a>
                             <hr>
                             <form action="${ctx}/logout" method="post">
                                 <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
@@ -87,6 +89,7 @@
             <a href="${ctx}/products"><fmt:message key="header.spacesAll"/></a>
         </details>
         <a href="${ctx}/posts"><fmt:message key="common.inspiration"/></a>
+        <a href="${ctx}/account/advisor/new"><fmt:message key="ai.nav"/></a>
         <a href="${ctx}/quotes/new"><fmt:message key="header.business"/></a>
         <a href="${ctx}/showrooms"><fmt:message key="showroom.nav"/></a>
         <a href="${ctx}/rentals"><fmt:message key="rental.nav"/></a>

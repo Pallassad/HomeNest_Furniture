@@ -1,0 +1,24 @@
+<%-- Một tin trong cuộc trò chuyện (F8 – Phạm Nhựt Gia Huy). Biến: m (AiMessage), s (AiSession), showCart, dangling (câu hỏi chưa được trả lời).
+     Chữ của khách và của AI luôn in bằng <c:out>, xuống dòng bằng CSS pre-line, không hiển thị HTML. --%>
+<article class="ai-msg ai-${m.assistant ? 'bot' : 'me'}" id="m${m.id}">
+    <div class="ai-who"><b><fmt:message key="${m.assistant ? 'ai.bot' : 'ai.you'}"/></b> · <c:out value="${m.createdAtText}"/></div>
+    <div class="ai-txt"><c:out value="${m.content}"/></div>
+    <c:if test="${dangling}"><p class="ai-unanswered"><fmt:message key="ai.unanswered"/></p></c:if>
+    <c:if test="${m.assistant and not empty m.suggestions}">
+        <c:set var="items" value="${m.suggestions}"/>
+        <c:set var="total" value="${m.suggestionTotal}"/>
+        <c:set var="overBudget" value="${m.overBudget}"/>
+        <c:set var="budget" value="${s.budget}"/>
+        <%@ include file="/WEB-INF/views/advisor/_cards.jspf" %>
+        <c:set var="canAdd" value="false"/>
+        <c:forEach var="x" items="${m.suggestions}"><c:if test="${x.available}"><c:set var="canAdd" value="true"/></c:if></c:forEach>
+        <c:if test="${showCart and canAdd}">
+            <form method="post" action="${ctx}/account/advisor/cart">
+                <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+                <input type="hidden" name="id" value="${s.id}">
+                <input type="hidden" name="messageId" value="${m.id}">
+                <button type="submit" class="btn btn-ink"><fmt:message key="ai.addAll"/></button>
+            </form>
+        </c:if>
+    </c:if>
+</article>

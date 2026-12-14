@@ -5,12 +5,28 @@
 //  Author			:	Nhom 6
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Pham Nhut Gia Huy
+//  Edit date		:	13/12/2026
+//  Content			:	Them USER, ASSISTANT, named query,
+//						getSuggestions, tong tien, isOverBudget (F8)
+//  ChangedSign		:	@huy
 
 package com.furniture.entity;
 
+import com.furniture.dto.AiSuggestion;
+
+import jakarta.json.Json;
+import jakarta.json.JsonObject;
+import jakarta.json.JsonValue;
 import jakarta.persistence.*;
 import java.io.Serializable;
+import java.io.StringReader;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 
@@ -20,10 +36,25 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "ai_messages")
-@NamedQuery(name = "AiMessage.findAll", query = "SELECT x FROM AiMessage x")
+@NamedQueries({
+	@NamedQuery(name = "AiMessage.findAll",
+			query = "SELECT x FROM AiMessage x"),
+	@NamedQuery(name = "AiMessage.countAssistantSince", query = "SELECT "
+			+ "COUNT(m) FROM AiMessage m WHERE m.role = 'ASSISTANT' "
+			+ "AND m.createdAt >= :since"),
+	@NamedQuery(name = "AiMessage.lastOfSession", query = "SELECT m FROM "
+			+ "AiMessage m WHERE m.session.id = :s "
+			+ "ORDER BY m.createdAt DESC, m.id DESC")
+})
 public class AiMessage implements Serializable {
 
 	private static final long serialVersionUID = 1L;
+
+	public static final String USER = "USER";
+	public static final String ASSISTANT = "ASSISTANT";
+
+	private static final DateTimeFormatter TIME =
+			DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -46,6 +77,9 @@ public class AiMessage implements Serializable {
 	@Column(name = "created_at", nullable = false)
 	private LocalDateTime createdAt;
 
+	@Transient
+	private List<AiSuggestion> suggestions;
+
 	/**
 	 * Gán thời điểm tạo trước khi lưu lần đầu (@PrePersist).
 	 * @author Nhom 6
@@ -56,6 +90,75 @@ public class AiMessage implements Serializable {
 		if (createdAt == null) {
 			createdAt = now;
 		}
+	}
+
+	/**
+	 * Tin của trợ lý.
+	 * @author Pham Nhut Gia Huy
+	 * @return true nếu role là ASSISTANT
+	 */
+	public boolean isAssistant() {
+		return ASSISTANT.equals(role);
+	}
+
+	/**
+	 * Các món gợi ý đọc từ JSON (chưa có tên, giá: service điền từ
+	 * CSDL). Giữ lại để lần gọi sau không đọc lại.
+	 * @author Pham Nhut Gia Huy
+	 * @return danh sách món; rỗng nếu không có hoặc JSON hỏng
+	 */
+	public List<AiSuggestion> getSuggestions() {
+		if (suggestions == null) {
+			suggestions = parse(suggestedProducts);
+		}
+		return suggestions;
+	}
+
+	/**
+	 * Tổng tiền các món gợi ý còn bán được.
+	 * @author Pham Nhut Gia Huy
+	 * @return tổng tiền
+	 */
+	public BigDecimal getSuggestionTotal() {
+		return AiSuggestion.total(getSuggestions());
+	}
+
+	/**
+	 * Tổng gợi ý vượt ngân sách của phiên (chỉ để cảnh báo).
+	 * @author Pham Nhut Gia Huy
+	 * @return true nếu phiên có ngân sách và tổng lớn hơn
+	 */
+	public boolean isOverBudget() {
+		BigDecimal budget = session.getBudget();
+		return budget != null && getSuggestionTotal().compareTo(budget) > 0;
+	}
+
+	/**
+	 * Giờ gửi dạng dd/MM/yyyy HH:mm.
+	 * @author Pham Nhut Gia Huy
+	 * @return chữ ngày giờ
+	 */
+	public String getCreatedAtText() {
+		return createdAt == null ? "" : createdAt.format(TIME);
+	}
+
+	private static List<AiSuggestion> parse(String json) {
+		List<AiSuggestion> list = new ArrayList<>();
+		if (json == null) {
+			return list;
+		}
+		try (var reader = Json.createReader(new StringReader(json))) {
+			for (JsonValue v : reader.readArray()) {
+				JsonObject o = v.asJsonObject();
+				list.add(new AiSuggestion(o.getJsonNumber("productId")
+						.longValue(), o.getJsonNumber("variantId")
+						.longValue(), o.getInt("qty", 1),
+						o.getString("reason", null)));
+			}
+		} catch (RuntimeException e) {
+			list.clear();
+		}
+		return list;
 	}
 
 	@Override

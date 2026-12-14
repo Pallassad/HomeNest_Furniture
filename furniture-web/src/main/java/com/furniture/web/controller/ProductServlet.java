@@ -24,10 +24,16 @@
 //  Content			:	Gui dong don chua danh gia (pendingItem) de hien nut
 //						Viet danh gia o trang chi tiet (F10)
 //  ChangedSign		:	@vy
+//---------------------------- EDIT4 ---------------------------//
+//  Editor			:	Nguyen Ngoc Tuong Vy
+//  Edit date		:	14/12/2026
+//  Content			:	Doi ReviewServiceLocal.toSummary thanh RatingSummary.of
+//  ChangedSign		:	@vy
 
 package com.furniture.web.controller;
 
 import com.furniture.dto.ProductFilter;
+import com.furniture.dto.RatingSummary;
 import com.furniture.dto.SessionUser;
 import com.furniture.entity.Product;
 import com.furniture.service.CategoryServiceLocal;
@@ -109,7 +115,7 @@ public class ProductServlet extends HttpServlet {
 		long[] counts = reviewService.starCounts(p.getId());
 		stars = stars >= 1 && stars <= 5 ? stars : null;
 		req.setAttribute("starCounts", counts);
-		req.setAttribute("rating", ReviewServiceLocal.toSummary(counts));
+		req.setAttribute("rating", RatingSummary.of(counts));
 		req.setAttribute("reviewStars", stars);
 		SessionUser me = WebUtils.currentUser(req);
 		req.setAttribute("pendingItem", reviewService.pendingItemForProduct(

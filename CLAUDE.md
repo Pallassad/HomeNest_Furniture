@@ -3,11 +3,13 @@
 > File này ghi lại **những gì đã làm trong project** và **cách dùng đa ngôn ngữ VI | EN**, để cả nhóm (và Claude ở phiên sau) nắm nhanh.
 > Hướng dẫn cài đặt / chạy xem `README.md`.
 > **Đặc tả đầy đủ đề tài, 12 chức năng, luồng xử lý, hợp đồng EJB và việc còn lại: `HomeNest_Spec.md`. Chỉ đọc mục của chức năng đang làm.**
-> Cập nhật lần cuối: 13/12/2026 (F9 Báo giá B2B xong; F12 Bảo hành & lắp đặt xong; PR CSDL F12 + F9 + F13: 44 bảng).
+> Cập nhật lần cuối: 14/12/2026 (F8 Tư vấn AI xong; F9 Báo giá B2B xong; F12 Bảo hành & lắp đặt xong; PR CSDL F12 + F9 + F13: 44 bảng).
 
 Đặc tả: `HomeNest_Spec.md` – chỉ đọc mục của chức năng đang làm.
 
 > ⚠️ **TRƯỚC KHI NỘP BÀI / DEMO CHÍNH THỨC:** đổi `EventServiceLocal.UNLIMITED_SPINS` từ `true` về **`false`** (file `furniture-ejb/src/main/java/com/furniture/service/EventServiceLocal.java`), rồi Clean and Build lại. Đang để `true` cho dễ test: khách quay vòng quay may mắn không giới hạn, trang `/events` hiện dải "Chế độ thử". Để `false` thì mỗi khách chỉ quay 1 lần / sự kiện.
+
+> ⚠️ **TRƯỚC KHI NỘP / DEMO:** kiểm `-Dhomenest.ai.mock` **không** có trong JVM Options của GlassFish trên máy demo. Chế độ thử giả lập AI, lúc đó không gọi AI thật. Nếu có thì xóa rồi khởi động lại GlassFish.
 
 ---
 
@@ -115,7 +117,7 @@
 | 4 | **F2** Combo theo không gian (`combos`, `combo_items`) | Đăng | Quản trị combo (menu `nav.roomBundles` đang là nút mẫu), trang khách, nút *Thêm vào giỏ* | `ProductCatalog.comboLines`, `CartService.addItems` |
 | ✅ 5 | **F12** Bảo hành & lắp đặt (`warranty_claims`) | Huy (đứng tên Vy) | Khách gửi yêu cầu; vòng đời NEW → ASSIGNED → IN_PROGRESS → DONE / REJECTED; hạn = ngày giao + `warranty_months`, quá hạn tính phí | Entity `WarrantyClaim`, `findDeliveredItem`, `UserService.listStaff`. Chốt khi làm: chụp `warranty_months` vào `order_items` (đặc tả mục 12) |
 | ✅ 6 | **F9** Báo giá B2B (`quote_requests`, `quote_items`) | Huy (đứng tên Vy) | Gửi yêu cầu (cả khách vãng lai), Staff lập báo giá, khách đồng ý / từ chối, hết hạn; `QuoteService.createFromAppointment` (F11); `OrderService.createFromQuote` (cùng 1 transaction) | `UserService.findOrCreateCustomer` (đã làm, xem nhật ký 13/12) |
-| 7 | **F8** Tư vấn AI (`ai_sessions`, `ai_messages`) | Huy | Chọn nhà cung cấp AI + nơi giữ API key, giao diện chat, gợi ý từ `searchForAdvice`, nút *Thêm tất cả vào giỏ* | `ProductCatalog.searchForAdvice`, `CartService.addItems` |
+| ✅ 7 | **F8** Tư vấn AI (`ai_sessions`, `ai_messages`) | Huy | Chọn nhà cung cấp AI + nơi giữ API key, giao diện chat, gợi ý từ `searchForAdvice`, nút *Thêm tất cả vào giỏ* | `ProductCatalog.searchForAdvice`, `CartService.addItems` |
 | 8 | **Thu cũ đổi mới** (chức năng chính, chưa có trong `HomeNest_Spec.md`) | Huy | Khách gửi yêu cầu thu (ảnh đồ cũ), AI phân loại đồ + tình trạng A/B/C/D (AI lỗi thì khách tự chọn), giá lấy từ bảng khung giá Admin quản lý, chốt giá thì phát **mã giảm giá cá nhân dùng 1 lần**, đồ thu về vào **kho cũ** riêng (chờ kiểm tra → đã thu → tái chế / thanh lý) | Cách gọi AI của F8; cần thêm `CouponService.issuePersonal` (làm cùng chức năng này) và bảng mới. Mã thu cũ không dùng chung với mã khác trên 1 đơn |
 
 Xong mỗi dòng thì đánh dấu ✅ ở bảng tiến độ mục 1 và ghi nhật ký ở mục 2.
@@ -153,6 +155,15 @@ Xong mỗi dòng thì đánh dấu ✅ ở bảng tiến độ mục 1 và ghi n
 | Chống spam form báo giá mạnh hơn (CAPTCHA) khi đưa lên mạng thật | Cải tiến F9 | Hiện chỉ có ô ẩn và giới hạn 60 giây / phiên |
 | Tab / bộ lọc *Cần Admin duyệt* (báo giá NEW có giảm trên 20 %) ở `/admin/quotes` | Cải tiến F9 | Hiện Staff chỉ thấy lỗi khi gửi |
 | Cho khách tự nhập / chọn địa chỉ giao từ sổ địa chỉ khi đồng ý báo giá | Cải tiến F9 | Hiện Staff nhập lúc chuyển đơn |
+| Trang quản trị hiện trạng AI (đang chạy / tạm ngừng tới mấy giờ / key đã đặt chưa) | Cải tiến F8 | Hiện Admin chỉ xem phiên ở `/admin/ai-sessions` |
+| Lưu gợi ý dự phòng vào lịch sử phiên | Cải tiến F8 | Cần cột mới (đổi CSDL, cả nhóm tạo lại CSDL). Xem kế hoạch F8 mục 9.15.1 |
+| Khách xóa / đổi tên phiên tư vấn; nút *Hỏi lại* cho câu bị bỏ dở | Cải tiến F8 | Đặc tả: khách không xóa phiên. Làm khi cần |
+| Chữ trả lời AI xuống dòng đúng ý (kiểm lại trên trình duyệt; `advisor.css` đã có `pre-line`) | Cải tiến F8 | Huy báo chưa đúng |
+| Tên *Bàn ăn gỗ óc chó 6 ghế* dễ khiến AI gợi ý thêm 6 ghế: đổi tên cho rõ | Dữ liệu mẫu | Báo Đăng. Không tự sửa `SeedData.sql` |
+| `ProductCatalog.searchForAdvice` (Đăng): xếp theo giá tăng dần, chưa lọc danh mục ẩn | Cải tiến F8 | F8 tự lọc bằng `findVisible`. Nên xếp theo độ khớp phong cách / bán chạy |
+| `docs/plans/trade-in.md` kịch bản 25 dùng `homenest.ai.timeout` (đã bỏ) | Cải tiến #8 | Đổi sang `[mock:timeout]` khi làm Thu cũ đổi mới |
+| `docs/HomeNest_Prompts_Agents.md` (khoảng dòng 228) ghi đặt key bằng JVM option `homenest.ai.apiKey` | Tài liệu | Sửa theo cách đặt bằng biến môi trường `HOMENEST_AI_KEY` |
+| Đặt thử trong phòng 3D từ thẻ gợi ý; khối *Trợ lý chọn đồ* trên trang chủ hiện gợi ý thật | Cải tiến F8 | Chưa làm |
 
 **Làm bất cứ lúc nào (không tính là việc phụ):** chạy thử banner trên GlassFish (bài viết đã chạy 10/12); đổi mật khẩu `sa` (mật khẩu cũ còn trong lịch sử Git); trước khi nộp đổi `UNLIMITED_SPINS` về `false`.
 
@@ -179,7 +190,7 @@ Xong mỗi dòng thì đánh dấu ✅ ở bảng tiến độ mục 1 và ghi n
 | Entity + Facade cho toàn bộ bảng (gồm `Showroom`, `Appointment`, `WarrantyClaim`, `Product.warrantyMonths`) | ✅ |
 | Interface `@Local` + bản stub cho các nhóm (`ProductCatalog`, `CartService`, `CouponService`, `OrderService`, `ShippingService`, `ReviewService`) | ✅ Khung, thân ném `error.notImplemented` |
 | `MailService` (SMTP qua JNDI `mail/HomeNest`, chưa cấu hình thì ghi nội dung vào `server.log`) | ✅ |
-| Đa ngôn ngữ VI / EN (703 khóa mỗi file, khớp nhau) | ✅ |
+| Đa ngôn ngữ VI / EN (2021 khóa mỗi file, khớp nhau; đếm 14/12/2026) | ✅ |
 | **F1** Đăng nhập / đăng ký / đăng xuất, quản lý người dùng | ✅ |
 | **F1** Trang cá nhân `/account`: hồ sơ, đổi mật khẩu, sổ địa chỉ 2 cấp + bản đồ | ✅ (làm lại 02/12) |
 | **F1** Quên mật khẩu qua email (token SHA-256, 30 phút, dùng 1 lần) | ✅ |
@@ -211,7 +222,8 @@ Xong mỗi dòng thì đánh dấu ✅ ở bảng tiến độ mục 1 và ghi n
 | Cho thuê phía khách: `/rentals`, khối *Thuê theo tháng* ở trang sản phẩm, gửi yêu cầu `/account/rentals/new`, *Thuê nội thất của tôi* `/account/rentals` (hủy khi chờ xác nhận, báo trả đồ) | ✅ (Claude 08/12 tối, chạy thật) |
 | **F12** Bảo hành & lắp đặt (`/account/warranty`, `/admin/warranty`, `StaffSchedule` dùng chung F11–F13) | ✅ (13/12; 36 kịch bản kế hoạch đạt theo báo cáo coder trên GlassFish, Huy thử tay đạt; kịch bản 31, 36 cần chạy SQL thủ công. Xem nhật ký 13/12 trong `docs/NhatKy.md`) |
 | **F9** Báo giá B2B (`/quotes/new`, `/account/quotes`, `/admin/quotes`; `QuoteService`, `OrderService.createFromQuote`, timer hết hạn) | ✅ (13/12; 34 kịch bản kế hoạch đạt theo báo cáo coder trên GlassFish, Huy thử tay 5 bước đạt. Xem nhật ký 13/12 trong `docs/NhatKy.md`) |
-| F8 (Huy); F6 yêu thích (Nhật); F2 combo (Đăng) | ⏳ Chưa làm. Thứ tự làm: xem **mục 0.1.1** |
+| **F8** Tư vấn nội thất AI (`/account/advisor`, `/admin/ai-sessions`; `AiService`, `AiClient`; dự phòng khi AI lỗi) | ✅ (14/12; chế độ thử A1–A30, không key B1–B8, AI thật 4 tin đạt, Huy thử tay đạt. Xem nhật ký 14/12 trong `docs/NhatKy.md`) |
+| F6 yêu thích (Nhật); F2 combo (Đăng) | ⏳ Chưa làm. Thứ tự làm: xem **mục 0.1.1** |
 
 **Tài khoản mẫu:** `Admin` / `Admin123` (vào `/admin`) · `Staff` / `Staff123` (nhân viên, vào `/admin` nhưng không vào Người dùng, Showroom) · `User` / `User123` (khách). Mật khẩu phân biệt hoa/thường. Cài CSDL mới (xem README mục 2.1): chạy `database/FurnitureShop.sql` (chỉ tạo cấu trúc 44 bảng; nếu CSDL `FurnitureShop` đã tồn tại thì script tự dừng, không xóa gì) rồi chạy `database/SeedData.sql` (dữ liệu mẫu + 3 tài khoản trên). Muốn tạo lại từ đầu thì tự xóa CSDL cũ trong SSMS trước. Từ 12/12 bỏ các file `Patch_*.sql`; CSDL cũ thì tạo lại bằng `FurnitureShop.sql` + `SeedData.sql` (mất dữ liệu thử cũ). **Không commit bản SQL xuất từ CSDL có dữ liệu thật** (repo public).
 
@@ -354,6 +366,7 @@ Cách chạy, bật VNPAY, dữ liệu để thử: `README.md` mục 2.1, 2.3, 
 | `ShippingServiceLocal.quote(province, amount)` | F6, cho thuê | Phí giao theo tỉnh, có cờ miễn phí |
 | `OrderServiceLocal.findDeliveredItem(orderItemId, userId)` | F10 (đánh giá), F12 (bảo hành) | Món thuộc khách này và đơn đã giao; trả ngày giao |
 | `OrderServiceLocal.createFromQuote(quoteId)` | F9 (`QuoteService.convert`) | Đã làm 13/12 (mục 5.1 số 3) |
+| `AiClient.complete(system, turns, maxTokens)`, `isEnabled()`, `isDown()`, `markDown()`, `mockFault(text)`, `toDataUrl(bytes, mime)` (static, không phải EJB) | #8 Thu cũ đổi mới | Gọi AI, gửi được ảnh qua `Turn`. Dùng chung cờ 60 giây và chế độ thử. Gọi **ngoài** transaction (xem `docs/plans/f8-ai-consultant.md` mục 5.11) |
 
 File chính: `service/CouponService`, `ShippingService`, `CartService`, `OrderService`, `RentalService`; `web/util/Vnpay` (ký HMAC-SHA512); `web/filter/CartCountFilter`; servlet `Cart`, `Checkout`, `VnpayIpn`, `AccountOrder`, `RentalCatalog`, `AccountRental`, `admin/AdminCoupon|Order|Payment|Shipping|Rental`; JSP `shop/*`, `account/orders|order-view|rentals|rental-new|rental-view`, `admin/coupons|orders|payments|shipping|rentals/*`; `assets/css/shop.css`, `assets/js/checkout.js`, `rental.js`.
 
@@ -362,6 +375,8 @@ File chính: `service/CouponService`, `ShippingService`, `CartService`, `OrderSe
 - **`BusinessException` có `rollback = true`.** EJB gọi EJB khác mà bên kia ném lỗi thì transaction bị đánh dấu hủy, kể cả khi bên gọi đã `catch`. Hàm chỉ đọc mà cần bắt lỗi để hiện lên trang (ví dụ `OrderService.summarize`, `RentalService.preview`) phải đặt `@TransactionAttribute(TransactionAttributeType.SUPPORTS)`, nếu không trang báo lỗi 500.
 - **Nội dung HTML người dùng soạn (bài viết...) phải lọc ở cả 2 đầu:** `HtmlUtil.clean` lúc lưu (`PostService`) và lúc hiển thị (`PostServlet`, form sửa bài trong `AdminPostServlet`). Lý do: dữ liệu có thể bị chèn thẳng vào CSDL, và Quill 2.0.3 (bản mới nhất) vẫn thuộc advisory XSS GHSA-v3m3-f69x-jf25, chưa có bản vá. In HTML thô (`${body}`) chỉ với chuỗi đã qua `HtmlUtil.clean`; chữ thường in bằng `<c:out>`.
 - **`<fmt:message>` không tự thoát ký tự cho `<fmt:param>`.** Tham số là chữ người dùng / nhân viên nhập (tên, tiêu đề, mã, email, username, ghi chú...) phải viết `<fmt:param value="${fn:escapeXml(x.name)}"/>` (hoặc `<fmt:param><c:out value="${...}"/></fmt:param>`); số, ngày, enum thì giữ nguyên. Không bọc thì chữ có `"` hoặc `<` phá thuộc tính HTML (`aria-label`, `data-confirm`), gây XSS. Đã rà toàn bộ `views/` ngày 10/12.
+- **Không đặt bí mật bằng JVM option:** GlassFish ghi giá trị JVM options vào `server.log` khi sửa lúc đang chạy. Bí mật (key AI...) đặt bằng biến môi trường (VD `HOMENEST_AI_KEY`). Khi đọc `server.log` không in các dòng chứa `jvm-options` hoặc `Property homenest`; chỉ grep `AI config` / `HomeNest 500` / `SEVERE` của ứng dụng.
+- **Gọi HTTPS ra ngoài (AI...) có thể lỗi `SSLHandshakeException` / `PKIX path building failed`** vì kho chứng chỉ JDK của GlassFish thiếu chứng chỉ gốc (hoặc máy qua proxy / antivirus chèn chứng chỉ). `AiClient` tạo `SSLContext` riêng tin cả kho JDK (`cacerts`) lẫn kho Windows (`Windows-ROOT`, chỉ khi chạy trên Windows); không sửa cấu hình GlassFish, không tắt kiểm chứng chỉ.
 - **Xóa / sửa hàng loạt bằng JPQL không cập nhật cache của EclipseLink.** Sau `DELETE` / `UPDATE` hàng loạt gọi `em.getEntityManagerFactory().getCache().evict(TenEntity.class)` (xem `ShippingService.moveProvinces`).
 - **Nút tính lại (GET) nằm trong form POST** thì token `_csrf` bị đưa lên URL. `checkout.js`, `rental.js` tắt ô `_csrf` trước khi gửi GET.
 - **So sánh `BigDecimal` trong EL** bằng `== 0` sai khi số có phần thập phân (`0.00`). Dùng `${x.signum() == 0}`.
