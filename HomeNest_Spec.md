@@ -264,7 +264,7 @@ Mã use case (UC01–UC30) khớp với Form 02A và sơ đồ use case.
 - **Phân loại bằng AI** (dùng lại `AiClient` của F8, gọi **ngoài transaction**):
   - AI nhìn ảnh, chọn **loại đồ trong danh sách khung giá + tình trạng A/B/C/D**, kèm nhận xét ngắn.
   - **AI không biết giá và không đặt giá.** Giá dự kiến = giá trong khung của (loại, tình trạng).
-  - AI chưa cấu hình: khách tự chọn trên form. AI lỗi / trả sai: yêu cầu vẫn lưu ở dạng *chưa phân loại*, khách tự chọn sau.
+  - AI không sẵn sàng (chưa có key, hoặc đang tạm ngừng 60 giây sau lỗi, dùng chung với F8): khách tự chọn loại + tình trạng trên form. AI lỗi / trả sai lúc gửi: yêu cầu vẫn lưu ở dạng *chưa phân loại*, khách tự chọn sau. Không trường hợp nào báo lỗi 500.
 - **Vòng đời yêu cầu:**
 
 | Từ | Sang | Ai | Ghi chú |
@@ -322,7 +322,7 @@ Mỗi nhóm công bố các method dưới đây trong interface `@Local` của 
 | 4 | `ReviewService.summary(productId)` | 2 (F2) | Điểm đánh giá trên trang sản phẩm |
 | 3 | `CouponService.issuePersonal(userId, prefix, amount, validDays, description)` | 1 (F13), 2 (vòng quay, sau này) | Phát mã giảm tiền cá nhân, dùng 1 lần; tiền tố `THUCU` → `source = TRADE_IN`, `LUCKY` → `EVENT` (Huy viết, file của Nhật) |
 | 1 | `StaffSchedule.isBusy(em, staffId, when, job, excludeId)` (lớp tiện ích) | 1 (F11, F13), 4 (F12) | Kiểm nhân viên bận: lịch hẹn, bảo hành, thu đồ cũ |
-| 1 | `AiClient.complete / extractJson / toDataUrl` (lớp tiện ích, không phải EJB) | 1 (F8, F13) | Gọi AI chuẩn OpenAI Chat Completions |
+| 1 | `AiClient.complete / extractJson / toDataUrl / isEnabled / isDown / markDown / mockFault` (lớp tiện ích, không phải EJB; key ở biến môi trường `HOMENEST_AI_KEY`) | 1 (F8, F13) | Gọi AI chuẩn OpenAI Chat Completions; dùng chung cờ tạm ngừng 60 giây và chế độ thử |
 
 Quy ước chung:
 - Method ghi dữ liệu dùng transaction của container (`REQUIRED`).

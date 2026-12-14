@@ -11,6 +11,12 @@
 //  Content			:	Them chu ma ca nhan (user_id), trang thai hien thi,
 //						ngay dang chu cho JSP (F5)
 //  ChangedSign		:	@nhat
+//---------------------------- EDIT2 ---------------------------//
+//  Editor			:	Pham Nhut Gia Huy
+//  Edit date		:	14/12/2026
+//  Content			:	Them cot source (MANUAL / TRADE_IN / EVENT) cho ma do he thong
+//						phat (Thu cu doi moi)
+//  ChangedSign		:	@huy
 
 package com.furniture.entity;
 
@@ -32,6 +38,10 @@ import java.util.Objects;
 public class Coupon implements Serializable {
 
 	private static final long serialVersionUID = 1L;
+	// @huy: nguồn phát mã
+	public static final String MANUAL = "MANUAL";
+	public static final String TRADE_IN = "TRADE_IN";
+	public static final String EVENT = "EVENT";
 	private static final DateTimeFormatter DISPLAY =
 			DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -77,6 +87,10 @@ public class Coupon implements Serializable {
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "user_id")
 	private User user;
+
+	// @huy: MANUAL = Admin tạo; TRADE_IN, EVENT = hệ thống phát
+	@Column(name = "source", nullable = false, length = 10)
+	private String source = MANUAL;
 
 	@Version
 	@Column(name = "version", nullable = false)
@@ -157,6 +171,16 @@ public class Coupon implements Serializable {
 
 	public boolean isPercent() {
 		return "PERCENT".equals(type);
+	}
+
+	// @huy
+	public boolean isTradeIn() {
+		return TRADE_IN.equals(source);
+	}
+
+	// @huy: mã do hệ thống phát, Admin không sửa được
+	public boolean isIssued() {
+		return !MANUAL.equals(source);
 	}
 
 	public String getStartAtText() {
@@ -266,6 +290,15 @@ public class Coupon implements Serializable {
 
 	public void setUser(User user) {
 		this.user = user;
+	}
+
+	// @huy
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
 	}
 
 	public Integer getVersion() {

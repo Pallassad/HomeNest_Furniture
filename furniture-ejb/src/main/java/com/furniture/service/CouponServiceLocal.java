@@ -10,6 +10,12 @@
 //  Edit date		:	08/12/2026
 //  Content			:	Them cac method quan tri ma giam gia (F5)
 //  ChangedSign		:	@nhat
+//---------------------------- EDIT2 ---------------------------//
+//  Editor			:	Pham Nhut Gia Huy
+//  Edit date		:	14/12/2026
+//  Content			:	Them issuePersonal, khoa ma da phat, ma thu cu khong
+//						dung chung (Thu cu doi moi)
+//  ChangedSign		:	@huy
 
 package com.furniture.service;
 
@@ -33,6 +39,10 @@ import java.util.Map;
 @Local
 public interface CouponServiceLocal {
 
+	// @huy: tiền tố mã cá nhân -> nguồn phát (cột coupons.source)
+	Map<String, String> PERSONAL_SOURCES =
+			Map.of("THUCU", "TRADE_IN", "LUCKY", "EVENT");
+
 	/**
 	 * Kiểm điều kiện và tính số tiền giảm. KHÔNG ghi gì vào CSDL.
 	 * Mã không dùng được thì ném BusinessException.
@@ -42,6 +52,8 @@ public interface CouponServiceLocal {
 	 * @param subtotal tổng tiền hàng
 	 * @return kết quả áp mã
 	 */
+	// @huy: khi F5 cho nhập nhiều mã, thêm kiểm mã TRADE_IN đi một mình
+	// tại đây (nhận danh sách mã); hiện chỉ có 1 mã nên chưa có gì để kiểm.
 	CouponResult preview(String code, Long userId, BigDecimal subtotal);
 
 	/**
@@ -119,4 +131,20 @@ public interface CouponServiceLocal {
 	 * @return true nếu xóa hẳn
 	 */
 	boolean delete(Long id);
+
+	// @huy: phát mã cá nhân
+	/**
+	 * Phát mã giảm tiền cá nhân dùng 1 lần (thu cũ đổi mới). Vòng quay
+	 * may mắn dùng lại: issuePersonal(userId, "LUCKY", số tiền, số ngày,
+	 * tên sự kiện). Chạy trong transaction của bên gọi.
+	 * @author Pham Nhut Gia Huy
+	 * @param userId chủ mã
+	 * @param prefix khóa của PERSONAL_SOURCES (THUCU, LUCKY)
+	 * @param amount số tiền giảm, từ 1
+	 * @param validDays số ngày dùng được, 1 đến 365
+	 * @param description ghi chú nguồn (VD mã yêu cầu thu cũ)
+	 * @return mã vừa phát
+	 */
+	Coupon issuePersonal(Long userId, String prefix, BigDecimal amount,
+			int validDays, String description);
 }
