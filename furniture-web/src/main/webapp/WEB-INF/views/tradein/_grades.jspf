@@ -1,0 +1,6 @@
+<%-- Bốn mức tình trạng A đến D kèm mô tả (F13 – Phạm Nhựt Gia Huy). Dùng ở trang giới thiệu, form gửi, trang chi tiết. --%>
+<ul class="ti-grades">
+    <c:forEach var="g" items="${['A','B','C','D']}">
+        <li><span class="ti-g ti-g-${g}"><fmt:message key="tradein.grade.${g}"/></span> <fmt:message key="tradein.gradeDesc.${g}"/></li>
+    </c:forEach>
+</ul>
