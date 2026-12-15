@@ -265,7 +265,7 @@ Mở **http://localhost:8080/furniture**
 | `/admin/payments` | ADMIN, STAFF | Các lần thanh toán COD / VNPAY, tìm theo mã đơn / mã giao dịch |
 | `/admin/shipping` | STAFF xem, ADMIN sửa | Vùng giao, phí, mức miễn phí; tick 34 tỉnh cho từng vùng |
 | `/admin/rentals` | ADMIN, STAFF | Hợp đồng thuê: lập cho khách, xác nhận (giữ đồ) → giao → khách trả → nhận về (phí hư hỏng, hoàn cọc); hủy; tab *Quá hạn* |
-| `/admin/rentals/items` | Chỉ ADMIN | Giá thuê, cọc, thuê tối thiểu, số món cho từng SKU |
+| `/admin/rentals/items` | STAFF xem, ADMIN sửa | Giá thuê, cọc, thuê tối thiểu, số món cho từng SKU |
 
 - **Đặt hàng** chạy trong 1 transaction: kiểm giá / tồn kho → phí giao → áp mã → lưu đơn `PENDING` (mã `OD20261208-0001`) → trừ kho qua `ProductCatalog.adjustStock` → xóa giỏ. Lỗi ở đâu thì hủy cả đơn.
 - **Mã giảm giá:** mỗi khách dùng 1 mã 1 lần; mã có chủ thì chỉ chủ dùng được; hủy đơn thì hoàn lượt.
