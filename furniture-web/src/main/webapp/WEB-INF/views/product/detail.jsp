@@ -1,4 +1,4 @@
-<%-- Chi tiết sản phẩm cho khách (F2 – Nguyễn Văn Đăng). Chỉ hiện biến thể đang bán.
+<%-- Chi tiết sản phẩm cho khách (F2 – Nguyễn Văn Đăng). @nhat 15/12: nút Yêu thích (_fav.jspf, F6) cạnh nút Thêm vào giỏ. Chỉ hiện biến thể đang bán.
      Chọn biến thể thì product.js đổi giá, SKU, kích thước, tình trạng kho. @nhat 08/12: nút Thêm vào giỏ gửi form #pdCart tới /cart/add (F6); khối Thuê theo tháng (rentals) dẫn tới /account/rentals/new. @vy 12/12: dòng điểm đánh giá dưới tên + khối _reviews.jspf (F10); nút Viết đánh giá (pendingItem) nằm trong _reviews.jspf. @vy 13/12: sao làm tròn xuống (substringBefore, không +0.5), điểm 1 số lẻ bên cạnh. --%>
 <!DOCTYPE html>
 <html lang="${lang}">
@@ -83,6 +83,8 @@
                     <input type="number" id="pdQty" name="qty" value="1" min="1" max="99" class="input pd-qty">
                     <button type="submit" class="btn btn-ink"><fmt:message key="home.addCart"/></button>
                 </form>
+                <c:set var="favId" value="${product.id}"/><c:set var="favBig" value="${true}"/>
+                <%@ include file="/WEB-INF/views/product/_fav.jspf" %>
                 <a class="btn btn-line" href="${ctx}/appointments/new"><fmt:message key="shop.bookVisit"/></a>
             </div>
 

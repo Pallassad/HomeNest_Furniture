@@ -4,6 +4,13 @@
 
 ## Nhật ký thay đổi
 
+### 15/12/2026 – F6 Danh sách yêu thích + cập nhật CSDL máy Nhật (Claude, phần của Nhật)
+- **Nhánh:** `nhat/f5-f7-hoan-thien`, tạo từ `main` mới nhất (`13e407c`, đã có F8, F9, F10, F12, F13). Mục 0.1.1 số 1 đã ✅.
+- **CSDL:** không đổi cấu trúc (bảng `wishlists` khóa chính `user_id` + `product_id` có sẵn). Máy Nhật đang dùng CSDL bản 08/12 nên tạo lại theo `FurnitureShop.sql` + `SeedData.sql`; CSDL cũ được giữ dưới tên `FurnitureShop_cu_1512`. Gặp bẫy đổi tên CSDL (file vật lý trùng tên, script tạo bảng vào `master`): đã xóa 44 bảng tạo nhầm trong `master`, ghi cách làm đúng ở README mục 2.1 và CLAUDE.md mục 5.3.
+- **Nghiệp vụ:** `WishlistService` (`productIds`, `list`, `toggle`, `remove`). Chỉ thích được sản phẩm khách xem được (cùng điều kiện trang `/products`); tối đa 100 sản phẩm / khách (`error.wishlist.full`); sản phẩm đã ngừng bán vẫn hiện trong danh sách để khách tự bỏ.
+- **Giao diện:** nút trái tim `product/_fav.jspf` (thẻ sản phẩm bọc trong `div.pcard` vì form không được nằm trong thẻ `a`; trang chi tiết có nút *Yêu thích / Đã thích*); `/account/wishlist` dùng lại khung `.cart-line`, chọn phiên bản (phiên bản hết hàng bị khóa) rồi *Thêm vào giỏ* qua `POST /cart/add`; mục menu tài khoản + *Yêu thích (n)* ở menu đầu trang. 21 khóa i18n mới mỗi file (`wishlist.*`, `error.wishlist.*`), 2 file khớp nhau (2337 dòng).
+- **Kiểm thử:** xem mục *Kiểm tra đã chạy* cuối file.
+
 ### 14/12/2026 – F13 Thu cũ đổi mới (Huy)
 - **Kế hoạch:** `docs/plans/trade-in.md` (mục 0.1.1 số 8, đã ✅). Đặc tả F13 nằm ở mục 5 `HomeNest_Spec.md`.
 - **CSDL:** không đổi. Dùng `trade_in_types`, `trade_in_requests`, `used_items` và cột `coupons.source` đã có trong `FurnitureShop.sql`; khung giá mẫu 8 loại ở `SeedData.sql`. Không cần tạo lại CSDL.
@@ -395,6 +402,15 @@
 ---
 
 ## Kiểm tra đã chạy
+
+**15/12 – F6 Danh sách yêu thích (Claude, chạy thật trên máy Nhật: NetBeans Clean and Build + Run EAR, GlassFish 7.1.1, SQL Server, `http://localhost:8080/furniture`, tài khoản `User`):**
+- Clean and Build cả 4 project: BUILD SUCCESS. CSDL mới: 44 bảng, 3 tài khoản, 17 sản phẩm, 5 mã giảm giá, 4 vùng giao.
+- `/products`: bấm tim 2 sản phẩm → báo *Đã thêm vào danh sách yêu thích*, nút đổi thành *Bỏ khỏi yêu thích*, menu hiện *Yêu thích (1)*, *(2)*.
+- `/account/wishlist`: hiện 2 sản phẩm, đèn hết hàng hiện *Tạm hết hàng ở mọi phiên bản* và không có nút mua; kệ sách chọn phiên bản → *Thêm vào giỏ* → *Đã thêm vào giỏ hàng*, đầu trang *Giỏ (1)*; *Bỏ thích* đèn → còn 1 sản phẩm.
+- Trang chi tiết `/products/ke-sach-3-tang-khung-thep-160?ref=test`: nút *Đã thích* → bấm thành *Yêu thích*, quay lại đúng trang kèm `?ref=test`.
+- Lỗi: `productId=999999` → *Sản phẩm không tồn tại hoặc đã ngừng bán*; `back=//evil.com` → về `/account/wishlist` (chặn open redirect); POST không có `_csrf` → 403; `GET /account/wishlist/abc` → chuyển về danh sách.
+- Chưa đăng nhập: nút tim ở `/products?q=kệ` và trang chủ là link `/login?next=...` giữ nguyên trang đang xem.
+- Chưa thử: chạm giới hạn 100 sản phẩm; giao diện tiếng Anh và màn hình điện thoại (chỉ đối chiếu khóa i18n).
 
 **Kịch bản kiểm tra nhanh F5–F7 + cho thuê (chạy lại sau mỗi lần sửa phần này):**
 1. `User`: thêm 2 phiên bản vào giỏ → sửa số lượng → xóa 1 dòng → *Giỏ (n)* đúng.
