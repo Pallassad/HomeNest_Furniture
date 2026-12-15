@@ -128,10 +128,11 @@ Các thành phần có sẵn trong `admin.css`: `.btn` (`.pri`, `.ghost`, `.sm`,
 
 ### 2.1 SQL Server
 1. Tạo CSDL mới bằng SSMS, chạy lần lượt 2 file:
-   1. `database/FurnitureShop.sql`: chỉ tạo cấu trúc (database `FurnitureShop`, 41 bảng, ràng buộc), không có dữ liệu. **Nếu CSDL `FurnitureShop` đã tồn tại, script báo lỗi và tự dừng, không thay đổi gì, không tự xóa CSDL cũ.**
+   1. `database/FurnitureShop.sql`: chỉ tạo cấu trúc (database `FurnitureShop`, 44 bảng, ràng buộc), không có dữ liệu. **Nếu CSDL `FurnitureShop` đã tồn tại, script báo lỗi và tự dừng, không thay đổi gì, không tự xóa CSDL cũ.**
    2. `database/SeedData.sql`: dữ liệu mẫu và 3 tài khoản mẫu (Admin, Staff, User, mật khẩu xem mục 3). Chỉ chạy trên CSDL vừa tạo; chạy lại lần 2 sẽ báo trùng khóa.
    Các file `Patch_*.sql`, `SeedData_F2_F4.sql`, `SanPhamMau_2.sql` cũ không còn dùng.
    **CSDL tạo từ bản cũ / muốn làm lại từ đầu:** sao lưu nếu cần, tự xóa CSDL `FurnitureShop` trong SSMS (chuột phải → Delete, sẽ mất hết dữ liệu), rồi chạy lại 2 file trên.
+   **Muốn giữ CSDL cũ để xem lại:** đổi tên CSDL cũ (VD `FurnitureShop_cu`) **chưa đủ**, vì file vật lý vẫn tên `FurnitureShop.mdf`: `FurnitureShop.sql` sẽ báo lỗi tạo CSDL và chạy tiếp các lệnh tạo bảng vào `master`. Làm thế này: (a) tạo CSDL mới với tên file khác, VD `CREATE DATABASE [FurnitureShop] ON PRIMARY (NAME = N'FurnitureShop_moi', FILENAME = N'<thư mục DATA>\FurnitureShop_moi.mdf') LOG ON (NAME = N'FurnitureShop_moi_log', FILENAME = N'<thư mục DATA>\FurnitureShop_moi_log.ldf') COLLATE Vietnamese_100_CI_AS` (thư mục DATA xem bằng `SELECT SERVERPROPERTY('InstanceDefaultDataPath')`); (b) mở `FurnitureShop.sql`, bôi đen từ dòng `USE [FurnitureShop]` tới cuối rồi Execute; (c) chạy `SeedData.sql`.
    **Không commit bản SQL xuất (Generate Scripts) từ CSDL có dữ liệu thật** (họ tên, số điện thoại, email, mật khẩu băm của người dùng): repo là public. Muốn thêm dữ liệu mẫu thì sửa `SeedData.sql` bằng dữ liệu giả.
 2. Bật đăng nhập bằng tài khoản SQL: SSMS → chuột phải tên server → **Properties → Security → SQL Server and Windows Authentication mode**. Đặt mật khẩu cho `sa` và bật (Enable) tài khoản này. Sau đó **khởi động lại dịch vụ SQL Server**.
 3. Bật TCP/IP: mở **SQL Server Configuration Manager → SQL Server Network Configuration → Protocols for MSSQLSERVER**, chuyển **TCP/IP** sang **Enabled**. Trong **IP Addresses → IPAll**, đặt **TCP Port = 1433**. Khởi động lại dịch vụ.
@@ -250,6 +251,8 @@ Mở **http://localhost:8080/furniture**
 | --- | --- | --- |
 | `/products/{slug}` | Mọi người | Nút *Thêm vào giỏ*; khối *Thuê theo tháng* nếu món đó có cho thuê |
 | `/cart` | Đã đăng nhập | Giỏ hàng: sửa số lượng (1–99), xóa. Đầu trang hiện *Giỏ (n)* |
+| Nút trái tim | Mọi người (chưa đăng nhập thì chuyển tới đăng nhập rồi quay lại) | Trên thẻ sản phẩm và trang chi tiết: thích / bỏ thích |
+| `/account/wishlist` | Đã đăng nhập | Sản phẩm yêu thích: chọn phiên bản → *Thêm vào giỏ*, *Bỏ thích*; sản phẩm ngừng bán / hết hàng vẫn hiện kèm nhãn. Menu tài khoản hiện *Yêu thích (n)* |
 | `/checkout` | Đã đăng nhập | Chọn địa chỉ (phí giao tự tính lại), nhập mã giảm giá, COD / VNPAY, ghi chú, đặt hàng |
 | `/checkout/vnpay-return` | VNPAY đưa khách về | Kiểm chữ ký, ghi kết quả thanh toán |
 | `/payment/vnpay-ipn` | VNPAY gọi server | Chỉ tới được khi web có địa chỉ công khai |
