@@ -17,6 +17,7 @@
 <c:set var="canPlace" value="${not empty sum.address and empty shippingError and not sum.hasUnavailable}"/>
 <main class="wrap cart-page">
     <h1><fmt:message key="checkout.heading"/></h1>
+    <c:set var="stepOn" value="2"/><%@ include file="/WEB-INF/views/shop/_steps.jspf" %>
     <%@ include file="/WEB-INF/views/common/flash.jspf" %>
 
     <form action="${ctx}/checkout/place" method="post" class="cart-layout" id="coForm" novalidate>

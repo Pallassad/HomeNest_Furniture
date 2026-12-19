@@ -7,23 +7,7 @@
 <body>
 <%@ include file="/WEB-INF/views/common/illustrations.jspf" %>
 <div class="auth">
-    <aside class="auth-art" style="background:var(--sky)">
-        <svg viewBox="0 0 720 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <rect width="720" height="900" fill="#a9c8e3"/><rect y="650" width="720" height="250" fill="#8fb3d4"/>
-            <use href="#pendant" x="250" y="0" width="220" height="290" style="--c1:#d9573b;--c2:#bf4a30"/>
-            <use href="#table" x="170" y="470" width="380" height="300" style="--c1:#efe9dc;--c2:#d9cfbe"/>
-            <use href="#chair" x="40" y="430" width="200" height="300" style="--c1:#5b3a4a;--c2:#efe9dc"/>
-            <use href="#chair" x="480" y="430" width="200" height="300" style="--c1:#5b3a4a;--c2:#efe9dc"/>
-            <use href="#vase" x="330" y="380" width="70" height="120" style="--c1:#e9b949"/>
-            <rect width="720" height="900" fill="url(#authFade2)"/>
-            <defs><linearGradient id="authFade2" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
-        </svg>
-        <a class="logo" href="${ctx}/">Homenest<span></span></a>
-        <div class="caption">
-            <b><fmt:message key="register.artCaption"/></b>
-            <span><fmt:message key="register.artProducts"/></span>
-        </div>
-    </aside>
+    <%@ include file="/WEB-INF/views/auth/_art.jspf" %>
 
     <main class="auth-main">
         <div class="auth-top">
@@ -34,6 +18,7 @@
         </div>
 
         <div class="auth-form wide">
+            <div class="auth-tabs"><a href="${ctx}/login" class=""><fmt:message key="common.signIn"/></a><a href="${ctx}/register" class="on"><fmt:message key="common.signUp"/></a></div>
             <h1><fmt:message key="common.createAccount"/></h1>
             <p class="lead"><fmt:message key="register.takesAboutMinuteFields"/></p>
 

@@ -1,0 +1,24 @@
+<%-- Nút trái tim (yêu thích, F6 – Nguyễn Sĩ Minh Nhật, 15/12). Đặt trước khi include: favId = mã sản phẩm, favBig = true ở trang chi tiết (nút có chữ).
+     Đã đăng nhập: form POST /account/wishlist/toggle, quay lại trang đang xem (here do CartCountFilter ghi). Chưa đăng nhập: link tới trang đăng nhập rồi quay lại. --%>
+<c:set var="faved" value="${not empty sessionScope.wishIds and sessionScope.wishIds.contains(favId)}"/>
+<fmt:message var="favLabel" key="${faved ? 'wishlist.removeAria' : 'wishlist.add'}"/>
+<c:choose>
+    <c:when test="${not empty sessionScope.currentUser}">
+        <form action="${ctx}/account/wishlist/toggle" method="post" class="fav-form">
+            <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+            <input type="hidden" name="productId" value="${favId}">
+            <input type="hidden" name="back" value="<c:out value='${here}'/>">
+            <button type="submit" class="${favBig ? 'btn btn-line pd-fav' : 'fav'} ${faved ? 'on' : ''}" aria-pressed="${faved}" aria-label="${favLabel}" title="${favLabel}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>
+                <c:if test="${favBig}"><span><fmt:message key="${faved ? 'wishlist.saved' : 'wishlist.save'}"/></span></c:if>
+            </button>
+        </form>
+    </c:when>
+    <c:otherwise>
+        <c:url var="favLogin" value="/login"><c:param name="next" value="${here}"/></c:url>
+        <a href="${favLogin}" class="${favBig ? 'btn btn-line pd-fav' : 'fav fav-form'}" aria-label="${favLabel}" title="${favLabel}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>
+            <c:if test="${favBig}"><span><fmt:message key="wishlist.save"/></span></c:if>
+        </a>
+    </c:otherwise>
+</c:choose>

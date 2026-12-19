@@ -10,8 +10,8 @@
     var root = document.getElementById('lw');
     if (!root) { return; }
     var L = root.dataset;
-    var COLORS = ['#e9b949', '#2f5a4b', '#f1cfc4', '#d9573b', '#a9c8e3', '#5b3a4a', '#cfe1d2', '#dcd6ea'];
-    var DARK = ['#2f5a4b', '#d9573b', '#5b3a4a'];
+    var COLORS = ['#c9a15b', '#2f3b32', '#ebd3c5', '#b5694a', '#a9bcb4', '#5b3a4a', '#dce2d6', '#dcd6ea'];
+    var DARK = ['#2f3b32', '#b5694a', '#5b3a4a'];
     var NS = 'http://www.w3.org/2000/svg';
     var BULBS = 18;
     var SPIN_MS = 5500;
@@ -57,13 +57,13 @@
             }, label));
         });
         svg.appendChild(rotor);
-        svg.appendChild(el('circle', { r: 86.5, fill: 'none', stroke: '#e9b949', 'stroke-width': 1.5 }));
+        svg.appendChild(el('circle', { r: 86.5, fill: 'none', stroke: '#b8914f', 'stroke-width': 1.5 }));
         for (i = 0; i < BULBS; i++) {
             var p = pt(i * 360 / BULBS, 92.5).split(' ');
             svg.appendChild(el('circle', { cx: p[0], cy: p[1], r: 2.6, 'class': 'lw-bulb' + (i % 2 ? ' odd' : '') }));
         }
-        svg.appendChild(el('circle', { r: 15, fill: '#141414', stroke: '#e9b949', 'stroke-width': 2.5 }));
-        svg.appendChild(el('circle', { r: 5, fill: '#e9b949' }));
+        svg.appendChild(el('circle', { r: 15, fill: '#141414', stroke: '#b8914f', 'stroke-width': 2.5 }));
+        svg.appendChild(el('circle', { r: 5, fill: '#b8914f' }));
         return { seg: seg, rotor: rotor, paths: paths };
     }
 

@@ -11,15 +11,16 @@
 <%@ include file="/WEB-INF/views/common/illustrations.jspf" %>
 <%@ include file="/WEB-INF/views/common/site-header.jspf" %>
 
-<main class="wrap shop">
-    <div class="acc-head acc-head-row">
-        <div>
-            <h1><fmt:message key="common.products"/></h1>
-            <p class="grey"><fmt:message key="shop.resultCount"><fmt:param value="${result.total}"/></fmt:message></p>
-        </div>
+<div class="hn-band">
+    <div class="hn-band-in">
+        <nav class="hn-crumb" aria-label="breadcrumb"><a href="${ctx}/"><fmt:message key="common.homeCrumb"/></a> / <span><fmt:message key="common.products"/></span></nav>
+        <h1><fmt:message key="shop.title.all"/></h1>
+        <p class="lead"><fmt:message key="shop.lead"/> <span class="grey">· <fmt:message key="shop.resultCount"><fmt:param value="${result.total}"/></fmt:message></span></p>
         <a href="${ctx}/showrooms" class="btn btn-line"><fmt:message key="shop.seeInShowroom"/></a>
     </div>
+</div>
 
+<main class="wrap shop">
     <%@ include file="/WEB-INF/views/common/flash.jspf" %>
 
     <div class="shop-layout">
@@ -74,6 +75,7 @@
             </div>
             <button type="submit" class="btn btn-ink btn-block"><fmt:message key="users.filter"/></button>
             <c:if test="${filter.active}"><a class="u small" href="${ctx}/products"><fmt:message key="users.clearFilters"/></a></c:if>
+            <div class="shop-ai"><b><fmt:message key="shop.aiTitle"/></b><p><fmt:message key="shop.aiText"/></p><a class="hn-gold" href="${ctx}/account/advisor/new"><fmt:message key="shop.aiBtn"/></a></div>
         </form>
 
         <section>

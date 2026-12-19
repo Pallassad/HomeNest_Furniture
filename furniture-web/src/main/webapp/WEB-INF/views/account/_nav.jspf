@@ -1,7 +1,8 @@
-<%-- Menu trái trang cá nhân. Servlet đặt accountTab = profile | orders | rentals | password | addresses | appointments | warranty | quotes | advisor để tô đậm mục đang xem.
+<%-- Menu trái trang cá nhân. Servlet đặt accountTab = profile | orders | wishlist | rentals | password | addresses | appointments | warranty | quotes | advisor để tô đậm mục đang xem.
      13/12 (@vy): thêm mục Bảo hành (warranty) vào menu (F12); mục Báo giá của tôi (quotes) (F9).
      13/12 (@huy): thêm mục Lịch sử tư vấn (advisor) (F8).
-     14/12 (@huy): thêm mục Thu cũ của tôi (tradeins) (F13). --%>
+     14/12 (@huy): thêm mục Thu cũ của tôi (tradeins) (F13).
+     15/12 (@nhat): thêm mục Sản phẩm yêu thích (wishlist) (F6). --%>
 <aside class="acc-side">
     <div class="acc-who">
         <div class="acc-av" aria-hidden="true"><c:out value="${sessionScope.currentUser.initials}"/></div>
@@ -13,6 +14,7 @@
     <nav class="acc-nav" aria-label="<fmt:message key='account.nav.label'/>">
         <a href="${ctx}/account" class="${accountTab == 'profile' ? 'on' : ''}" ${accountTab == 'profile' ? 'aria-current="page"' : ''}><fmt:message key="account.nav.profile"/></a>
         <a href="${ctx}/account/orders" class="${accountTab == 'orders' ? 'on' : ''}" ${accountTab == 'orders' ? 'aria-current="page"' : ''}><fmt:message key="header.myOrders"/></a>
+        <a href="${ctx}/account/wishlist" class="${accountTab == 'wishlist' ? 'on' : ''}" ${accountTab == 'wishlist' ? 'aria-current="page"' : ''}><fmt:message key="wishlist.nav"/></a>
         <a href="${ctx}/account/rentals" class="${accountTab == 'rentals' ? 'on' : ''}" ${accountTab == 'rentals' ? 'aria-current="page"' : ''}><fmt:message key="rental.mine.nav"/></a>
         <a href="${ctx}/account/trade-ins" class="${accountTab == 'tradeins' ? 'on' : ''}" ${accountTab == 'tradeins' ? 'aria-current="page"' : ''}><fmt:message key="tradein.mine.nav"/></a>
         <a href="${ctx}/account/addresses" class="${accountTab == 'addresses' ? 'on' : ''}" ${accountTab == 'addresses' ? 'aria-current="page"' : ''}><fmt:message key="account.nav.addresses"/></a>

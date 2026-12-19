@@ -2,6 +2,7 @@
      Trang quản trị dùng /WEB-INF/views/admin/_head.jspf --%>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f5f0e8">
 <link href="${ctx}/assets/css/fonts.css" rel="stylesheet">
 <link href="${ctx}/assets/css/home.css" rel="stylesheet">
+<link href="${ctx}/assets/css/theme.css?v=12" rel="stylesheet">
