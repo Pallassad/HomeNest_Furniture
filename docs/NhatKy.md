@@ -4,6 +4,14 @@
 
 ## Nhật ký thay đổi
 
+### 15/12/2026 – F6 Danh sách yêu thích + cập nhật CSDL máy Nhật (Claude, phần của Nhật)
+- **Nhánh:** `nhat/f5-f7-hoan-thien`, tạo từ `main` mới nhất (`13e407c`, đã có F8, F9, F10, F12, F13). Mục 0.1.1 số 1 đã ✅.
+- **CSDL:** không đổi cấu trúc (bảng `wishlists` khóa chính `user_id` + `product_id` có sẵn). Máy Nhật đang dùng CSDL bản 08/12 nên tạo lại theo `FurnitureShop.sql` + `SeedData.sql`; CSDL cũ được giữ dưới tên `FurnitureShop_cu_1512`. Gặp bẫy đổi tên CSDL (file vật lý trùng tên, script tạo bảng vào `master`): đã xóa 44 bảng tạo nhầm trong `master`, ghi cách làm đúng ở README mục 2.1 và CLAUDE.md mục 5.3.
+- **Nghiệp vụ:** `WishlistService` (`productIds`, `list`, `toggle`, `remove`). Chỉ thích được sản phẩm khách xem được (cùng điều kiện trang `/products`); tối đa 100 sản phẩm / khách (`error.wishlist.full`); sản phẩm đã ngừng bán vẫn hiện trong danh sách để khách tự bỏ.
+- **Giao diện:** nút trái tim `product/_fav.jspf` (thẻ sản phẩm bọc trong `div.pcard` vì form không được nằm trong thẻ `a`; trang chi tiết có nút *Yêu thích / Đã thích*); `/account/wishlist` dùng lại khung `.cart-line`, chọn phiên bản (phiên bản hết hàng bị khóa) rồi *Thêm vào giỏ* qua `POST /cart/add`; mục menu tài khoản + *Yêu thích (n)* ở menu đầu trang. 21 khóa i18n mới mỗi file (`wishlist.*`, `error.wishlist.*`), 2 file khớp nhau (2337 dòng).
+- **Sửa thêm sau khi chạy lại toàn bộ F5–F7 + cho thuê:** trang thanh toán hiện mã giảm giá viết hoa (khách gõ `lucky10` trước đây hiện nguyên chữ thường; `OrderService.summarize`); README sửa quyền `/admin/rentals/items` thành *STAFF xem, ADMIN sửa* (đúng với code).
+- **Kiểm thử:** xem mục *Kiểm tra đã chạy* cuối file.
+
 ### 14/12/2026 – F13 Thu cũ đổi mới (Huy)
 - **Kế hoạch:** `docs/plans/trade-in.md` (mục 0.1.1 số 8, đã ✅). Đặc tả F13 nằm ở mục 5 `HomeNest_Spec.md`.
 - **CSDL:** không đổi. Dùng `trade_in_types`, `trade_in_requests`, `used_items` và cột `coupons.source` đã có trong `FurnitureShop.sql`; khung giá mẫu 8 loại ở `SeedData.sql`. Không cần tạo lại CSDL.
@@ -395,6 +403,25 @@
 ---
 
 ## Kiểm tra đã chạy
+
+**15/12 – F6 Danh sách yêu thích (Claude, chạy thật trên máy Nhật: NetBeans Clean and Build + Run EAR, GlassFish 7.1.1, SQL Server, `http://localhost:8080/furniture`, tài khoản `User`):**
+- Clean and Build cả 4 project: BUILD SUCCESS. CSDL mới: 44 bảng, 3 tài khoản, 17 sản phẩm, 5 mã giảm giá, 4 vùng giao.
+- `/products`: bấm tim 2 sản phẩm → báo *Đã thêm vào danh sách yêu thích*, nút đổi thành *Bỏ khỏi yêu thích*, menu hiện *Yêu thích (1)*, *(2)*.
+- `/account/wishlist`: hiện 2 sản phẩm, đèn hết hàng hiện *Tạm hết hàng ở mọi phiên bản* và không có nút mua; kệ sách chọn phiên bản → *Thêm vào giỏ* → *Đã thêm vào giỏ hàng*, đầu trang *Giỏ (1)*; *Bỏ thích* đèn → còn 1 sản phẩm.
+- Trang chi tiết `/products/ke-sach-3-tang-khung-thep-160?ref=test`: nút *Đã thích* → bấm thành *Yêu thích*, quay lại đúng trang kèm `?ref=test`.
+- Lỗi: `productId=999999` → *Sản phẩm không tồn tại hoặc đã ngừng bán*; `back=//evil.com` → về `/account/wishlist` (chặn open redirect); POST không có `_csrf` → 403; `GET /account/wishlist/abc` → chuyển về danh sách.
+- Chưa đăng nhập: nút tim ở `/products?q=kệ` và trang chủ là link `/login?next=...` giữ nguyên trang đang xem.
+- Chưa thử: chạm giới hạn 100 sản phẩm; giao diện tiếng Anh và màn hình điện thoại (chỉ đối chiếu khóa i18n).
+
+**15/12 – Chạy lại toàn bộ F5, F6, F7 + cho thuê trên `main` mới (sau khi gộp F8–F13 của Huy), cùng máy và CSDL ở trên:**
+- **Khách (User):** mã sai → *Mã giảm giá không tồn tại*; `LUCKY500K` với đơn 3.250.000 → *chỉ áp dụng cho đơn từ 8.000.000*; `lucky10` → giảm 325.000 (10 %), phí giao Cần Thơ 150.000, tổng 3.075.000. Đặt COD → `OD20261215-0001`, giỏ trống. Đặt đơn khác với `LUCKY10` → *Bạn đã dùng mã này rồi*. Khách hủy đơn (có lý do) → kho cộng lại, mã hoàn lượt, đặt lại với `LUCKY10` được (`OD20261215-0002`). Đơn không mã `OD20261215-0003` = 3.400.000. SQL: `LUCKY10` `used_count` = 1, 1 dòng `coupon_usages`; tồn kho KS-3T-160 15 → 13.
+- **Admin đơn hàng:** `OD…-0002` xác nhận → bắt đầu giao (mã vận đơn GHN123456) → đã giao: `/admin/payments` có dòng COD *Đã thanh toán*. Hủy `OD…-0003` không lý do → *Vui lòng nhập lý do hủy*; có lý do → *Đã hủy*; xác nhận lại đơn đã hủy → *đã được người khác xử lý*. Khách yêu cầu trả `OD…-0002` → admin *Đã nhận hàng trả* → thanh toán thành *Đã hoàn tiền*; tồn kho về 15.
+- **Admin mã giảm giá:** mã `test 15` + 150 % → 2 lỗi trường; `test15` → lưu `TEST15`; trùng mã bị chặn; sửa, tắt được; xóa `TEST15` (chưa dùng) → xóa hẳn; xóa `LUCKY10` (đã dùng) → *chỉ tắt, không xóa*; bật lại được.
+- **Admin vùng giao:** phí −5 bị chặn; sửa phí 160.000 → danh sách hiện 160.000, sửa về 150.000; xóa vùng đã có đơn → *không xóa được*.
+- **STAFF:** xem `/admin/coupons`, `/admin/orders`, `/admin/payments`, `/admin/shipping`, `/admin/rentals`, `/admin/rentals/items` (200); `/admin/coupons/new`, bật tắt mã, `/admin/shipping/edit`, `/admin/rentals/items/new|edit` → 403.
+- **Cho thuê:** khách thuê đèn gốm 1 tháng → *phải thuê ít nhất 3 tháng*; 2 món × 3 tháng → `RT20261215-0001`, tiền thuê 270.000, cọc 534.000. Admin giữ đồ → giao → chờ nhận lại → nhận về với phí hư hỏng 600.000 → hoàn cọc 0 (phí lớn hơn cọc thì hoàn 0, đúng code); kho cho thuê về 3/3. Admin lập hợp đồng cho khách (sofa Kyoto xám, 4 tháng, TP.HCM) → tiền thuê 1.500.000, cọc 2.247.000, phí giao Miền Nam 300.000; hủy được.
+- **Sau khi sửa mã viết hoa:** Build + Run lại (Clean bị lỗi do GlassFish đang giữ thư mục deploy, Build thường thì được); gõ `lucky5` → ô mã và dòng giảm giá hiện `LUCKY5`, giảm 162.500.
+- **Chưa thử:** VNPAY (thanh toán, hủy đơn VNPAY đã trả): cần nhập thẻ test trên trang VNPAY, Nhật tự thử.
 
 **Kịch bản kiểm tra nhanh F5–F7 + cho thuê (chạy lại sau mỗi lần sửa phần này):**
 1. `User`: thêm 2 phiên bản vào giỏ → sửa số lượng → xóa 1 dòng → *Giỏ (n)* đúng.

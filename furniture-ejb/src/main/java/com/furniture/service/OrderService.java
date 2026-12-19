@@ -22,6 +22,12 @@
 //  Edit date		:	13/12/2026
 //  Content			:	Viet createFromQuote (F9); tach newItem nhan don gia
 //  ChangedSign		:	@vy
+//---------------------------- EDIT4 ---------------------------//
+//  Editor			:	Nguyen Si Minh Nhat
+//  Edit date		:	15/12/2026
+//  Content			:	Trang thanh toan hien ma giam gia viet hoa (khach go
+//						chu thuong van ra LUCKY10)
+//  ChangedSign		:	@nhat
 
 package com.furniture.service;
 
@@ -59,6 +65,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -364,6 +371,8 @@ public class OrderService implements OrderServiceLocal {
 				: addressService.findOwned(addressId, userId);
 		String code = TextUtil.trimToNull(couponCode);
 
+		// @nhat: mã lưu viết hoa, hiện lại đúng mã khách đã áp
+		code = code == null ? null : code.toUpperCase(Locale.ROOT);
 		sum.setItems(cartService.list(userId));
 		sum.setAddress(a);
 		sum.setSubtotal(subtotal(sum.getItems()));

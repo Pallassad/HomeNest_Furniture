@@ -111,7 +111,7 @@
 
 | # | Chức năng | Phụ trách | Việc chính | Đã có sẵn |
 | --- | --- | --- | --- | --- |
-| 1 | **F6** Danh sách yêu thích (`wishlists`) | Nhật | Nút tim ở trang / thẻ sản phẩm, `/account/wishlist`, thêm vào giỏ từ danh sách | Entity `Wishlist` + Facade; làm theo mẫu `CartService` |
+| ✅ 1 | **F6** Danh sách yêu thích (`wishlists`) | Nhật | Nút tim ở trang / thẻ sản phẩm, `/account/wishlist`, thêm vào giỏ từ danh sách | Entity `Wishlist` + Facade; làm theo mẫu `CartService` |
 | ✅ 2 | **F10** Gắn không gian + sản phẩm vào bài viết (`posts.space_id`, `post_products`) | Huy (đứng tên Vy) | Ô chọn trong form bài viết, khối "Sản phẩm trong bài" ở `/posts/{slug}` | Trang bài viết; đọc qua hàm của Đăng, không truy vấn thẳng bảng F2 |
 | ✅ 3 | **F10** Đánh giá (`reviews`) | Huy (đứng tên Vy) | 1–5 sao, ảnh (JSON), mỗi dòng đơn 1 đánh giá, Admin ẩn; `ReviewService.summary` cho trang sản phẩm | `OrderService.findDeliveredItem`, `UploadService`; `ReviewService` đang là bản khung |
 | 4 | **F2** Combo theo không gian (`combos`, `combo_items`) | Đăng | Quản trị combo (menu `nav.roomBundles` đang là nút mẫu), trang khách, nút *Thêm vào giỏ* | `ProductCatalog.comboLines`, `CartService.addItems` |
@@ -227,7 +227,8 @@ Xong mỗi dòng thì đánh dấu ✅ ở bảng tiến độ mục 1 và ghi n
 | **F9** Báo giá B2B (`/quotes/new`, `/account/quotes`, `/admin/quotes`; `QuoteService`, `OrderService.createFromQuote`, timer hết hạn) | ✅ (13/12; 34 kịch bản kế hoạch đạt theo báo cáo coder trên GlassFish, Huy thử tay 5 bước đạt. Xem nhật ký 13/12 trong `docs/NhatKy.md`) |
 | **F8** Tư vấn nội thất AI (`/account/advisor`, `/admin/ai-sessions`; `AiService`, `AiClient`; dự phòng khi AI lỗi) | ✅ (14/12; chế độ thử A1–A30, không key B1–B8, AI thật 4 tin đạt, Huy thử tay đạt. Xem nhật ký 14/12 trong `docs/NhatKy.md`) |
 | **F13** Thu cũ đổi mới (`trade_in_types`, `trade_in_requests`, `used_items`; `/trade-in`, `/account/trade-ins`, `/admin/trade-ins`, `/admin/trade-ins/prices`, `/admin/trade-ins/stock`; mã `THUCU` qua `CouponService.issuePersonal`) | ✅ (14/12; nhóm không AI 23 bước đạt, chế độ thử 21/22, Huy thử tay với AI thật đạt. Xem nhật ký 14/12 trong `docs/NhatKy.md`) |
-| F6 yêu thích (Nhật); F2 combo (Đăng) | ⏳ Chưa làm. Thứ tự làm: xem **mục 0.1.1** |
+| **F6** Danh sách yêu thích: nút trái tim trên thẻ sản phẩm (trang chủ, `/products`, sản phẩm liên quan, bài viết) và trang chi tiết; `/account/wishlist` (chọn phiên bản → *Thêm vào giỏ*, *Bỏ thích*); mục *Yêu thích (n)* ở menu tài khoản | ✅ (Claude 15/12, chạy thật trên GlassFish. Xem nhật ký 15/12 trong `docs/NhatKy.md`) |
+| F2 combo (Đăng) | ⏳ Chưa làm. Thứ tự làm: xem **mục 0.1.1** |
 
 **Tài khoản mẫu:** `Admin` / `Admin123` (vào `/admin`) · `Staff` / `Staff123` (nhân viên, vào `/admin` nhưng không vào Người dùng, Showroom) · `User` / `User123` (khách). Mật khẩu phân biệt hoa/thường. Cài CSDL mới (xem README mục 2.1): chạy `database/FurnitureShop.sql` (chỉ tạo cấu trúc 44 bảng; nếu CSDL `FurnitureShop` đã tồn tại thì script tự dừng, không xóa gì) rồi chạy `database/SeedData.sql` (dữ liệu mẫu + 3 tài khoản trên). Muốn tạo lại từ đầu thì tự xóa CSDL cũ trong SSMS trước. Từ 12/12 bỏ các file `Patch_*.sql`; CSDL cũ thì tạo lại bằng `FurnitureShop.sql` + `SeedData.sql` (mất dữ liệu thử cũ). **Không commit bản SQL xuất từ CSDL có dữ liệu thật** (repo public).
 
@@ -342,7 +343,7 @@ Cách chạy, bật VNPAY, dữ liệu để thử: `README.md` mục 2.1, 2.3, 
 
 | # | Việc | Cách làm |
 | --- | --- | --- |
-| 1 | **Danh sách yêu thích (`wishlists`, F6)** chưa có chức năng | Entity `Wishlist` + `WishlistFacade` đã sinh sẵn. Cần: nút tim ở trang sản phẩm / thẻ sản phẩm, trang `/account/wishlist`, nút *Thêm vào giỏ* từ danh sách. Làm giống `CartService`: thêm `WishlistService` @Stateless, servlet dưới `/account/wishlist` để `AuthFilter` tự chặn. |
+| 1 | ✅ **Danh sách yêu thích (`wishlists`, F6)** (đã làm 15/12) | `WishlistService` (thích / bỏ thích, tối đa 100 món, chỉ thích được sản phẩm khách xem được, cùng điều kiện `ProductService.PUBLIC`), `AccountWishlistServlet` dưới `/account/wishlist` (AuthFilter tự chặn), nút tim `product/_fav.jspf` dùng chung cho thẻ và trang chi tiết. Tập mã đã thích nằm ở session `wishIds` (`CartCountFilter` nạp 1 lần, servlet cập nhật); `CartCountFilter` còn ghi `here` (đường dẫn trang đang xem) để nút tim quay lại đúng trang. Không đổi CSDL. |
 | 2 | **Vòng quay phát mã dùng chung** (`LUCKY5`...), ai biết mã cũng dùng được | Đã có hàm `Coupon CouponService.issuePersonal(Long userId, String prefix, BigDecimal amount, int validDays, String description)` (F13, 14/12). Đăng gọi `issuePersonal(userId, "LUCKY", số tiền của mã mẫu, số ngày, tên sự kiện)` trong `EventService.spin` khi trúng thưởng, cùng transaction. Mã mới dạng `LUCKY-XXXXXXXX`, dùng 1 lần, `user_id` = khách, `source = EVENT`; hiện mã cho khách. Code của Đăng không sửa thẳng bảng `coupons`. |
 | 3 | ✅ **`OrderService.createFromQuote(quoteId)`** (đã làm 13/12, F9) | Giá theo báo giá (không đọc lại giá bán), đơn `PENDING` COD, trừ kho qua `adjustStock`, chụp `warranty_months`. `QuoteService.convert` ghi `order_id` + `CONVERTED` trong cùng transaction; địa chỉ giao đọc từ báo giá (Staff nhập lúc chuyển đơn). |
 | 4 | **Combo theo không gian: nút *Thêm vào giỏ*** (F2 của Đăng) | Giỏ hàng đã chạy. Gọi `CartService.addItems(userId, lines)` (tách combo thành từng biến thể) hoặc gửi form `POST /cart/add` với `variantId`, `qty`, `back`. |
@@ -373,7 +374,7 @@ Cách chạy, bật VNPAY, dữ liệu để thử: `README.md` mục 2.1, 2.3, 
 | `OrderServiceLocal.createFromQuote(quoteId)` | F9 (`QuoteService.convert`) | Đã làm 13/12 (mục 5.1 số 3) |
 | `AiClient.complete(system, turns, maxTokens)`, `isEnabled()`, `isDown()`, `markDown()`, `mockFault(text)`, `toDataUrl(bytes, mime)` (static, không phải EJB) | #8 Thu cũ đổi mới | Gọi AI, gửi được ảnh qua `Turn`. Dùng chung cờ 60 giây và chế độ thử. Gọi **ngoài** transaction (xem `docs/plans/f8-ai-consultant.md` mục 5.11) |
 
-File chính: `service/CouponService`, `ShippingService`, `CartService`, `OrderService`, `RentalService`; `web/util/Vnpay` (ký HMAC-SHA512); `web/filter/CartCountFilter`; servlet `Cart`, `Checkout`, `VnpayIpn`, `AccountOrder`, `RentalCatalog`, `AccountRental`, `admin/AdminCoupon|Order|Payment|Shipping|Rental`; JSP `shop/*`, `account/orders|order-view|rentals|rental-new|rental-view`, `admin/coupons|orders|payments|shipping|rentals/*`; `assets/css/shop.css`, `assets/js/checkout.js`, `rental.js`.
+File chính: `service/CouponService`, `ShippingService`, `CartService`, `WishlistService`, `OrderService`, `RentalService`; `web/util/Vnpay` (ký HMAC-SHA512); `web/filter/CartCountFilter`; servlet `Cart`, `Checkout`, `VnpayIpn`, `AccountOrder`, `AccountWishlist`, `RentalCatalog`, `AccountRental`, `admin/AdminCoupon|Order|Payment|Shipping|Rental`; JSP `shop/*`, `account/orders|order-view|rentals|rental-new|rental-view`, `admin/coupons|orders|payments|shipping|rentals/*`; `assets/css/shop.css`, `assets/js/checkout.js`, `rental.js`.
 
 ### 5.3 Bẫy kỹ thuật đã gặp (đọc trước khi sửa code)
 
@@ -386,6 +387,7 @@ File chính: `service/CouponService`, `ShippingService`, `CartService`, `OrderSe
 - **Nút tính lại (GET) nằm trong form POST** thì token `_csrf` bị đưa lên URL. `checkout.js`, `rental.js` tắt ô `_csrf` trước khi gửi GET.
 - **So sánh `BigDecimal` trong EL** bằng `== 0` sai khi số có phần thập phân (`0.00`). Dùng `${x.signum() == 0}`.
 - **`data-confirm`:** trang khách dùng `confirm()` của trình duyệt, trang quản trị dùng hộp riêng trong `admin.js` (nút xác nhận lấy chữ từ `data-confirm-ok`). Test tự động phải bấm nút trong hộp đó.
+- **Đổi tên CSDL cũ để giữ lại rồi chạy `FurnitureShop.sql` sẽ hỏng:** tên file vật lý (`FurnitureShop.mdf`) không đổi theo tên CSDL, nên `CREATE DATABASE` báo lỗi "already exists"; SSMS vẫn chạy tiếp các batch sau ở CSDL đang chọn (thường là `master`) và **tạo 44 bảng vào `master`**. Muốn giữ CSDL cũ: tạo trước CSDL `FurnitureShop` với tên file khác, rồi chỉ chạy `FurnitureShop.sql` từ dòng `USE [FurnitureShop]` trở xuống (README mục 2.1).
 - **Query có tham số tùy chọn:** không `setParameter` cho tham số không có trong câu JPQL (EclipseLink báo lỗi). Xem `RentalService.listRentable`.
 - **Làm tròn điểm sao:** `fmt:formatNumber` (JSTL) không có thuộc tính `roundingMode`. Làm tròn xuống bằng cách cắt phần thập phân của chuỗi số bằng `fn:substringBefore`, không cộng 0.5.
 - **NetBeans có thể mở nhầm `HomeNest_Furniture-main`** (bản tải ZIP, không có Git). Run trong NetBeans khi đó chạy code cũ. Phải mở `HomeNest_Furniture-git`.

@@ -62,6 +62,8 @@
                             <a href="${ctx}/account/warranty"><fmt:message key="warranty.mine.nav"/></a>
                             <a href="${ctx}/events"><fmt:message key="event.mine"/></a>
                             <a href="${ctx}/account/orders"><fmt:message key="header.myOrders"/></a>
+                            <%-- @nhat 15/12: danh sách yêu thích (F6); wishIds do CartCountFilter / AccountWishlistServlet ghi --%>
+                            <a href="${ctx}/account/wishlist"><c:choose><c:when test="${empty sessionScope.wishIds}"><fmt:message key="wishlist.nav"/></c:when><c:otherwise><fmt:message key="wishlist.navN"><fmt:param value="${fn:length(sessionScope.wishIds)}"/></fmt:message></c:otherwise></c:choose></a>
                             <a href="${ctx}/account/rentals"><fmt:message key="rental.mine.nav"/></a>
                             <a href="${ctx}/account/advisor"><fmt:message key="header.consultationHistory"/></a>
                             <hr>
