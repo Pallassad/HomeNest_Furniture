@@ -1,0 +1,6 @@
+<%-- Thanh 3 bước mua hàng. Cần biến stepOn (1 giỏ, 2 thanh toán, 3 hoàn tất). --%>
+<ol class="hn-steps" aria-label="<fmt:message key='shop.step2'/>">
+    <li class="${stepOn >= 1 ? 'on' : ''}"><i>1</i><fmt:message key="shop.step1"/></li>
+    <li class="${stepOn >= 2 ? 'on' : ''}"><i>2</i><fmt:message key="shop.step2"/></li>
+    <li class="${stepOn >= 3 ? 'on' : ''}"><i>3</i><fmt:message key="shop.step3"/></li>
+</ol>

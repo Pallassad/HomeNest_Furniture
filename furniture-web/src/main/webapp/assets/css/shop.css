@@ -114,3 +114,13 @@
     .cart-thumb { width: 64px; height: 64px; }
     .cart-right { grid-column: 1 / -1; justify-items: start; grid-auto-flow: column; align-items: center; justify-content: space-between; }
 }
+
+/* Sản phẩm yêu thích của tôi (@nhat 15/12, F6): dùng lại khung .cart-line */
+.wish-add select.input { height: 38px; min-width: 180px; max-width: 260px; padding: 0 10px; font-size: 13px; }
+@media (max-width: 640px) {
+    .wish-line { grid-template-columns: 64px minmax(0, 1fr); }
+    .wish-line .cart-thumb { width: 64px; height: 64px; }
+    .wish-line .cart-right { grid-column: 1 / -1; justify-items: stretch; }
+    .wish-add { flex-wrap: wrap; }
+    .wish-add select.input { max-width: none; flex: 1 1 100%; }
+}

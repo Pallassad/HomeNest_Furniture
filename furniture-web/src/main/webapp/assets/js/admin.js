@@ -99,9 +99,13 @@
         cmdItems.push({ label: t('createPrefix') + el.textContent.trim(), href: el.getAttribute('href'), feature: el.getAttribute('data-feature'), icon: '#i-plus' });
     });
     var hl = 0, shown = [];
+    /* So khớp không dấu: gõ "don" ra "Đơn hàng" (đ không tách được bằng NFD nên đổi riêng) */
+    function plain(x) {
+        return (x || '').toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
     function renderCmd(q) {
-        q = (q || '').toLowerCase();
-        shown = cmdItems.filter(function (i) { return i.label.toLowerCase().indexOf(q) >= 0; });
+        q = plain(q);
+        shown = cmdItems.filter(function (i) { return plain(i.label).indexOf(q) >= 0; });
         hl = Math.min(hl, Math.max(0, shown.length - 1));
         $('#cmdList').innerHTML = shown.length ? shown.map(function (i, n) {
             var tag = i.href ? '' : '<span class="muted" style="margin-left:auto;font-size:12px">' + escapeHtml(t('soonTag')) + '</span>';

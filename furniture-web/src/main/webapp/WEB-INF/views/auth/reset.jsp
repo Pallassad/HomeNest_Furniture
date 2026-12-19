@@ -9,19 +9,7 @@
 <body>
 <%@ include file="/WEB-INF/views/common/illustrations.jspf" %>
 <div class="auth">
-    <aside class="auth-art" style="background:var(--lilac)">
-        <svg viewBox="0 0 720 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <rect width="720" height="900" fill="#dcd6ea"/><rect y="650" width="720" height="250" fill="#c9c1dc"/>
-            <use href="#pendant" x="250" y="0" width="220" height="290" style="--c1:#2f5a4b;--c2:#264b3e"/>
-            <use href="#chair" x="250" y="420" width="220" height="320" style="--c1:#d9573b;--c2:#efe9dc"/>
-            <rect width="720" height="900" fill="url(#authFade4)"/>
-            <defs><linearGradient id="authFade4" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
-        </svg>
-        <a class="logo" href="${ctx}/">Homenest<span></span></a>
-        <div class="caption">
-            <b><fmt:message key="reset.artCaption"/></b>
-        </div>
-    </aside>
+    <%@ include file="/WEB-INF/views/auth/_art.jspf" %>
 
     <main class="auth-main">
         <div class="auth-top">

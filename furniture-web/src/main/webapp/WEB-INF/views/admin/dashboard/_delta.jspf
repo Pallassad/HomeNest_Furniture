@@ -1,0 +1,7 @@
+<%-- Dòng so với kỳ trước. Đặt deltaVal (Double hoặc null) trước khi include. --%>
+<span class="cmp">
+    <c:choose>
+        <c:when test="${deltaVal == null}"><fmt:message key="dash.noPrev"/></c:when>
+        <c:otherwise><b class="${deltaVal >= 0 ? 'up' : 'down'}">${deltaVal >= 0 ? '+' : ''}<fmt:formatNumber value="${deltaVal}" maxFractionDigits="1"/>%</b>&#32;<fmt:message key="dash.vsPrev"/></c:otherwise>
+    </c:choose>
+</span>

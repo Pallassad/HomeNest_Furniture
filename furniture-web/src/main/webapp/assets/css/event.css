@@ -23,7 +23,7 @@
 .is-spinning .lw-bulb.odd { animation-delay: .125s; }
 .is-won .lw-bulb { animation: lw-glow .5s ease-in-out infinite alternate; }
 @keyframes lw-blink { 0% { fill: #fff6d6; } 50% { fill: #6b5a2a; } }
-@keyframes lw-glow { from { fill: #fff6d6; } to { fill: #e9b949; } }
+@keyframes lw-glow { from { fill: #fff6d6; } to { fill: #b8914f; } }
 
 /* Ô trúng nhấp nháy */
 .lw-slice.lw-win { animation: lw-win .45s ease-in-out 5 alternate; }

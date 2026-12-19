@@ -1,4 +1,6 @@
-<%-- Thẻ 1 sản phẩm trên trang khách (biến ${p}). Chưa có ảnh thì dùng hình minh họa ghế. Ảnh "/..." là ảnh nội bộ nên thêm context path. --%>
+<%-- Thẻ 1 sản phẩm trên trang khách (biến ${p}). Chưa có ảnh thì dùng hình minh họa ghế. Ảnh "/..." là ảnh nội bộ nên thêm context path.
+     @nhat 15/12: bọc trong div.pcard để đặt nút trái tim (_fav.jspf, F6) lên góc ảnh; form không được nằm trong thẻ a. --%>
+<div class="pcard">
 <a class="product" href="${ctx}/products/${p.slug}">
     <div class="pic">
         <c:choose>
@@ -15,3 +17,6 @@
         </span>
     </div>
 </a>
+<c:set var="favId" value="${p.id}"/><c:set var="favBig" value="${false}"/>
+<%@ include file="/WEB-INF/views/product/_fav.jspf" %>
+</div>
