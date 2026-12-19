@@ -7,8 +7,10 @@
     <button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.createStoreOrder'/>"><svg class="ic"><use href="#i-shopping-bag"/></svg><fmt:message key="common.orders"/></button>
     <a href="${ctx}/admin/products/new"><svg class="ic"><use href="#i-package"/></svg><fmt:message key="common.products"/></a>
     <a href="${ctx}/admin/stock-receipts/new"><svg class="ic"><use href="#i-warehouse"/></svg><fmt:message key="admin.stockReceipt"/></a>
-    <button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.createCoupon'/>"><svg class="ic"><use href="#i-ticket-percent"/></svg><fmt:message key="common.coupons"/></button>
-    <button type="button" class="js-coming-soon" data-feature="<fmt:message key='admin.writeArticle'/>"><svg class="ic"><use href="#i-newspaper"/></svg><fmt:message key="common.articles"/></button>
+    <c:if test="${sessionScope.currentUser.admin}">
+        <a href="${ctx}/admin/coupons/new"><svg class="ic"><use href="#i-ticket-percent"/></svg><fmt:message key="common.coupons"/></a>
+    </c:if>
+    <a href="${ctx}/admin/posts/new"><svg class="ic"><use href="#i-newspaper"/></svg><fmt:message key="common.articles"/></a>
 </div>
 
 <div class="pop notif" id="notifPop">

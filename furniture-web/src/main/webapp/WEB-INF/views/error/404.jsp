@@ -17,10 +17,10 @@
                 <a href="${ctx}/" class="btn btn-ink"><fmt:message key="error.backHome"/></a>
             </div>
         </main>
-        <div class="error-art" style="background:#a9c8e3" aria-hidden="true">
+        <div class="error-art" style="background:#a9bcb4" aria-hidden="true">
             <svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
-                <rect width="600" height="600" fill="#a9c8e3"/><rect y="440" width="600" height="160" fill="#000" opacity=".08"/>
-                <use href="#stool" x="170" y="140" width="260" height="360" style="--c1:#e9b949;--c2:#d9a63a"/>
+                <rect width="600" height="600" fill="#a9bcb4"/><rect y="440" width="600" height="160" fill="#000" opacity=".08"/>
+                <use href="#stool" x="170" y="140" width="260" height="360" style="--c1:#c9a15b;--c2:#b8914f"/>
             </svg>
         </div>
     </div>

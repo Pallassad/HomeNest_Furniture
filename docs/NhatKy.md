@@ -4,6 +4,31 @@
 
 ## Nhật ký thay đổi
 
+### 19/12/2026 (tối): làm lại trang Tổng quan, bỏ nút Combo, chân trang sát đáy
+
+- Tổng quan `/admin` làm lại theo mẫu, dùng số liệu thật: 4 chỉ số có so kỳ trước, cột doanh thu theo ngày / tháng, vòng tròn đơn theo trạng thái, đơn gần đây (lọc theo trạng thái), việc cần xử lý (đơn chờ, mẫu sắp hết, báo giá mới, lịch hẹn chờ, bảo hành mới, đánh giá 7 ngày, tài khoản khóa), sắp hết hàng (tồn từ 5 trở xuống), thao tác nhanh.
+- Mới: `DashboardService` / `DashboardServiceLocal` / `DashboardData` (EJB, chỉ đọc), `AdminDashboardExportServlet` (`/admin/dashboard/export?days=`, CSV UTF-8 có BOM, chặn công thức Excel).
+- Menu admin bỏ *Combo theo không gian*; nút *Tạo nhanh* nối vào Mã giảm giá (ADMIN), Bài viết. Chân trang khách luôn sát đáy cửa sổ (`theme.css`).
+- Khóa i18n: 2309 mỗi file. `theme.css?v=12`, `theme-admin.css?v=6`.
+
+### 19/12/2026 (đợt bố cục): đưa bố cục bản thiết kế vào JSP (một phần)
+
+- Header: menu 6 mục, nhóm *Dịch vụ* xổ xuống, tìm kiếm và giỏ là biểu tượng; tối đa 2 hàng ở 1001–1200px. Footer bỏ chữ logo lớn.
+- Trang chủ viết lại (`home.jsp`, `page-home.css`), danh sách và chi tiết sản phẩm, giỏ / thanh toán (thanh 3 bước `shop/_steps.jspf`, thẻ tổng tiền xanh rêu), khu tài khoản (thanh trái thẻ giấy, tiêu đề chữ có chân), đăng nhập / đăng ký / quên mật khẩu (`auth/_art.jspf`, nút chuyển Đăng nhập | Đăng ký).
+- Việc lặt vặt: Ctrl+K tìm không dấu (`admin.js`); liên kết Quill đổi màu nhấn; màu tranh SVG sửa thẳng trong JSP, đã xóa các luật ghi đè tạm ở `theme.css`.
+- Không đổi Java. Khóa i18n mới ở cả 2 file (2279 khóa mỗi file, khớp nhau). `theme.css?v=11`, `theme-admin.css?v=4`.
+- Đã chạy Playwright: khách + User + Admin + Staff ở 1440 / 1100 / 390px, không tràn ngang, không lộ `???`; luồng thêm giỏ → thanh toán COD ra đơn đạt; form báo giá / đặt lịch / vòng quay / form mã giảm giá có đủ ô.
+- Chưa làm: xem mục 0.1.2 CLAUDE.md (dòng "đợt bố cục").
+
+### 19/12/2026 – Giao diện mới: rà khu quản trị và trang khách (Claude)
+- **Phạm vi:** chỉ CSS + 2 dòng `?v=` ở `common/head.jspf`, `admin/_head.jspf` (nay `theme.css?v=3`, `theme-admin.css?v=3`) + mã màu trong `lucky-wheel.js`, `event.css`. Không đổi Java, id, name, URL, `data-*`; không có chuỗi mới nên i18n giữ nguyên.
+- **Đã rà:** 52 trang admin (danh sách, form, xem, in phiếu) ở 1440 / 1100 / 390px bằng tài khoản Admin; 47 trang bằng Staff (403 đúng ở trang chỉ Admin); ~40 trang khách và tài khoản. Kiểm thêm Ctrl+K, nút tạo mới, thông báo, hộp xác nhận, sidebar thu gọn, ô lỗi.
+- **`theme-admin.css`:** màu trạng thái (`--good`, `--warning`, `--critical`...) theo bảng màu mới; ảnh đại diện chữ cái bỏ xanh dương / tím / hồng; thẻ KPI đầu xanh rêu, thẻ cuối hồng đất như thiết kế; ô nhập lỗi (`:root .inp` từng đè mất viền đỏ); nút chọn tệp; liên kết trong bảng; thẻ có bảng rộng dùng `overflow-x: clip` (trang Kho & phiếu nhập hết tràn ngang ở 1100px, 390px).
+- **`theme.css`:** đổi màu tranh SVG bằng luật `svg [fill=...]`, `use[style*=...]`; đăng nhập / đăng ký / 404; nút chọn tệp; khu tài khoản; form tư vấn AI (thiếu khoảng cách vì `review.css` không nạp); ô nhập lỗi bên khách; header trang lỗi ở 1001–1600px; số 403 / 404 đè tiêu đề.
+- **Chưa rà được:** giỏ hàng và thanh toán có hàng (sản phẩm thử đều hết hàng), chi tiết đơn / báo giá / bảo hành phía khách, khung chat AI, trình soạn bài viết, form sửa của các mục chưa có dữ liệu thử (Staff không có id vì thiếu quyền xem).
+- **Bổ sung cùng ngày (đợt 2):** đã rà thêm giỏ hàng, thanh toán, chi tiết đơn, bảo hành, thu cũ, thuê, báo giá, chat AI ở 1440px và ~14 trang khách ở 390px. Chỉ có 1 lỗi: header điện thoại khi đã đăng nhập (tên khách đè logo, chữ *Giỏ* xuống 2 dòng), đã sửa trong `theme.css`, nay `?v=4`. Còn chưa rà: chi tiết báo giá của khách (tài khoản `User` chưa có báo giá), trang đặt yêu cầu bảo hành (cần mở từ đơn đã giao).
+- **Phát hiện ngoài giao diện (chưa sửa, ghi ở CLAUDE.md mục 0.1.2):** `/admin/products/create`, `/admin/posts/create` ra 404 (URL đúng là `/new`); Ctrl+K gõ `don` không ra *Đơn hàng* (tìm không bỏ dấu); trang chi tiết yêu cầu thu cũ hiện ảnh đồ cũ là ô đỏ trơn (dữ liệu thử, không phải ảnh thật); file `quill` có liên kết xanh `#06c` ở hộp chèn liên kết.
+
 ### 15/12/2026 – F6 Danh sách yêu thích + cập nhật CSDL máy Nhật (Claude, phần của Nhật)
 - **Nhánh:** `nhat/f5-f7-hoan-thien`, tạo từ `main` mới nhất (`13e407c`, đã có F8, F9, F10, F12, F13). Mục 0.1.1 số 1 đã ✅.
 - **CSDL:** không đổi cấu trúc (bảng `wishlists` khóa chính `user_id` + `product_id` có sẵn). Máy Nhật đang dùng CSDL bản 08/12 nên tạo lại theo `FurnitureShop.sql` + `SeedData.sql`; CSDL cũ được giữ dưới tên `FurnitureShop_cu_1512`. Gặp bẫy đổi tên CSDL (file vật lý trùng tên, script tạo bảng vào `master`): đã xóa 44 bảng tạo nhầm trong `master`, ghi cách làm đúng ở README mục 2.1 và CLAUDE.md mục 5.3.

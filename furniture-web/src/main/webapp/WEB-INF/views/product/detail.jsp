@@ -16,6 +16,7 @@
 <main class="wrap shop">
     <%@ include file="/WEB-INF/views/common/flash.jspf" %>
     <nav class="pd-crumb small grey" aria-label="<fmt:message key='topbar.breadcrumb'/>">
+        <a class="u" href="${ctx}/"><fmt:message key="common.homeCrumb"/></a> /
         <a class="u" href="${ctx}/products"><fmt:message key="common.products"/></a>
         <c:if test="${not empty product.category.parent}"> / <a class="u" href="${ctx}/products?categoryId=${product.category.parent.id}"><c:out value="${product.category.parent.name}"/></a></c:if>
         / <a class="u" href="${ctx}/products?categoryId=${product.category.id}"><c:out value="${product.category.name}"/></a>
@@ -42,7 +43,7 @@
 
         <%-- ===== Thông tin, biến thể ===== --%>
         <div class="pd-info">
-            <c:if test="${not empty product.brand}"><div class="small grey"><c:out value="${product.brand.name}"/></div></c:if>
+            <c:if test="${not empty product.brand}"><div class="hn-kick"><c:out value="${product.brand.name}"/></div></c:if>
             <h1><c:out value="${product.name}"/></h1>
             <c:if test="${rating.count > 0}">
                 <p class="rv-line"><c:set var="starsValue" value="${fn:substringBefore(rating.average += '.', '.')}"/><%@ include file="/WEB-INF/views/common/_stars.jspf" %>
@@ -86,6 +87,13 @@
                 <c:set var="favId" value="${product.id}"/><c:set var="favBig" value="${true}"/>
                 <%@ include file="/WEB-INF/views/product/_fav.jspf" %>
                 <a class="btn btn-line" href="${ctx}/appointments/new"><fmt:message key="shop.bookVisit"/></a>
+            </div>
+
+            <div class="pd-usp">
+                <div><b><fmt:message key="home.usp.delivery"/></b><span><fmt:message key="home.usp.deliveryDesc"/></span></div>
+                <div><b><fmt:message key="home.usp.warranty"/></b><span><fmt:message key="home.usp.warrantyDesc"/></span></div>
+                <div><b><fmt:message key="tradein.nav"/></b><span><fmt:message key="home2.svcTradeInD"/></span></div>
+                <div><b><fmt:message key="home.usp.returns"/></b><span><fmt:message key="home.usp.returnsDesc"/></span></div>
             </div>
 
             <c:if test="${not empty rentals}">

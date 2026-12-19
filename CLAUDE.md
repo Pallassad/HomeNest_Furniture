@@ -127,7 +127,7 @@ Xong mỗi dòng thì đánh dấu ✅ ở bảng tiến độ mục 1 và ghi n
 | Việc | Loại | Ghi chú |
 | --- | --- | --- |
 | Vòng quay phát mã cá nhân | Cải tiến (sự kiện) | Mục 5.1 số 2. Dùng lại `issuePersonal` làm ở mục 0.1.1 số 8 |
-| Dashboard số liệu thật (doanh thu, đơn theo trạng thái, bán chạy) | Thống kê UC30 | Đặc tả ghi không tính là chức năng riêng. Hiện chỉ có thống kê người dùng. Khóa `dash.reviewsAwaitingApproval` là chữ mẫu, đổi thành "Đánh giá mới 7 ngày" khi làm |
+| Dashboard: còn thiếu doanh thu theo không gian, số yêu cầu bảo hành quá hạn, thống kê kho cũ | Thống kê UC30 | 19/12 đã làm Tổng quan thật: doanh thu / đơn / khách mới / phiên AI (7 ngày, 30 ngày, 12 tháng, so kỳ trước), đơn theo trạng thái, việc cần xử lý, sắp hết hàng, xuất CSV (`DashboardService`, `/admin/dashboard/export`). Doanh thu = đơn đã giao theo ngày đặt |
 | Sửa câu "đặt hàng không cần tài khoản" ở trang đăng nhập | Câu chữ | Nhóm chốt trước (mục 5.1) |
 | Đổi tên 1 biến thể sofa Milano *Kem · Da PU* bị trùng | Dữ liệu mẫu | Sửa ở trang quản trị Sản phẩm |
 | Nhãn "Quá hạn" cho lịch hẹn PENDING đã qua giờ; email cho khách vãng lai | Cải tiến F11 | Mục 5 |
@@ -167,6 +167,10 @@ Xong mỗi dòng thì đánh dấu ✅ ở bảng tiến độ mục 1 và ghi n
 | Khối *Thu cũ đổi mới* trên trang chủ | Cải tiến F13 | Chưa làm |
 | Thống kê kho cũ (tổng giá vốn, tổng thu thanh lý) ở Dashboard | Thống kê UC30 | Gộp vào việc dashboard số liệu thật |
 | Ảnh đồ cũ của yêu cầu bị hủy / từ chối vẫn nằm trên đĩa | Dọn dữ liệu | Dọn chung với *Dọn ảnh mồ côi* |
+| Giao diện mới: tên file CSS có `?v=2` đặt tay ở `common/head.jspf`, `admin/_head.jspf` | Giao diện (19/12) | Mỗi lần sửa CSS phải tăng số, nếu không trình duyệt giữ bản cũ. Có thể đổi sang số theo thời gian build |
+| Giao diện mới: màu trong `home.css` / `admin.css` / `shop.css`... vẫn là mã màu cũ ghi cứng, `theme*.css` chỉ ghi đè | Giao diện (19/12) | Làm sau cùng: dồn về biến `--ink`, `--pine`... rồi bỏ tiền tố `:root` |
+| Giao diện mới (19/12, đợt bố cục): đã đổi bố cục header / footer, trang chủ, sản phẩm, chi tiết, giỏ, thanh toán, khu tài khoản, đăng nhập / đăng ký. **Chưa đổi bố cục theo mẫu:** hồ sơ `/account` (mẫu: thẻ hồ sơ trái + thẻ nội dung phải), lịch hẹn, tư vấn AI, bài viết, vòng quay, thu cũ, báo giá, bảo hành, phòng 3D, và toàn bộ khu quản trị (mới chỉ có màu / bảng của `theme-admin.css`; mẫu admin có thêm biểu đồ, ngăn chi tiết bên phải ở Đơn hàng) | Giao diện (19/12) | Làm tiếp từng trang, so với `project/*.dc.html` của bản thiết kế. Không làm trang Combo (đã bỏ) |
+| Giao diện mới: chưa rà các trang cần dữ liệu riêng (giỏ có hàng, thanh toán, chi tiết đơn / báo giá / bảo hành, chat AI, soạn bài viết) và trang khách ở màn hình điện thoại | Giao diện (19/12) | Rà bằng tay sau khi có dữ liệu thử |
 
 **Làm bất cứ lúc nào (không tính là việc phụ):** chạy thử banner trên GlassFish (bài viết đã chạy 10/12); đổi mật khẩu `sa` (mật khẩu cũ còn trong lịch sử Git); trước khi nộp đổi `UNLIMITED_SPINS` về `false`.
 

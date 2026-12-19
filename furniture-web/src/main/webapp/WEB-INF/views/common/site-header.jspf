@@ -25,14 +25,20 @@
                     <a href="${ctx}/products"><fmt:message key="header.spacesAll"/></a>
                 </div>
             </div>
-            <a href="${ctx}/posts"><fmt:message key="common.inspiration"/></a>
             <a href="${ctx}/account/advisor/new"><fmt:message key="ai.nav"/></a>
-            <a href="${ctx}/trade-in"><fmt:message key="tradein.nav"/></a>
-            <a href="${ctx}/quotes/new"><fmt:message key="header.business"/></a>
-            <a href="${ctx}/showrooms"><fmt:message key="showroom.nav"/></a>
-            <a href="${ctx}/rentals"><fmt:message key="rental.nav"/></a>
             <a href="${ctx}/room-planner"><fmt:message key="planner.nav"/></a>
-            <a href="${ctx}/events"><fmt:message key="event.nav"/></a>
+            <div class="dd" data-dd>
+                <button type="button" aria-haspopup="true" aria-expanded="false" data-dd-toggle><fmt:message key="header.services"/> &#9662;</button>
+                <div class="dd-menu dd-left">
+                    <a href="${ctx}/trade-in"><fmt:message key="tradein.nav"/></a>
+                    <a href="${ctx}/quotes/new"><fmt:message key="header.business"/></a>
+                    <a href="${ctx}/showrooms"><fmt:message key="showroom.nav"/></a>
+                    <a href="${ctx}/appointments/new"><fmt:message key="appt.nav.book"/></a>
+                    <a href="${ctx}/rentals"><fmt:message key="rental.nav"/></a>
+                    <a href="${ctx}/events"><fmt:message key="event.nav"/></a>
+                </div>
+            </div>
+            <a href="${ctx}/posts"><fmt:message key="common.inspiration"/></a>
         </nav>
         <button class="menu-btn" type="button" aria-controls="mobileNav" aria-expanded="false" data-nav-toggle><fmt:message key="header.menu"/></button>
 
@@ -40,10 +46,10 @@
 
         <div class="tools">
             <%@ include file="/WEB-INF/views/common/lang-switch.jspf" %>
-            <a href="${ctx}/products#q" class="hide-m"><fmt:message key="header.search"/></a>
+            <a href="${ctx}/products#q" class="hide-m ico-link" aria-label="<fmt:message key='header.search'/>" title="<fmt:message key='header.search'/>"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
             <c:choose>
                 <c:when test="${empty sessionScope.currentUser}">
-                    <a href="${ctx}/login" class="hide-m"><fmt:message key="common.signIn"/></a>
+                    <a href="${ctx}/login" class="hide-m pill-ink"><fmt:message key="common.signIn"/></a>
                 </c:when>
                 <c:otherwise>
                     <div class="dd" data-dd>
@@ -76,7 +82,7 @@
                 </c:otherwise>
             </c:choose>
             <%-- @nhat: giỏ hàng (F6); cartCount do CartCountFilter / CartServlet ghi --%>
-            <a href="${ctx}/cart"><c:choose><c:when test="${empty sessionScope.cartCount}"><fmt:message key="header.cart"/></c:when><c:otherwise><fmt:message key="header.cartN"><fmt:param value="${sessionScope.cartCount}"/></fmt:message></c:otherwise></c:choose></a>
+            <a href="${ctx}/cart" class="ico-link cart-link" aria-label="<c:choose><c:when test='${empty sessionScope.cartCount}'><fmt:message key='header.cart'/></c:when><c:otherwise><fmt:message key='header.cartN'><fmt:param value='${sessionScope.cartCount}'/></fmt:message></c:otherwise></c:choose>"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11H6.2L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><c:if test="${not empty sessionScope.cartCount and sessionScope.cartCount > 0}"><b class="cart-n">${sessionScope.cartCount}</b></c:if></a>
         </div>
     </div>
 
