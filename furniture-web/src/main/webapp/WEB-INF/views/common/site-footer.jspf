@@ -13,20 +13,20 @@
             <div>
                 <h4><fmt:message key="footer.shop"/></h4>
                 <ul>
-                    <li><button type="button" class="js-coming-soon" data-feature="Sofa">Sofa</button></li>
-                    <li><button type="button" class="js-coming-soon" data-feature="<fmt:message key='footer.chairs'/>"><fmt:message key="footer.chairsLoungeChairs"/></button></li>
-                    <li><button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.tables'/>"><fmt:message key="common.tables"/></button></li>
-                    <li><button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.lighting'/>"><fmt:message key="common.lighting"/></button></li>
-                    <li><button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.accessories'/>"><fmt:message key="common.accessories"/></button></li>
+                    <li><a href="${ctx}/products?q=Sofa">Sofa</a></li>
+                    <li><a href="${ctx}/products?q=Gh%E1%BA%BF"><fmt:message key="footer.chairsLoungeChairs"/></a></li>
+                    <li><a href="${ctx}/products?q=B%C3%A0n"><fmt:message key="common.tables"/></a></li>
+                    <li><a href="${ctx}/products?q=%C4%90%C3%A8n"><fmt:message key="common.lighting"/></a></li>
+                    <li><a href="${ctx}/products?q=K%E1%BB%87"><fmt:message key="common.accessories"/></a></li>
                 </ul>
             </div>
             <div>
                 <h4><fmt:message key="footer.support"/></h4>
                 <ul>
-                    <li><button type="button" class="js-coming-soon" data-feature="<fmt:message key='footer.deliveryAssembly'/>"><fmt:message key="footer.deliveryAssembly"/></button></li>
-                    <li><button type="button" class="js-coming-soon" data-feature="<fmt:message key='footer.returns'/>"><fmt:message key="footer.returns"/></button></li>
-                    <li><button type="button" class="js-coming-soon" data-feature="<fmt:message key='footer.warranty'/>"><fmt:message key="footer.warranty"/></button></li>
-                    <li><button type="button" class="js-coming-soon" data-feature="<fmt:message key='footer.contact'/>"><fmt:message key="footer.contact"/></button></li>
+                    <li><a href="${ctx}/account/warranty/new"><fmt:message key="footer.deliveryAssembly"/></a></li>
+                    <li><a href="${ctx}/account/orders"><fmt:message key="footer.returns"/></a></li>
+                    <li><a href="${ctx}/account/warranty"><fmt:message key="footer.warranty"/></a></li>
+                    <li><a href="${ctx}/showrooms"><fmt:message key="footer.contact"/></a></li>
                 </ul>
             </div>
             <div>
@@ -39,7 +39,6 @@
                 </ul>
             </div>
         </div>
-        <div class="big-logo" aria-hidden="true">Homenest<span></span></div>
         <div class="legal"><span><fmt:message key="footer.copyright"/></span><span><fmt:message key="footer.privacyPolicyTerms"/></span></div>
     </div>
 </footer>

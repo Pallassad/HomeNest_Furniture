@@ -35,10 +35,10 @@
                 <a href="${ctx}/" class="btn btn-ink"><fmt:message key="error.backHome"/></a>
             </div>
         </main>
-        <div class="error-art" style="background:#2f5a4b" aria-hidden="true">
+        <div class="error-art" style="background:#2f3b32" aria-hidden="true">
             <svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
-                <rect width="600" height="600" fill="#2f5a4b"/><rect y="440" width="600" height="160" fill="#000" opacity=".08"/>
-                <use href="#floorlamp" x="170" y="140" width="260" height="360" style="--c1:#f1cfc4"/>
+                <rect width="600" height="600" fill="#2f3b32"/><rect y="440" width="600" height="160" fill="#000" opacity=".08"/>
+                <use href="#floorlamp" x="170" y="140" width="260" height="360" style="--c1:#ebd3c5"/>
             </svg>
         </div>
     </div>

@@ -13,6 +13,7 @@
 
 <main class="wrap cart-page">
     <h1><fmt:message key="cart.heading"/></h1>
+    <c:set var="stepOn" value="1"/><%@ include file="/WEB-INF/views/shop/_steps.jspf" %>
     <%@ include file="/WEB-INF/views/common/flash.jspf" %>
 
     <c:choose>
