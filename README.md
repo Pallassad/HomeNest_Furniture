@@ -53,6 +53,52 @@ Giảng viên hướng dẫn: Lê Thị Minh Loan.
 
 Vai trò: `CUSTOMER`, `STAFF`, `ADMIN` (Admin có mọi quyền của Staff). Khách chưa
 đăng nhập vẫn xem hàng, gửi yêu cầu báo giá và đặt lịch showroom được.
+Staff chỉ dùng được các chức năng quản trị Admin đã cấp (xem
+[Phân quyền chức năng](#phân-quyền-chức-năng-cho-staff)).
+
+### Phân quyền chức năng cho Staff
+
+Admin vào **Người dùng → Thêm / Sửa**, chọn vai trò *Nhân viên* rồi tick các
+chức năng ở khối **Chức năng được phép dùng** (có nút Chọn tất cả / Bỏ chọn tất
+cả, đổi vai trò thì khối tự ẩn / hiện). Mỗi mục trên sidebar quản trị là một
+mã quyền (enum `Permission`, 23 mã theo 5 nhóm của sidebar; 3 mục Thu cũ dùng
+chung `TRADE_IN`). Chỉ có 1 mức: được dùng hoặc không.
+
+- `ADMIN` luôn toàn quyền, không lưu dòng quyền nào. `CUSTOMER` không vào khu
+  quản trị. Chỉ `STAFF` có dòng trong bảng `user_permissions`, ít nhất 1 chức năng.
+- 4 chức năng chỉ dành cho Admin, không cấp được cho Staff: `USERS`,
+  `SHOWROOMS`, `BANNERS`, `EVENTS` (Staff có `USERS` sẽ tự nâng mình lên Admin
+  được). Staff cấp được 19 chức năng còn lại; danh sách người dùng hiện
+  `x/19`, Admin hiện *Toàn quyền*.
+- Chặn ở server: `AuthFilter` tra bảng `AdminPermissions` (đường dẫn
+  `/admin/**` → mã quyền); thiếu quyền trả trang 403. Đường dẫn chưa khai báo
+  thì Staff bị chặn. Staff không có quyền Tổng quan vào `/admin` được chuyển
+  tới chức năng đầu tiên được dùng.
+- Sidebar, menu Tạo nhanh, ô Ctrl+K và các thẻ / liên kết trên Dashboard chỉ
+  hiện mục được dùng (JSP đọc `currentUser.can['MÃ']`).
+- Quyền nạp vào session khi đăng nhập. Admin sửa / khóa / xóa tài khoản thì
+  `PermissionStamps` đánh dấu, request kế tiếp của người đó tự nạp lại quyền
+  (tài khoản bị khóa / xóa thì bị đăng xuất), không cần đăng nhập lại.
+
+File thêm: `entity/Permission.java`, `web/filter/AdminPermissions.java`,
+`web/util/PermissionStamps.java`.
+File sửa: `User`, `SessionUser`, `UserForm`, `UserService(Local)`,
+`AuthFilter`, `AdminUserServlet`, `admin/_sidebar.jspf`, `admin/_scripts.jspf`,
+`admin/dashboard.jsp`, `admin/users/form.jsp`, `admin/users/list.jsp`,
+`admin.js` (mục 9), `admin.css`, `messages_vi/en.properties`,
+`FurnitureShop.sql`, `SeedData.sql`.
+
+**Thêm module mới vào bảng quyền** (VD `/admin/combos`):
+
+1. `Permission.java`: thêm hằng `COMBOS(Group.CATALOG, "khóa.tên.mục", true)`
+   đúng nhóm sidebar (`false` nếu chỉ Admin dùng, hoặc module chưa làm xong:
+   mã vẫn khai báo nhưng không hiện trên form).
+2. `AdminPermissions.java`: thêm `PATHS.put("/admin/combos", Permission.COMBOS);`.
+3. Thêm `'COMBOS'` vào CHECK `ck_up_permission` trong `FurnitureShop.sql`
+   (và vào danh sách quyền cấp sẵn cho Staff mẫu trong `SeedData.sql` nếu
+   Staff được dùng), rồi tạo lại CSDL bằng 2 file này.
+4. `_sidebar.jspf`: bọc mục mới bằng `<c:if test="${sbCan['COMBOS']}">`.
+5. Staff cũ chưa có quyền mới: Admin tick thêm trên form Sửa người dùng.
 
 ## Cấu trúc project
 
@@ -60,8 +106,8 @@ Vai trò: `CUSTOMER`, `STAFF`, `ADMIN` (Admin có mọi quyền của Staff). Kh
 HomeNest_Furniture/
 ├── pom.xml                      POM cha: phiên bản dùng chung, 3 module
 ├── database/
-│   ├── FurnitureShop.sql        Tạo CSDL FurnitureShop (44 bảng, chưa có dữ liệu)
-│   └── SeedData.sql             Dữ liệu mẫu + 3 tài khoản mẫu
+│   ├── FurnitureShop.sql        Tạo CSDL FurnitureShop (45 bảng, chưa có dữ liệu)
+│   └── SeedData.sql             Dữ liệu mẫu + 3 tài khoản mẫu (Staff có sẵn mọi quyền cấp được)
 ├── furniture-ejb/               Module EJB (jar)
 │   └── src/main/
 │       ├── java/com/furniture/
@@ -100,10 +146,12 @@ Thứ tự filter: `LocaleFilter` → `CsrfFilter` → `AuthFilter`.
 ### 1. CSDL (SQL Server)
 
 1. Mở SSMS, chạy lần lượt:
-   1. `database/FurnitureShop.sql`: tạo CSDL `FurnitureShop` với 44 bảng.
+   1. `database/FurnitureShop.sql`: tạo CSDL `FurnitureShop` với 45 bảng.
       Nếu CSDL này đã có, script báo lỗi và dừng, không xóa dữ liệu cũ.
       Muốn làm lại từ đầu thì tự xóa CSDL cũ trong SSMS rồi chạy lại.
    2. `database/SeedData.sql`: dữ liệu mẫu. Chỉ chạy 1 lần trên CSDL vừa tạo.
+   CSDL đã tạo **trước 20/12/2026** (chưa có bảng `user_permissions`): xóa
+   CSDL cũ trong SSMS rồi chạy lại 2 file trên (dữ liệu tự nhập thêm sẽ mất).
 2. Bật đăng nhập SQL: chuột phải server → **Properties → Security →
    SQL Server and Windows Authentication mode**, đặt mật khẩu và bật tài khoản
    `sa`, rồi khởi động lại dịch vụ SQL Server.
@@ -218,10 +266,12 @@ tự dịch.
 | Lỗi | Cách xử lý |
 | --- | --- |
 | GlassFish không kết nối được CSDL | Kiểm TCP/IP bật, cổng 1433, chế độ đăng nhập SQL, driver JDBC đã chép vào `domain1/lib` |
-| Tạo 44 bảng vào `master` | Đã đổi tên CSDL cũ nhưng file `.mdf` vẫn tên cũ; xóa hẳn CSDL cũ rồi chạy lại `FurnitureShop.sql` |
+| Tạo 45 bảng vào `master` | Đã đổi tên CSDL cũ nhưng file `.mdf` vẫn tên cũ; xóa hẳn CSDL cũ rồi chạy lại `FurnitureShop.sql` |
 | Clean and Build báo file `.jar` bị khóa | GlassFish đang chạy: chỉ Build, hoặc tắt GlassFish rồi Clean |
 | `PKIX path building failed` khi gọi AI | `AiClient` đã tin cả kho chứng chỉ Windows; kiểm proxy / antivirus chèn chứng chỉ |
 | Sau khi Run phải đăng nhập lại | Bình thường: deploy lại làm mất session cũ |
+| Staff vào trang quản trị báo 403 *chưa được cấp chức năng* | Admin vào Người dùng → Sửa, tick chức năng cho Staff đó. CSDL tạo trước 20/12 thì tạo lại bằng `FurnitureShop.sql` + `SeedData.sql` |
+| Lỗi `Invalid object name 'user_permissions'` | CSDL tạo trước 20/12: xóa CSDL cũ, chạy lại `FurnitureShop.sql` + `SeedData.sql` |
 
 ## Trước khi nộp bài / demo
 

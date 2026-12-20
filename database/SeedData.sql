@@ -15,6 +15,18 @@ INSERT [dbo].[users] ([id], [username], [email], [password_hash], [full_name], [
 INSERT [dbo].[users] ([id], [username], [email], [password_hash], [full_name], [phone], [role], [status], [last_login_at], [created_at], [updated_at]) VALUES (2, N'User', N'user@furniture.local', N'$2a$10$8fHFU6mNDN9nJnrxEHR0G.KmIuLVg0D7ycD8qdPLL6txv8XJSms36', N'Nguyễn Văn An', N'0900000002', N'CUSTOMER', N'ACTIVE', NULL, CAST(N'2026-11-02T16:06:06.7608251' AS DateTime2), CAST(N'2026-12-10T15:29:16.4252793' AS DateTime2))
 INSERT [dbo].[users] ([id], [username], [email], [password_hash], [full_name], [phone], [role], [status], [last_login_at], [created_at], [updated_at]) VALUES (8, N'Staff', N'staff@furniture.local', N'$2a$10$7uD0kv0SeoJWK9dY/cLsduESssvGTGcML3LU1lQ7cEr3c8Q6Y0hPy', N'Nhân viên mẫu', N'0900000003', N'STAFF', N'ACTIVE', NULL, CAST(N'2026-12-04T12:07:07.1839960' AS DateTime2), CAST(N'2026-12-10T15:29:29.1297871' AS DateTime2))
 SET IDENTITY_INSERT [dbo].[users] OFF;
+-- @huy 20/12: Staff mau duoc cap TOAN BO chuc nang cap duoc cho STAFF
+-- (Nguoi dung, Showroom, Banner, Su kien chi danh cho ADMIN).
+INSERT [dbo].[user_permissions] ([user_id], [permission])
+SELECT u.[id], p.[code]
+FROM [dbo].[users] u
+CROSS JOIN (VALUES
+    ('DASHBOARD'), ('COUPONS'), ('ORDERS'), ('PAYMENTS'), ('SHIPPING'),
+    ('RENTALS'), ('PRODUCTS'), ('CATEGORIES'), ('BRANDS'), ('SPACES'),
+    ('SUPPLIERS'), ('STOCK_RECEIPTS'), ('AI_SESSIONS'), ('QUOTES'), ('APPOINTMENTS'),
+    ('WARRANTY'), ('TRADE_IN'), ('POSTS'), ('REVIEWS')
+) AS p([code])
+WHERE u.[role] = 'STAFF';
 
 SET IDENTITY_INSERT [dbo].[brands] ON;
 INSERT [dbo].[brands] ([id], [name], [logo_url], [description], [created_at], [updated_at]) VALUES (16, N'Gốm Mộc Hội An', NULL, N'Đồ gốm và gỗ thủ công từ Hội An.', CAST(N'2026-12-04T12:30:58.6689676' AS DateTime2), CAST(N'2026-12-04T12:30:58.6689676' AS DateTime2))

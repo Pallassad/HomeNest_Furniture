@@ -62,7 +62,7 @@ Nhóm **2 và 3 là trục của hệ thống**: `product_variants` và `orders`
 
 ```
 furniture-shop/
-├─ database/FurnitureShop.sql          # script tạo toàn bộ CSDL (44 bảng) + 2 tài khoản mẫu
+├─ database/FurnitureShop.sql          # script tạo toàn bộ CSDL (45 bảng) + 2 tài khoản mẫu
 ├─ furniture-ejb/src/main/java/com/furniture/
 │  ├─ entity/      # 1 entity / bảng (+ khóa kép ComboItemPK, WishlistPK, enum Role, UserStatus)
 │  ├─ session/     # XxxFacade + XxxFacadeLocal (CRUD sinh từ NetBeans, kế thừa AbstractFacade)
@@ -90,7 +90,7 @@ Thứ tự filter: `LocaleFilter` → `CsrfFilter` → `AuthFilter`.
 
 | Chức năng | Trạng thái |
 | --- | --- |
-| CSDL 44 bảng (`database/FurnitureShop.sql`) + dữ liệu mẫu, 3 tài khoản mẫu (`database/SeedData.sql`) | ✅ |
+| CSDL 45 bảng (`database/FurnitureShop.sql`) + dữ liệu mẫu, 3 tài khoản mẫu (`database/SeedData.sql`) | ✅ |
 | Entity + Facade cho toàn bộ bảng; đa ngôn ngữ VI / EN | ✅ |
 | **F1** Đăng nhập / đăng ký, quản lý người dùng, trang cá nhân (hồ sơ, đổi mật khẩu, sổ địa chỉ + bản đồ), quên mật khẩu qua email | ✅ |
 | **F2** Sản phẩm (biến thể, ảnh, không gian), danh mục 2 cấp, thương hiệu, không gian; trang khách `/products`, `/products/{slug}` | ✅ |
@@ -333,18 +333,18 @@ Quy ước chung:
 
 ---
 
-## 7. CSDL – 44 bảng theo nhóm
+## 7. CSDL – 45 bảng theo nhóm
 
 Chi tiết từng cột và ràng buộc: `database/FurnitureShop.sql` (hoặc Form 06 trong hồ sơ).
 
 | Nhóm | Bảng |
 | --- | --- |
-| 1 | `users`, `addresses`, `password_reset_tokens`, `ai_sessions`, `ai_messages`, `showrooms`, `appointments`, `trade_in_types`, `trade_in_requests`, `used_items` (F13) |
+| 1 | `users`, `user_permissions`, `addresses`, `password_reset_tokens`, `ai_sessions`, `ai_messages`, `showrooms`, `appointments`, `trade_in_types`, `trade_in_requests`, `used_items` (F13) |
 | 2 | `categories`, `spaces`, `brands`, `suppliers`, `products`, `product_spaces`, `product_variants`, `product_images`, `combos`, `combo_items`, `stock_receipts`, `stock_receipt_items` |
 | 3 | `cart_items`, `wishlists`, `coupons`, `coupon_usages`, `orders`, `order_items`, `payments`, `shipping_zones`, `shipping_zone_provinces` |
 | 4 | `quote_requests`, `quote_items`, `posts`, `post_products`, `banners`, `reviews`, `warranty_claims` |
 
-F13 (12/12/2026) thêm 3 bảng Nhóm 1 ở trên; bảng `coupons` (Nhóm 3) có thêm cột `source` (`MANUAL` / `TRADE_IN` / `EVENT`). Các thay đổi CSDL của F12, F9, F13 nằm trong PR CSDL `huy/db-f12-f9-f13`.
+20/12/2026 thêm bảng `user_permissions` (phân quyền chức năng quản trị cho Staff, khóa chính kép `user_id` + `permission`; CSDL tạo trước ngày này phải tạo lại bằng `FurnitureShop.sql` + `SeedData.sql`). F13 (12/12/2026) thêm 3 bảng Nhóm 1 ở trên; bảng `coupons` (Nhóm 3) có thêm cột `source` (`MANUAL` / `TRADE_IN` / `EVENT`). Các thay đổi CSDL của F12, F9, F13 nằm trong PR CSDL `huy/db-f12-f9-f13`.
 
 Quy ước chung của bảng:
 - Khóa chính `id BIGINT IDENTITY`.

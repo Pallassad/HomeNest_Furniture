@@ -1,5 +1,8 @@
 ﻿-- =============================================================
--- HomeNest - FurnitureShop: CAU TRUC CSDL (44 bang, khong du lieu)
+-- HomeNest - FurnitureShop: CAU TRUC CSDL (45 bang, khong du lieu)
+-- 20/12/2026 (@huy): them bang user_permissions (phan quyen chuc nang
+--   khu quan tri cho STAFF). CSDL da tao truoc ngay nay: xoa CSDL cu
+--   roi chay lai FurnitureShop.sql + SeedData.sql.
 -- Chay 1 lan tren SQL Server (SSMS: mo file -> Execute).
 -- Sau do chay database/SeedData.sql de co du lieu mau.
 -- Script KHONG tu xoa CSDL cu: neu FurnitureShop da ton tai thi dung lai.
@@ -1052,6 +1055,23 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
+/****** Object:  Table [dbo].[user_permissions] ******/
+-- @huy 20/12: chuc nang khu quan tri cua tung tai khoan STAFF.
+-- ADMIN luon toan quyen va CUSTOMER khong vao quan tri: khong luu dong nao.
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[user_permissions](
+	[user_id] [bigint] NOT NULL,
+	[permission] [varchar](40) NOT NULL,
+ CONSTRAINT [pk_user_permissions] PRIMARY KEY CLUSTERED 
+(
+	[user_id] ASC,
+	[permission] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
 /****** Object:  Table [dbo].[users]    Script Date: 10/12/2026 5:02:16 CH ******/
 SET ANSI_NULLS ON
 GO
@@ -1973,6 +1993,12 @@ REFERENCES [dbo].[trade_in_requests] ([id])
 GO
 ALTER TABLE [dbo].[used_items] CHECK CONSTRAINT [fk_ui_request]
 GO
+ALTER TABLE [dbo].[user_permissions]  WITH CHECK ADD  CONSTRAINT [fk_up_user] FOREIGN KEY([user_id])
+REFERENCES [dbo].[users] ([id])
+ON DELETE CASCADE
+GO
+ALTER TABLE [dbo].[user_permissions] CHECK CONSTRAINT [fk_up_user]
+GO
 ALTER TABLE [dbo].[ai_messages]  WITH CHECK ADD  CONSTRAINT [ck_aim_json] CHECK  (([suggested_products] IS NULL OR isjson([suggested_products])=(1)))
 GO
 ALTER TABLE [dbo].[ai_messages] CHECK CONSTRAINT [ck_aim_json]
@@ -2464,6 +2490,11 @@ GO
 ALTER TABLE [dbo].[used_items]  WITH CHECK ADD  CONSTRAINT [ck_ui_disposal] CHECK  ((([disposal_price] IS NULL OR [disposal_price]>=(0)) AND ([status]<>'LIQUIDATED' OR [disposal_price] IS NOT NULL)))
 GO
 ALTER TABLE [dbo].[used_items] CHECK CONSTRAINT [ck_ui_disposal]
+GO
+-- @huy 20/12: ma chuc nang, khop enum com.furniture.entity.Permission
+ALTER TABLE [dbo].[user_permissions]  WITH CHECK ADD  CONSTRAINT [ck_up_permission] CHECK  (([permission] IN ('DASHBOARD','COUPONS','EVENTS','ORDERS','PAYMENTS','SHIPPING','RENTALS','PRODUCTS','CATEGORIES','BRANDS','SPACES','SUPPLIERS','STOCK_RECEIPTS','USERS','AI_SESSIONS','QUOTES','SHOWROOMS','APPOINTMENTS','WARRANTY','TRADE_IN','POSTS','BANNERS','REVIEWS')))
+GO
+ALTER TABLE [dbo].[user_permissions] CHECK CONSTRAINT [ck_up_permission]
 GO
 SET NOEXEC OFF;
 GO
