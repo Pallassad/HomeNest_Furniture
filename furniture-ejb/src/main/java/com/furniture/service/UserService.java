@@ -19,6 +19,7 @@ import com.furniture.dto.PasswordResetTicket;
 import com.furniture.dto.SessionUser;
 import com.furniture.dto.UserForm;
 import com.furniture.entity.PasswordResetToken;
+import com.furniture.entity.Permission;
 import com.furniture.entity.Role;
 import com.furniture.entity.User;
 import com.furniture.entity.UserStatus;
@@ -34,10 +35,14 @@ import jakarta.persistence.PersistenceException;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import static com.furniture.util.TextUtil.isBlank;
@@ -217,6 +222,9 @@ public class UserService implements UserServiceLocal {
 		if (form.getStatus() == null) {
 			errors.put("status", "error.status.required");
 		}
+		Set<Permission> perms = permissionsFor(form.getRole(),
+				form.getPermissions());
+		validatePermissions(form.getRole(), perms, errors);
 		if (!errors.containsKey("email") && emailTaken(form.getEmail(), id)) {
 			errors.put("email", "error.email.usedByOther");
 		}
@@ -231,6 +239,14 @@ public class UserService implements UserServiceLocal {
 		if (isSelf && form.getStatus() == UserStatus.LOCKED) {
 			throw new BusinessException("error.self.lock");
 		}
+		// Không tự gỡ quyền quản lý người dùng của chính mình (ADMIN
+		// luôn toàn quyền; chặn thêm phòng khi sau này USERS cấp được
+		// cho STAFF)
+		if (isSelf && user.getRole() == Role.STAFF
+				&& user.getPermissions().contains(Permission.USERS)
+				&& !perms.contains(Permission.USERS)) {
+			throw new BusinessException("error.self.removeUsersPermission");
+		}
 		boolean losesAdmin = isActiveAdmin(user)
 				&& (form.getRole() != Role.ADMIN
 						|| form.getStatus() != UserStatus.ACTIVE);
@@ -243,6 +259,8 @@ public class UserService implements UserServiceLocal {
 		user.setPhone(form.getPhone());
 		user.setRole(form.getRole());
 		user.setStatus(form.getStatus());
+		user.getPermissions().clear();
+		user.getPermissions().addAll(perms);
 		if (changePassword) {
 			user.setPasswordHash(PasswordUtil.hash(form.getPassword()));
 		}
@@ -553,7 +571,116 @@ public class UserService implements UserServiceLocal {
 		t.setUsed(true);
 	}
 
+	// ============ PHÂN QUYỀN CHỨC NĂNG (khu quản trị) ============
+
+	/**
+	 * Chức năng quản trị của 1 tài khoản: ADMIN có tất cả, CUSTOMER
+	 * không có, STAFF theo bảng user_permissions.
+	 * @author Pham Nhut Gia Huy
+	 * @param userId mã người dùng
+	 * @return tập chức năng (rỗng nếu không có người dùng)
+	 */
+	@Override
+	public Set<Permission> listPermissions(Long userId) {
+		User user = findById(userId);
+		if (user == null) {
+			return EnumSet.noneOf(Permission.class);
+		}
+		if (user.getRole() == Role.ADMIN) {
+			return EnumSet.allOf(Permission.class);
+		}
+		if (user.getRole() != Role.STAFF) {
+			return EnumSet.noneOf(Permission.class);
+		}
+		return Permission.onlyGrantable(user.getPermissions());
+	}
+
+	/**
+	 * Tài khoản có được dùng chức năng này không.
+	 * @author Pham Nhut Gia Huy
+	 * @param userId mã người dùng
+	 * @param permission chức năng cần kiểm tra
+	 * @return true nếu được dùng
+	 */
+	@Override
+	public boolean hasPermission(Long userId, Permission permission) {
+		return permission != null
+				&& listPermissions(userId).contains(permission);
+	}
+
+	/**
+	 * Đếm số chức năng đã cấp của nhiều tài khoản (cột "x/20" ở danh
+	 * sách người dùng), 1 câu truy vấn cho cả trang.
+	 * @author Pham Nhut Gia Huy
+	 * @param userIds các mã người dùng trên trang
+	 * @return map id -> số chức năng (id không có dòng thì không có
+	 *   trong map)
+	 */
+	@Override
+	public Map<Long, Long> countPermissions(Collection<Long> userIds) {
+		Map<Long, Long> result = new HashMap<>();
+		if (userIds == null || userIds.isEmpty()) {
+			return result;
+		}
+		List<Object[]> rows = em.createQuery("SELECT u.id, COUNT(p) "
+				+ "FROM User u JOIN u.permissions p WHERE u.id IN :ids "
+				+ "GROUP BY u.id", Object[].class)
+				.setParameter("ids", userIds)
+				.getResultList();
+		for (Object[] r : rows) {
+			result.put((Long) r[0], ((Number) r[1]).longValue());
+		}
+		return result;
+	}
+
+	/**
+	 * Nạp lại thông tin phiên (vai trò, quyền) sau khi Admin sửa tài
+	 * khoản, để quyền mới có hiệu lực ngay request kế tiếp.
+	 * @author Pham Nhut Gia Huy
+	 * @param userId mã người dùng đang đăng nhập
+	 * @return thông tin phiên mới, hoặc null nếu tài khoản đã bị xóa
+	 *   hoặc bị khóa
+	 */
+	@Override
+	public SessionUser refreshSession(Long userId) {
+		User user = findById(userId);
+		if (user == null || user.isLocked()) {
+			return null;
+		}
+		return new SessionUser(user);
+	}
+
 	// ===================== HÀM NỘI BỘ =====================
+
+	/**
+	 * Quyền sẽ lưu theo vai trò: chỉ STAFF có quyền riêng, và chỉ giữ
+	 * mã cấp được cho STAFF. ADMIN và CUSTOMER -> tập rỗng.
+	 * @author Pham Nhut Gia Huy
+	 * @param role vai trò trên form
+	 * @param requested các chức năng đã tick
+	 * @return tập chức năng sẽ lưu
+	 */
+	private static Set<Permission> permissionsFor(Role role,
+			Set<Permission> requested) {
+		if (role != Role.STAFF) {
+			return EnumSet.noneOf(Permission.class);
+		}
+		return Permission.onlyGrantable(requested);
+	}
+
+	/**
+	 * STAFF phải được cấp ít nhất 1 chức năng.
+	 * @author Pham Nhut Gia Huy
+	 * @param role vai trò trên form
+	 * @param perms tập chức năng sẽ lưu
+	 * @param errors nơi chứa lỗi theo ô nhập
+	 */
+	private static void validatePermissions(Role role,
+			Set<Permission> perms, Map<String, String> errors) {
+		if (role == Role.STAFF && perms.isEmpty()) {
+			errors.put("permissions", "error.permissions.required");
+		}
+	}
 
 	/**
 	 * Kiểm tra dữ liệu, băm mật khẩu rồi thêm người dùng mới.
@@ -575,6 +702,9 @@ public class UserService implements UserServiceLocal {
 		validateProfile(form, errors);
 		validatePassword(form.getPassword(), form.getConfirmPassword(),
 				errors);
+		Set<Permission> perms = permissionsFor(form.getRole(),
+				form.getPermissions());
+		validatePermissions(form.getRole(), perms, errors);
 		if (!errors.containsKey("email") && emailTaken(form.getEmail(),
 				NO_ID)) {
 			errors.put("email", "error.email.taken");
@@ -591,6 +721,7 @@ public class UserService implements UserServiceLocal {
 		user.setPhone(form.getPhone());
 		user.setRole(form.getRole());
 		user.setStatus(form.getStatus());
+		user.setPermissions(new HashSet<>(perms));
 		em.persist(user);
 		// lấy id ngay + bắt lỗi trùng do 2 người đăng ký cùng lúc
 		flushOrExplain();

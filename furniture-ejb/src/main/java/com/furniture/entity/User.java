@@ -8,13 +8,16 @@
 
 package com.furniture.entity;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.PrePersist;
@@ -24,6 +27,8 @@ import jakarta.persistence.Table;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashSet;
+import java.util.Set;
 
 
 /**
@@ -97,6 +102,15 @@ public class User implements Serializable {
 
 	@Column(name = "updated_at", nullable = false)
 	private LocalDateTime updatedAt;
+
+	/** Chức năng quản trị được cấp (chỉ STAFF có dòng, bảng
+	 *  user_permissions). Nạp khi cần (LAZY). */
+	@ElementCollection
+	@CollectionTable(name = "user_permissions",
+			joinColumns = @JoinColumn(name = "user_id"))
+	@Enumerated(EnumType.STRING)
+	@Column(name = "permission", nullable = false, length = 40)
+	private Set<Permission> permissions = new HashSet<>();
 
 	/**
 	 * Gán thời điểm tạo trước khi lưu lần đầu (@PrePersist).
@@ -211,5 +225,13 @@ public class User implements Serializable {
 
 	public LocalDateTime getUpdatedAt() {
 		return updatedAt;
+	}
+
+	public Set<Permission> getPermissions() {
+		return permissions;
+	}
+
+	public void setPermissions(Set<Permission> permissions) {
+		this.permissions = permissions;
 	}
 }

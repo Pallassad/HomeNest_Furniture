@@ -13,14 +13,17 @@ import com.furniture.dto.PageResult;
 import com.furniture.dto.PasswordResetTicket;
 import com.furniture.dto.SessionUser;
 import com.furniture.dto.UserForm;
+import com.furniture.entity.Permission;
 import com.furniture.entity.Role;
 import com.furniture.entity.User;
 import com.furniture.entity.UserStatus;
 
 import jakarta.ejb.Local;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 
 /**
@@ -57,7 +60,8 @@ public interface UserServiceLocal {
 	SessionUser register(UserForm form);
 
 	/**
-	 * Admin tạo tài khoản, được chọn vai trò.
+	 * Admin tạo tài khoản, được chọn vai trò. Vai trò STAFF thì lưu
+	 * kèm form.getPermissions() trong cùng transaction.
 	 * @author Pham Nhut Gia Huy
 	 * @param form dữ liệu form thêm người dùng
 	 * @return người dùng vừa tạo
@@ -86,7 +90,8 @@ public interface UserServiceLocal {
 			int page, int size);
 
 	/**
-	 * Sửa thông tin người dùng (không đổi được username).
+	 * Sửa thông tin người dùng (không đổi được username), kể cả quyền
+	 * chức năng (form.getPermissions(), chỉ áp dụng cho STAFF).
 	 * @author Pham Nhut Gia Huy
 	 * @param id mã người dùng cần sửa
 	 * @param form dữ liệu từ form sửa
@@ -199,4 +204,41 @@ public interface UserServiceLocal {
 	 * @param confirm nhập lại mật khẩu mới
 	 */
 	void resetPassword(String token, String password, String confirm);
+
+	// ============ PHÂN QUYỀN CHỨC NĂNG (khu quản trị) ============
+
+	/**
+	 * Chức năng quản trị của 1 tài khoản: ADMIN có tất cả, CUSTOMER
+	 * không có, STAFF theo bảng user_permissions.
+	 * @author Pham Nhut Gia Huy
+	 * @param userId mã người dùng
+	 * @return tập chức năng (rỗng nếu không có người dùng)
+	 */
+	Set<Permission> listPermissions(Long userId);
+
+	/**
+	 * Tài khoản có được dùng chức năng này không.
+	 * @author Pham Nhut Gia Huy
+	 * @param userId mã người dùng
+	 * @param permission chức năng cần kiểm tra
+	 * @return true nếu được dùng
+	 */
+	boolean hasPermission(Long userId, Permission permission);
+
+	/**
+	 * Đếm số chức năng đã cấp của nhiều tài khoản.
+	 * @author Pham Nhut Gia Huy
+	 * @param userIds các mã người dùng
+	 * @return map id -> số chức năng
+	 */
+	Map<Long, Long> countPermissions(Collection<Long> userIds);
+
+	/**
+	 * Nạp lại thông tin phiên (vai trò, quyền) của người đang đăng
+	 * nhập sau khi tài khoản bị Admin sửa.
+	 * @author Pham Nhut Gia Huy
+	 * @param userId mã người dùng
+	 * @return thông tin phiên mới, hoặc null nếu đã bị xóa hoặc khóa
+	 */
+	SessionUser refreshSession(Long userId);
 }

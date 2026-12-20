@@ -9,12 +9,17 @@
 
 package com.furniture.dto;
 
+import com.furniture.entity.Permission;
 import com.furniture.entity.Role;
 import com.furniture.entity.User;
 import com.furniture.entity.UserStatus;
 import com.furniture.util.PhoneUtil;
 
 import java.io.Serializable;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
 
 
 /**
@@ -33,9 +38,12 @@ public class UserForm implements Serializable {
 	private String phone;
 	private Role role;
 	private UserStatus status;
+	/** Chức năng quản trị được tick (chỉ dùng khi role = STAFF). */
+	private Set<Permission> permissions = EnumSet.noneOf(Permission.class);
 
 	/**
-	 * Đổ dữ liệu có sẵn vào form sửa (không đổ mật khẩu).
+	 * Đổ dữ liệu có sẵn vào form sửa (không đổ mật khẩu, không đổ
+	 * quyền: tầng web lấy quyền qua UserServiceLocal.listPermissions).
 	 * @author Pham Nhut Gia Huy
 	 * @param u người dùng lấy từ CSDL
 	 * @return form đã đổ dữ liệu
@@ -142,5 +150,34 @@ public class UserForm implements Serializable {
 
 	public void setStatus(UserStatus status) {
 		this.status = status;
+	}
+
+	public Set<Permission> getPermissions() {
+		return permissions;
+	}
+
+	/**
+	 * Gán chức năng được tick; null thành tập rỗng.
+	 * @author Pham Nhut Gia Huy
+	 * @param permissions tập chức năng
+	 */
+	public void setPermissions(Set<Permission> permissions) {
+		this.permissions = EnumSet.noneOf(Permission.class);
+		if (permissions != null) {
+			this.permissions.addAll(permissions);
+		}
+	}
+
+	/**
+	 * Mã đã tick, cho JSP: ${form.permissionCodes['PRODUCTS']}.
+	 * @author Pham Nhut Gia Huy
+	 * @return map mã -> true
+	 */
+	public Map<String, Boolean> getPermissionCodes() {
+		Map<String, Boolean> m = new HashMap<>();
+		for (Permission p : permissions) {
+			m.put(p.name(), true);
+		}
+		return m;
 	}
 }

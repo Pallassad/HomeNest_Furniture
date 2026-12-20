@@ -8,6 +8,7 @@
    6. Chọn nhiều dòng trong bảng
    7. Biểu đồ doanh thu (#revChart + JSON #revData)
    8. Tiện ích nhỏ: hiện mật khẩu, đóng thông báo, nút nhóm, chặn gửi 2 lần
+   9. (@huy 20/12) Form người dùng: khối Chức năng được phép dùng (#permSet)
    ===================================================================== */
 (function () {
     'use strict';
@@ -278,4 +279,37 @@
             if (el && el.matches && el.matches('input[pattern][data-live-check]')) check(el);
         }, true);
     });
+})();
+
+/* 9. (@huy 20/12) Form Thêm / Sửa người dùng: khối "Chức năng được phép dùng".
+   - Chỉ hiện khi Vai trò = giá trị data-perm-role (STAFF); đổi #role thì ẩn/hiện ngay.
+   - Nút data-perm-all / data-perm-none: chọn / bỏ chọn tất cả ô name="perm".
+   - data-perm-count: số ô đang tick. Server vẫn tự lọc quyền theo vai trò. */
+(function () {
+    'use strict';
+    var set = document.getElementById('permSet');
+    var role = document.getElementById('role');
+    if (!set) return;
+    var boxes = Array.prototype.slice.call(set.querySelectorAll('input[name="perm"]'));
+    var count = set.querySelector('[data-perm-count]');
+    function refreshCount() {
+        if (count) count.textContent = boxes.filter(function (b) { return b.checked; }).length;
+    }
+    function refreshRole() {
+        if (role) set.hidden = role.value !== set.getAttribute('data-perm-role');
+    }
+    function tickAll(on) {
+        boxes.forEach(function (b) { b.checked = on; });
+        refreshCount();
+    }
+    set.addEventListener('change', function (e) {
+        if (e.target && e.target.name === 'perm') refreshCount();
+    });
+    set.addEventListener('click', function (e) {
+        var btn = e.target.closest && e.target.closest('[data-perm-all], [data-perm-none]');
+        if (btn) tickAll(btn.hasAttribute('data-perm-all'));
+    });
+    if (role) role.addEventListener('change', refreshRole);
+    refreshRole();
+    refreshCount();
 })();

@@ -16,11 +16,13 @@ package com.furniture.web.controller.admin;
 import com.furniture.dto.PageResult;
 import com.furniture.dto.SessionUser;
 import com.furniture.dto.UserForm;
+import com.furniture.entity.Permission;
 import com.furniture.entity.Role;
 import com.furniture.entity.User;
 import com.furniture.entity.UserStatus;
 import com.furniture.exception.BusinessException;
 import com.furniture.service.UserServiceLocal;
+import com.furniture.web.util.PermissionStamps;
 import com.furniture.web.util.WebUtils;
 import com.furniture.web.i18n.I18n;
 
@@ -32,6 +34,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
@@ -44,6 +48,8 @@ import java.io.IOException;
  *  POST /admin/users/update       lưu sửa
  *  POST /admin/users/toggle-lock  khóa / mở khóa
  *  POST /admin/users/delete       xóa
+ * Form thêm/sửa có khối "Chức năng được phép dùng" (checkbox
+ * name="perm") cho vai trò STAFF.
  * @author Pham Nhut Gia Huy
  */
 @WebServlet(name = "AdminUserServlet", urlPatterns = "/admin/users/*")
@@ -88,7 +94,11 @@ public class AdminUserServlet extends HttpServlet {
 					resp.sendRedirect(listUrl(req));
 					return;
 				}
-				showForm(req, resp, UserForm.from(user), user);
+				UserForm form = UserForm.from(user);
+				// ADMIN trả về mọi mã: chỉ giữ mã cấp được cho STAFF
+				form.setPermissions(Permission.onlyGrantable(
+						userService.listPermissions(id)));
+				showForm(req, resp, form, user);
 			}
 			default -> resp.sendError(HttpServletResponse.SC_NOT_FOUND);
 		}
@@ -125,6 +135,8 @@ public class AdminUserServlet extends HttpServlet {
 				UserForm form = readForm(req);
 				try {
 					User updated = userService.update(id, form, me.getId());
+					// quyền mới có hiệu lực ở request kế tiếp của người đó
+					PermissionStamps.touch(updated.getId());
 					WebUtils.flash(req, "success", I18n.t(req,
 							"flash.user.updated", updated.getUsername()));
 					resp.sendRedirect(listUrl(req));
@@ -143,6 +155,7 @@ public class AdminUserServlet extends HttpServlet {
 				try {
 					Long id = WebUtils.parseLong(req.getParameter("id"));
 					User u = userService.toggleLock(id, me.getId());
+					PermissionStamps.touch(u.getId());
 					String key = u.isLocked()
 							? "flash.user.locked" : "flash.user.unlocked";
 					WebUtils.flash(req, "success",
@@ -156,6 +169,7 @@ public class AdminUserServlet extends HttpServlet {
 				try {
 					Long id = WebUtils.parseLong(req.getParameter("id"));
 					userService.delete(id, me.getId());
+					PermissionStamps.touch(id);
 					WebUtils.flash(req, "success", I18n.t(req,
 							"flash.user.deleted"));
 				} catch (BusinessException e) {
@@ -186,6 +200,13 @@ public class AdminUserServlet extends HttpServlet {
 		PageResult<User> result = userService.search(keyword, role, status,
 				page, PAGE_SIZE);
 		req.setAttribute("result", result);
+		List<Long> ids = new ArrayList<>();
+		for (User u : result.getItems()) {
+			ids.add(u.getId());
+		}
+		// số chức năng đã cấp của từng STAFF (cột "x/20")
+		req.setAttribute("permCounts", userService.countPermissions(ids));
+		req.setAttribute("permTotal", Permission.staffGrantable().size());
 		req.setAttribute("stats", userService.stats());   // số đếm trên các tab
 		req.setAttribute("q", keyword);
 		req.setAttribute("roleFilter", role);
@@ -206,6 +227,8 @@ public class AdminUserServlet extends HttpServlet {
 			throws ServletException, IOException {
 		req.setAttribute("form", form);
 		req.setAttribute("editing", editing);     // null = đang thêm mới
+		req.setAttribute("permGroups", Permission.grantableGroups());
+		req.setAttribute("permTotal", Permission.staffGrantable().size());
 		req.getRequestDispatcher(FORM_VIEW).forward(req, resp);
 	}
 
@@ -245,6 +268,9 @@ public class AdminUserServlet extends HttpServlet {
 		f.setRole(WebUtils.parseEnum(Role.class, req.getParameter("role")));
 		f.setStatus(WebUtils.parseEnum(UserStatus.class,
 				req.getParameter("status")));
+		// chỉ nhận mã hợp lệ; EJB lọc tiếp theo vai trò
+		f.setPermissions(Permission.onlyGrantable(
+				Permission.parseAll(req.getParameterValues("perm"))));
 		return f;
 	}
 

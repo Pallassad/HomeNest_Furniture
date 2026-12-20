@@ -8,6 +8,8 @@
 <%@ include file="/WEB-INF/views/admin/_icons.jspf" %>
 <fmt:message key="common.overview" var="crumb"/>
 <c:set var="isAdmin" value="${sessionScope.currentUser.admin}"/>
+<%-- 20/12 (@huy): ẩn thẻ, liên kết tới chức năng tài khoản không được cấp (can['MÃ'], xem Permission.java) --%>
+<c:set var="can" value="${sessionScope.currentUser.can}"/>
 <div class="app" id="app">
     <%@ include file="/WEB-INF/views/admin/_sidebar.jspf" %>
     <div class="main">
@@ -99,7 +101,8 @@
             </div>
 
             <%-- ===== 3. Đơn gần đây + sắp hết hàng + việc cần xử lý ===== --%>
-            <div class="grid g-32 mb">
+            <div class="grid ${can['ORDERS'] ? 'g-32' : ''} mb">
+                <c:if test="${can['ORDERS']}">
                 <div class="card">
                     <div class="card-h">
                         <h3><fmt:message key="dash.recentOrders"/></h3>
@@ -131,17 +134,18 @@
                         </table>
                     </div>
                 </div>
+                </c:if>
 
                 <div style="display:grid;gap:16px;align-content:start">
                     <div class="card">
                         <div class="card-h" style="padding-bottom:12px"><h3><fmt:message key="dash.needsAttention"/></h3></div>
                         <div class="todo">
-                            <a href="${ctx}/admin/orders?status=PENDING"><span class="ico"><svg class="ic"><use href="#i-shopping-bag"/></svg></span><fmt:message key="dash.ordersAwaitingConfirmation"/><span class="n">${empty orderCounts['PENDING'] ? 0 : orderCounts['PENDING']}</span></a>
-                            <a href="${ctx}/admin/products"><span class="ico"><svg class="ic"><use href="#i-package"/></svg></span><fmt:message key="dash.itemsRunningLow"/><span class="n">${dash.lowStockCount}</span></a>
-                            <a href="${ctx}/admin/quotes?status=NEW"><span class="ico"><svg class="ic"><use href="#i-briefcase-business"/></svg></span><fmt:message key="dash.newQuoteRequests"/><span class="n">${newQuotes}</span></a>
-                            <a href="${ctx}/admin/appointments?status=PENDING"><span class="ico"><svg class="ic"><use href="#i-calendar"/></svg></span><fmt:message key="dash.pendingAppointments"/><span class="n">${pendingAppts}</span></a>
-                            <a href="${ctx}/admin/warranty?status=NEW"><span class="ico"><svg class="ic"><use href="#i-shield-check"/></svg></span><fmt:message key="dash.newWarranty"/><span class="n">${newWarranty}</span></a>
-                            <a href="${ctx}/admin/reviews"><span class="ico"><svg class="ic"><use href="#i-star"/></svg></span><fmt:message key="dash.newReviews"/><span class="n">${dash.newReviews}</span></a>
+                            <c:if test="${can['ORDERS']}"><a href="${ctx}/admin/orders?status=PENDING"><span class="ico"><svg class="ic"><use href="#i-shopping-bag"/></svg></span><fmt:message key="dash.ordersAwaitingConfirmation"/><span class="n">${empty orderCounts['PENDING'] ? 0 : orderCounts['PENDING']}</span></a></c:if>
+                            <c:if test="${can['PRODUCTS']}"><a href="${ctx}/admin/products"><span class="ico"><svg class="ic"><use href="#i-package"/></svg></span><fmt:message key="dash.itemsRunningLow"/><span class="n">${dash.lowStockCount}</span></a></c:if>
+                            <c:if test="${can['QUOTES']}"><a href="${ctx}/admin/quotes?status=NEW"><span class="ico"><svg class="ic"><use href="#i-briefcase-business"/></svg></span><fmt:message key="dash.newQuoteRequests"/><span class="n">${newQuotes}</span></a></c:if>
+                            <c:if test="${can['APPOINTMENTS']}"><a href="${ctx}/admin/appointments?status=PENDING"><span class="ico"><svg class="ic"><use href="#i-calendar"/></svg></span><fmt:message key="dash.pendingAppointments"/><span class="n">${pendingAppts}</span></a></c:if>
+                            <c:if test="${can['WARRANTY']}"><a href="${ctx}/admin/warranty?status=NEW"><span class="ico"><svg class="ic"><use href="#i-shield-check"/></svg></span><fmt:message key="dash.newWarranty"/><span class="n">${newWarranty}</span></a></c:if>
+                            <c:if test="${can['REVIEWS']}"><a href="${ctx}/admin/reviews"><span class="ico"><svg class="ic"><use href="#i-star"/></svg></span><fmt:message key="dash.newReviews"/><span class="n">${dash.newReviews}</span></a></c:if>
                             <c:if test="${isAdmin}">
                             <a href="${ctx}/admin/users?status=LOCKED"><span class="ico"><svg class="ic"><use href="#i-lock"/></svg></span><fmt:message key="dash.lockedAccounts"/><span class="n">${stats.LOCKED}</span></a>
                             </c:if>
@@ -195,15 +199,17 @@
                 </div>
                 </c:if>
 
+                <c:if test="${isAdmin or can['PRODUCTS'] or can['STOCK_RECEIPTS'] or can['COUPONS']}">
                 <div class="card">
                     <div class="card-h"><h3><fmt:message key="dash.quickActions"/></h3></div>
                     <div class="card-b" style="display:grid;gap:8px">
                         <c:if test="${isAdmin}"><a class="btn" href="${ctx}/admin/users/new"><svg class="ic"><use href="#i-user-plus"/></svg><fmt:message key="common.addUser"/></a></c:if>
-                        <a class="btn" href="${ctx}/admin/products/new"><svg class="ic"><use href="#i-package"/></svg><fmt:message key="common.addProduct"/></a>
-                        <a class="btn" href="${ctx}/admin/stock-receipts/new"><svg class="ic"><use href="#i-warehouse"/></svg><fmt:message key="common.newStockReceipt"/></a>
-                        <a class="btn" href="${ctx}/admin/coupons/new"><svg class="ic"><use href="#i-ticket-percent"/></svg><fmt:message key="common.createCoupon"/></a>
+                        <c:if test="${can['PRODUCTS']}"><a class="btn" href="${ctx}/admin/products/new"><svg class="ic"><use href="#i-package"/></svg><fmt:message key="common.addProduct"/></a></c:if>
+                        <c:if test="${can['STOCK_RECEIPTS']}"><a class="btn" href="${ctx}/admin/stock-receipts/new"><svg class="ic"><use href="#i-warehouse"/></svg><fmt:message key="common.newStockReceipt"/></a></c:if>
+                        <c:if test="${can['COUPONS']}"><a class="btn" href="${ctx}/admin/coupons/new"><svg class="ic"><use href="#i-ticket-percent"/></svg><fmt:message key="common.createCoupon"/></a></c:if>
                     </div>
                 </div>
+                </c:if>
             </div>
         </main>
     </div>

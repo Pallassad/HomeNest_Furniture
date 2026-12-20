@@ -9,81 +9,56 @@
      13/12 (@vy): thêm mục Bảo hành & lắp đặt (/admin/warranty) (F12).
      13/12 (@vy): mục Báo giá doanh nghiệp (/admin/quotes) thành link thật (F9).
      13/12 (@huy): mục Phiên tư vấn AI (/admin/ai-sessions) thành link thật (F8).
-     14/12 (@huy): 3 mục Thu cũ đổi mới, Khung giá thu cũ, Kho đồ cũ (F13). --%>
+     14/12 (@huy): 3 mục Thu cũ đổi mới, Khung giá thu cũ, Kho đồ cũ (F13).
+     20/12 (@huy): lọc mục theo chức năng được cấp (phân quyền chức năng cho Staff). --%>
 <aside class="side" id="side">
     <div class="side-top">
         <div class="brand-mark">H</div>
         <div class="brand-txt"><b>Homenest</b><span><fmt:message key="nav.adminPanel"/></span></div>
     </div>
+    <%-- 20/12 (@huy): mỗi mục chỉ hiện khi tài khoản có chức năng tương ứng (ADMIN có tất cả).
+         sbCan = currentUser.can['MÃ'], sbGrp = currentUser.canGroup['NHÓM'] (xem Permission.java).
+         Bỏ các mục mờ có ổ khóa "Chỉ Quản trị viên": Staff không thấy mục không được dùng. --%>
+    <c:set var="sbCan" value="${sessionScope.currentUser.can}"/>
+    <c:set var="sbGrp" value="${sessionScope.currentUser.canGroup}"/>
     <nav class="side-nav" aria-label="<fmt:message key='common.admin'/>">
-        <a class="nav-a ${activeMenu == 'dashboard' ? 'on' : ''}" href="${ctx}/admin" title="<fmt:message key='common.overview'/>"><svg class="ic"><use href="#i-layout-dashboard"/></svg><span><fmt:message key="common.overview"/></span></a>
+        <c:if test="${sbCan['DASHBOARD']}"><a class="nav-a ${activeMenu == 'dashboard' ? 'on' : ''}" href="${ctx}/admin" title="<fmt:message key='common.overview'/>"><svg class="ic"><use href="#i-layout-dashboard"/></svg><span><fmt:message key="common.overview"/></span></a></c:if>
 
-        <%-- F5 Mã giảm giá · F6 Đơn hàng, thanh toán · F7 Vận chuyển (Nhật) --%>
-        <div class="grp"><fmt:message key="nav.sales"/></div>
-        <a class="nav-a ${activeMenu == 'coupons' ? 'on' : ''}" href="${ctx}/admin/coupons" title="<fmt:message key='common.coupons'/>"><svg class="ic"><use href="#i-ticket-percent"/></svg><span><fmt:message key="common.coupons"/></span></a>
-        <%-- 07/12 (Đăng): sự kiện vòng quay may mắn, chỉ ADMIN --%>
-        <c:choose>
-            <c:when test="${sessionScope.currentUser.admin}">
-                <a class="nav-a ${activeMenu == 'events' ? 'on' : ''}" href="${ctx}/admin/events" title="<fmt:message key='nav.events'/>"><svg class="ic"><use href="#i-gift"/></svg><span><fmt:message key="nav.events"/></span></a>
-            </c:when>
-            <c:otherwise>
-                <span class="nav-a" style="opacity:.45;cursor:not-allowed" title="<fmt:message key='nav.administratorsOnly'/>"><svg class="ic"><use href="#i-gift"/></svg><span><fmt:message key="nav.events"/></span><svg class="ic sm" style="margin-left:auto"><use href="#i-lock"/></svg></span>
-            </c:otherwise>
-        </c:choose>
-        <a class="nav-a ${activeMenu == 'orders' ? 'on' : ''}" href="${ctx}/admin/orders" title="<fmt:message key='common.orders'/>"><svg class="ic"><use href="#i-shopping-bag"/></svg><span><fmt:message key="common.orders"/></span></a>
-        <a class="nav-a ${activeMenu == 'payments' ? 'on' : ''}" href="${ctx}/admin/payments" title="<fmt:message key='nav.payments'/>"><svg class="ic"><use href="#i-credit-card"/></svg><span><fmt:message key="nav.payments"/></span></a>
-        <a class="nav-a ${activeMenu == 'shipping' ? 'on' : ''}" href="${ctx}/admin/shipping" title="<fmt:message key='nav.shipping'/>"><svg class="ic"><use href="#i-truck"/></svg><span><fmt:message key="nav.shipping"/></span></a>
-        <%-- @nhat: cho thuê nội thất --%>
-        <a class="nav-a ${activeMenu == 'rentals' ? 'on' : ''}" href="${ctx}/admin/rentals" title="<fmt:message key='nav.rentals'/>"><svg class="ic"><use href="#i-refresh-cw"/></svg><span><fmt:message key="nav.rentals"/></span></a>
+        <%-- F5 Mã giảm giá · F6 Đơn hàng, thanh toán · F7 Vận chuyển (Nhật). 07/12 (Đăng): sự kiện vòng quay, chỉ ADMIN. @nhat: cho thuê --%>
+        <c:if test="${sbGrp['SALES']}"><div class="grp"><fmt:message key="nav.sales"/></div></c:if>
+        <c:if test="${sbCan['COUPONS']}"><a class="nav-a ${activeMenu == 'coupons' ? 'on' : ''}" href="${ctx}/admin/coupons" title="<fmt:message key='common.coupons'/>"><svg class="ic"><use href="#i-ticket-percent"/></svg><span><fmt:message key="common.coupons"/></span></a></c:if>
+        <c:if test="${sbCan['EVENTS']}"><a class="nav-a ${activeMenu == 'events' ? 'on' : ''}" href="${ctx}/admin/events" title="<fmt:message key='nav.events'/>"><svg class="ic"><use href="#i-gift"/></svg><span><fmt:message key="nav.events"/></span></a></c:if>
+        <c:if test="${sbCan['ORDERS']}"><a class="nav-a ${activeMenu == 'orders' ? 'on' : ''}" href="${ctx}/admin/orders" title="<fmt:message key='common.orders'/>"><svg class="ic"><use href="#i-shopping-bag"/></svg><span><fmt:message key="common.orders"/></span></a></c:if>
+        <c:if test="${sbCan['PAYMENTS']}"><a class="nav-a ${activeMenu == 'payments' ? 'on' : ''}" href="${ctx}/admin/payments" title="<fmt:message key='nav.payments'/>"><svg class="ic"><use href="#i-credit-card"/></svg><span><fmt:message key="nav.payments"/></span></a></c:if>
+        <c:if test="${sbCan['SHIPPING']}"><a class="nav-a ${activeMenu == 'shipping' ? 'on' : ''}" href="${ctx}/admin/shipping" title="<fmt:message key='nav.shipping'/>"><svg class="ic"><use href="#i-truck"/></svg><span><fmt:message key="nav.shipping"/></span></a></c:if>
+        <c:if test="${sbCan['RENTALS']}"><a class="nav-a ${activeMenu == 'rentals' ? 'on' : ''}" href="${ctx}/admin/rentals" title="<fmt:message key='nav.rentals'/>"><svg class="ic"><use href="#i-refresh-cw"/></svg><span><fmt:message key="nav.rentals"/></span></a></c:if>
 
-        <%-- F2 Sản phẩm, combo · F3 Nhà cung cấp · F4 Nhập kho (Đăng). 03/12: Sản phẩm, Danh mục, Nhà cung cấp, Phiếu nhập đã có trang thật; Combo vẫn là nút mẫu. --%>
-        <div class="grp"><fmt:message key="nav.catalog"/></div>
-        <a class="nav-a ${activeMenu == 'products' ? 'on' : ''}" href="${ctx}/admin/products" title="<fmt:message key='common.products'/>"><svg class="ic"><use href="#i-package"/></svg><span><fmt:message key="common.products"/></span></a>
-        <%-- 04/12 (@huy): tách Danh mục & không gian thành 3 mục riêng --%>
-        <a class="nav-a ${activeMenu == 'categories' ? 'on' : ''}" href="${ctx}/admin/categories" title="<fmt:message key='catalog.categories'/>"><svg class="ic"><use href="#i-folder-tree"/></svg><span><fmt:message key="catalog.categories"/></span></a>
-        <a class="nav-a ${activeMenu == 'brands' ? 'on' : ''}" href="${ctx}/admin/brands" title="<fmt:message key='catalog.brands'/>"><svg class="ic"><use href="#i-tag"/></svg><span><fmt:message key="catalog.brands"/></span></a>
-        <a class="nav-a ${activeMenu == 'spaces' ? 'on' : ''}" href="${ctx}/admin/spaces" title="<fmt:message key='catalog.spaces'/>"><svg class="ic"><use href="#i-sofa"/></svg><span><fmt:message key="catalog.spaces"/></span></a>
-        <a class="nav-a ${activeMenu == 'suppliers' ? 'on' : ''}" href="${ctx}/admin/suppliers" title="<fmt:message key='nav.suppliers'/>"><svg class="ic"><use href="#i-factory"/></svg><span><fmt:message key="nav.suppliers"/></span></a>
-        <a class="nav-a ${activeMenu == 'receipts' ? 'on' : ''}" href="${ctx}/admin/stock-receipts" title="<fmt:message key='nav.stockReceipts'/>"><svg class="ic"><use href="#i-warehouse"/></svg><span><fmt:message key="nav.stockReceipts"/></span></a>
+        <%-- F2 Sản phẩm · F3 Nhà cung cấp · F4 Nhập kho (Đăng). 04/12 (@huy): tách Danh mục & không gian thành 3 mục riêng --%>
+        <c:if test="${sbGrp['CATALOG']}"><div class="grp"><fmt:message key="nav.catalog"/></div></c:if>
+        <c:if test="${sbCan['PRODUCTS']}"><a class="nav-a ${activeMenu == 'products' ? 'on' : ''}" href="${ctx}/admin/products" title="<fmt:message key='common.products'/>"><svg class="ic"><use href="#i-package"/></svg><span><fmt:message key="common.products"/></span></a></c:if>
+        <c:if test="${sbCan['CATEGORIES']}"><a class="nav-a ${activeMenu == 'categories' ? 'on' : ''}" href="${ctx}/admin/categories" title="<fmt:message key='catalog.categories'/>"><svg class="ic"><use href="#i-folder-tree"/></svg><span><fmt:message key="catalog.categories"/></span></a></c:if>
+        <c:if test="${sbCan['BRANDS']}"><a class="nav-a ${activeMenu == 'brands' ? 'on' : ''}" href="${ctx}/admin/brands" title="<fmt:message key='catalog.brands'/>"><svg class="ic"><use href="#i-tag"/></svg><span><fmt:message key="catalog.brands"/></span></a></c:if>
+        <c:if test="${sbCan['SPACES']}"><a class="nav-a ${activeMenu == 'spaces' ? 'on' : ''}" href="${ctx}/admin/spaces" title="<fmt:message key='catalog.spaces'/>"><svg class="ic"><use href="#i-sofa"/></svg><span><fmt:message key="catalog.spaces"/></span></a></c:if>
+        <c:if test="${sbCan['SUPPLIERS']}"><a class="nav-a ${activeMenu == 'suppliers' ? 'on' : ''}" href="${ctx}/admin/suppliers" title="<fmt:message key='nav.suppliers'/>"><svg class="ic"><use href="#i-factory"/></svg><span><fmt:message key="nav.suppliers"/></span></a></c:if>
+        <c:if test="${sbCan['STOCK_RECEIPTS']}"><a class="nav-a ${activeMenu == 'receipts' ? 'on' : ''}" href="${ctx}/admin/stock-receipts" title="<fmt:message key='nav.stockReceipts'/>"><svg class="ic"><use href="#i-warehouse"/></svg><span><fmt:message key="nav.stockReceipts"/></span></a></c:if>
 
         <%-- Khách hàng và dịch vụ: người dùng (F1), tư vấn AI (F8), báo giá (F9), showroom (F11), bảo hành, thu cũ (F12, F13) --%>
-        <div class="grp"><fmt:message key="nav.customerService"/></div>
-        <c:choose>
-            <c:when test="${sessionScope.currentUser.admin}">
-                <a class="nav-a ${activeMenu == 'users' ? 'on' : ''}" href="${ctx}/admin/users" title="<fmt:message key='common.users'/>"><svg class="ic"><use href="#i-users"/></svg><span><fmt:message key="common.users"/></span></a>
-            </c:when>
-            <c:otherwise>
-                <span class="nav-a" style="opacity:.45;cursor:not-allowed" title="<fmt:message key='nav.administratorsOnly'/>"><svg class="ic"><use href="#i-users"/></svg><span><fmt:message key="common.users"/></span><svg class="ic sm" style="margin-left:auto"><use href="#i-lock"/></svg></span>
-            </c:otherwise>
-        </c:choose>
-        <a class="nav-a ${activeMenu == 'aiSessions' ? 'on' : ''}" href="${ctx}/admin/ai-sessions" title="<fmt:message key='nav.aiConsultations'/>"><svg class="ic"><use href="#i-sparkles"/></svg><span><fmt:message key="nav.aiConsultations"/></span></a>
-        <a class="nav-a ${activeMenu == 'quotes' ? 'on' : ''}" href="${ctx}/admin/quotes" title="<fmt:message key='common.businessQuotes'/>"><svg class="ic"><use href="#i-briefcase-business"/></svg><span><fmt:message key="common.businessQuotes"/></span></a>
-        <c:choose>
-            <c:when test="${sessionScope.currentUser.admin}">
-                <a class="nav-a ${activeMenu == 'showrooms' ? 'on' : ''}" href="${ctx}/admin/showrooms" title="<fmt:message key='showroom.admin.crumb'/>"><svg class="ic"><use href="#i-store"/></svg><span><fmt:message key="showroom.admin.crumb"/></span></a>
-            </c:when>
-            <c:otherwise>
-                <span class="nav-a" style="opacity:.45;cursor:not-allowed" title="<fmt:message key='nav.administratorsOnly'/>"><svg class="ic"><use href="#i-store"/></svg><span><fmt:message key="showroom.admin.crumb"/></span><svg class="ic sm" style="margin-left:auto"><use href="#i-lock"/></svg></span>
-            </c:otherwise>
-        </c:choose>
-        <a class="nav-a ${activeMenu == 'appointments' ? 'on' : ''}" href="${ctx}/admin/appointments" title="<fmt:message key='appt.nav.admin'/>"><svg class="ic"><use href="#i-calendar"/></svg><span><fmt:message key="appt.nav.admin"/></span></a>
-        <a class="nav-a ${activeMenu == 'warranty' ? 'on' : ''}" href="${ctx}/admin/warranty" title="<fmt:message key='nav.warranty'/>"><svg class="ic"><use href="#i-shield-check"/></svg><span><fmt:message key="nav.warranty"/></span></a>
-        <a class="nav-a ${activeMenu == 'tradeIns' ? 'on' : ''}" href="${ctx}/admin/trade-ins" title="<fmt:message key='nav.tradeIns'/>"><svg class="ic"><use href="#i-refresh-cw"/></svg><span><fmt:message key="nav.tradeIns"/></span></a>
-        <a class="nav-a ${activeMenu == 'tradeInPrices' ? 'on' : ''}" href="${ctx}/admin/trade-ins/prices" title="<fmt:message key='nav.tradeInPrices'/>"><svg class="ic"><use href="#i-tag"/></svg><span><fmt:message key="nav.tradeInPrices"/></span></a>
-        <a class="nav-a ${activeMenu == 'usedStock' ? 'on' : ''}" href="${ctx}/admin/trade-ins/stock" title="<fmt:message key='nav.usedStock'/>"><svg class="ic"><use href="#i-warehouse"/></svg><span><fmt:message key="nav.usedStock"/></span></a>
+        <c:if test="${sbGrp['CUSTOMER_SERVICE']}"><div class="grp"><fmt:message key="nav.customerService"/></div></c:if>
+        <c:if test="${sbCan['USERS']}"><a class="nav-a ${activeMenu == 'users' ? 'on' : ''}" href="${ctx}/admin/users" title="<fmt:message key='common.users'/>"><svg class="ic"><use href="#i-users"/></svg><span><fmt:message key="common.users"/></span></a></c:if>
+        <c:if test="${sbCan['AI_SESSIONS']}"><a class="nav-a ${activeMenu == 'aiSessions' ? 'on' : ''}" href="${ctx}/admin/ai-sessions" title="<fmt:message key='nav.aiConsultations'/>"><svg class="ic"><use href="#i-sparkles"/></svg><span><fmt:message key="nav.aiConsultations"/></span></a></c:if>
+        <c:if test="${sbCan['QUOTES']}"><a class="nav-a ${activeMenu == 'quotes' ? 'on' : ''}" href="${ctx}/admin/quotes" title="<fmt:message key='common.businessQuotes'/>"><svg class="ic"><use href="#i-briefcase-business"/></svg><span><fmt:message key="common.businessQuotes"/></span></a></c:if>
+        <c:if test="${sbCan['SHOWROOMS']}"><a class="nav-a ${activeMenu == 'showrooms' ? 'on' : ''}" href="${ctx}/admin/showrooms" title="<fmt:message key='showroom.admin.crumb'/>"><svg class="ic"><use href="#i-store"/></svg><span><fmt:message key="showroom.admin.crumb"/></span></a></c:if>
+        <c:if test="${sbCan['APPOINTMENTS']}"><a class="nav-a ${activeMenu == 'appointments' ? 'on' : ''}" href="${ctx}/admin/appointments" title="<fmt:message key='appt.nav.admin'/>"><svg class="ic"><use href="#i-calendar"/></svg><span><fmt:message key="appt.nav.admin"/></span></a></c:if>
+        <c:if test="${sbCan['WARRANTY']}"><a class="nav-a ${activeMenu == 'warranty' ? 'on' : ''}" href="${ctx}/admin/warranty" title="<fmt:message key='nav.warranty'/>"><svg class="ic"><use href="#i-shield-check"/></svg><span><fmt:message key="nav.warranty"/></span></a></c:if>
+        <c:if test="${sbCan['TRADE_IN']}"><a class="nav-a ${activeMenu == 'tradeIns' ? 'on' : ''}" href="${ctx}/admin/trade-ins" title="<fmt:message key='nav.tradeIns'/>"><svg class="ic"><use href="#i-refresh-cw"/></svg><span><fmt:message key="nav.tradeIns"/></span></a></c:if>
+        <c:if test="${sbCan['TRADE_IN']}"><a class="nav-a ${activeMenu == 'tradeInPrices' ? 'on' : ''}" href="${ctx}/admin/trade-ins/prices" title="<fmt:message key='nav.tradeInPrices'/>"><svg class="ic"><use href="#i-tag"/></svg><span><fmt:message key="nav.tradeInPrices"/></span></a></c:if>
+        <c:if test="${sbCan['TRADE_IN']}"><a class="nav-a ${activeMenu == 'usedStock' ? 'on' : ''}" href="${ctx}/admin/trade-ins/stock" title="<fmt:message key='nav.usedStock'/>"><svg class="ic"><use href="#i-warehouse"/></svg><span><fmt:message key="nav.usedStock"/></span></a></c:if>
 
         <%-- F10 Bài viết, banner, đánh giá (Vy) --%>
-        <div class="grp"><fmt:message key="nav.content"/></div>
-        <a class="nav-a ${activeMenu == 'posts' ? 'on' : ''}" href="${ctx}/admin/posts" title="<fmt:message key='common.articles'/>"><svg class="ic"><use href="#i-newspaper"/></svg><span><fmt:message key="common.articles"/></span></a>
-        <c:choose>
-            <c:when test="${sessionScope.currentUser.admin}">
-                <a class="nav-a ${activeMenu == 'banners' ? 'on' : ''}" href="${ctx}/admin/banners" title="<fmt:message key='nav.homeBanners'/>"><svg class="ic"><use href="#i-image"/></svg><span><fmt:message key="nav.homeBanners"/></span></a>
-            </c:when>
-            <c:otherwise>
-                <span class="nav-a" style="opacity:.45;cursor:not-allowed" title="<fmt:message key='nav.administratorsOnly'/>"><svg class="ic"><use href="#i-image"/></svg><span><fmt:message key="nav.homeBanners"/></span><svg class="ic sm" style="margin-left:auto"><use href="#i-lock"/></svg></span>
-            </c:otherwise>
-        </c:choose>
-        <a class="nav-a ${activeMenu == 'reviews' ? 'on' : ''}" href="${ctx}/admin/reviews" title="<fmt:message key='nav.reviews'/>"><svg class="ic"><use href="#i-star"/></svg><span><fmt:message key="nav.reviews"/></span></a>
+        <c:if test="${sbGrp['CONTENT']}"><div class="grp"><fmt:message key="nav.content"/></div></c:if>
+        <c:if test="${sbCan['POSTS']}"><a class="nav-a ${activeMenu == 'posts' ? 'on' : ''}" href="${ctx}/admin/posts" title="<fmt:message key='common.articles'/>"><svg class="ic"><use href="#i-newspaper"/></svg><span><fmt:message key="common.articles"/></span></a></c:if>
+        <c:if test="${sbCan['BANNERS']}"><a class="nav-a ${activeMenu == 'banners' ? 'on' : ''}" href="${ctx}/admin/banners" title="<fmt:message key='nav.homeBanners'/>"><svg class="ic"><use href="#i-image"/></svg><span><fmt:message key="nav.homeBanners"/></span></a></c:if>
+        <c:if test="${sbCan['REVIEWS']}"><a class="nav-a ${activeMenu == 'reviews' ? 'on' : ''}" href="${ctx}/admin/reviews" title="<fmt:message key='nav.reviews'/>"><svg class="ic"><use href="#i-star"/></svg><span><fmt:message key="nav.reviews"/></span></a></c:if>
 
 
         <div class="grp" aria-hidden="true"></div>

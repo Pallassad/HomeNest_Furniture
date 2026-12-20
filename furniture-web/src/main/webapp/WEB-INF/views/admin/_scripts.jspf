@@ -1,16 +1,17 @@
-<%-- Cuối <body> khu quản trị: menu bật lên, hộp xác nhận, tìm nhanh Ctrl+K, thông báo nhỏ, script. --%>
+<%-- Cuối <body> khu quản trị: menu bật lên, hộp xác nhận, tìm nhanh Ctrl+K, thông báo nhỏ, script.
+     20/12 (@huy): menu Tạo nhanh chỉ hiện mục thuộc chức năng tài khoản được cấp. --%>
 <div class="pop" id="createPop">
     <div class="ph2"><fmt:message key="admin.quickCreate"/></div>
     <c:if test="${sessionScope.currentUser.admin}">
         <a href="${ctx}/admin/users/new"><svg class="ic"><use href="#i-user-plus"/></svg><fmt:message key="common.users"/></a>
     </c:if>
-    <button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.createStoreOrder'/>"><svg class="ic"><use href="#i-shopping-bag"/></svg><fmt:message key="common.orders"/></button>
-    <a href="${ctx}/admin/products/new"><svg class="ic"><use href="#i-package"/></svg><fmt:message key="common.products"/></a>
-    <a href="${ctx}/admin/stock-receipts/new"><svg class="ic"><use href="#i-warehouse"/></svg><fmt:message key="admin.stockReceipt"/></a>
+    <c:if test="${sessionScope.currentUser.can['ORDERS']}"><button type="button" class="js-coming-soon" data-feature="<fmt:message key='common.createStoreOrder'/>"><svg class="ic"><use href="#i-shopping-bag"/></svg><fmt:message key="common.orders"/></button></c:if>
+    <c:if test="${sessionScope.currentUser.can['PRODUCTS']}"><a href="${ctx}/admin/products/new"><svg class="ic"><use href="#i-package"/></svg><fmt:message key="common.products"/></a></c:if>
+    <c:if test="${sessionScope.currentUser.can['STOCK_RECEIPTS']}"><a href="${ctx}/admin/stock-receipts/new"><svg class="ic"><use href="#i-warehouse"/></svg><fmt:message key="admin.stockReceipt"/></a></c:if>
     <c:if test="${sessionScope.currentUser.admin}">
         <a href="${ctx}/admin/coupons/new"><svg class="ic"><use href="#i-ticket-percent"/></svg><fmt:message key="common.coupons"/></a>
     </c:if>
-    <a href="${ctx}/admin/posts/new"><svg class="ic"><use href="#i-newspaper"/></svg><fmt:message key="common.articles"/></a>
+    <c:if test="${sessionScope.currentUser.can['POSTS']}"><a href="${ctx}/admin/posts/new"><svg class="ic"><use href="#i-newspaper"/></svg><fmt:message key="common.articles"/></a></c:if>
 </div>
 
 <div class="pop notif" id="notifPop">

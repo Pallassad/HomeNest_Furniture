@@ -72,7 +72,7 @@
                         <thead>
                         <tr>
                             <th class="ck"><input type="checkbox" data-ck-all aria-label="<fmt:message key='users.selectAll'/>"></th>
-                            <th><fmt:message key="common.users"/></th><th>Email</th><th><fmt:message key="users.phone"/></th><th><fmt:message key="common.role"/></th><th><fmt:message key="common.status"/></th>
+                            <th><fmt:message key="common.users"/></th><th>Email</th><th><fmt:message key="users.phone"/></th><th><fmt:message key="common.role"/></th><th><fmt:message key="users.permissions"/></th><th><fmt:message key="common.status"/></th>
                             <th><fmt:message key="common.lastSignIn"/></th><th><fmt:message key="common.created"/></th>
                             <th class="act"><span class="sr-only"><fmt:message key="users.actions"/></span></th>
                         </tr>
@@ -95,6 +95,14 @@
                                         <c:when test="${u.role == 'ADMIN'}"><span class="tag dark"><fmt:message key="role.ADMIN.short"/></span></c:when>
                                         <c:when test="${u.role == 'STAFF'}"><span class="tag blue"><fmt:message key="role.STAFF.short"/></span></c:when>
                                         <c:otherwise><span class="tag"><fmt:message key="role.CUSTOMER.short"/></span></c:otherwise>
+                                    </c:choose>
+                                </td>
+                                <%-- Số chức năng quản trị được cấp (Staff: x/20, Admin: toàn quyền) --%>
+                                <td class="num">
+                                    <c:choose>
+                                        <c:when test="${u.role == 'ADMIN'}"><span class="muted"><fmt:message key="users.perm.all"/></span></c:when>
+                                        <c:when test="${u.role == 'STAFF'}"><span class="mono" title="<fmt:message key='users.perm.countTitle'/>">${empty permCounts[u.id] ? 0 : permCounts[u.id]}/${permTotal}</span></c:when>
+                                        <c:otherwise><span class="muted">—</span></c:otherwise>
                                     </c:choose>
                                 </td>
                                 <td><span class="st ${u.locked ? 'critical' : 'good'}"><fmt:message key="${u.locked ? 'status.LOCKED.short' : 'status.ACTIVE.short'}"/></span></td>
@@ -134,7 +142,7 @@
                             </tr>
                         </c:forEach>
                         <c:if test="${empty result.items}">
-                            <tr><td colspan="9"><div class="empty"><b><fmt:message key="users.noOneMatchesThese"/></b><fmt:message key="users.tryRemovingSomeFilters"/>&#32;<a class="u" href="${ctx}/admin/users" style="color:var(--accent-ink)"><fmt:message key="users.viewFullList"/></a>.</div></td></tr>
+                            <tr><td colspan="10"><div class="empty"><b><fmt:message key="users.noOneMatchesThese"/></b><fmt:message key="users.tryRemovingSomeFilters"/>&#32;<a class="u" href="${ctx}/admin/users" style="color:var(--accent-ink)"><fmt:message key="users.viewFullList"/></a>.</div></td></tr>
                         </c:if>
                         </tbody>
                     </table>

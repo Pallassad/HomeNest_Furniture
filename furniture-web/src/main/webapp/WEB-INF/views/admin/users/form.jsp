@@ -99,6 +99,7 @@
                                 <input type="hidden" name="role" value="${form.role}">
                                 <span class="hint"><fmt:message key="userForm.youCannotChangeOwn"/></span>
                             </c:if>
+                            <c:if test="${not isSelf}"><span class="hint"><fmt:message key="userForm.perm.roleHint"/></span></c:if>
                             <span class="invalid-feedback"><c:out value="${errors.role}"/></span>
                         </div>
                         <div class="fld">
@@ -109,6 +110,36 @@
                             <c:if test="${isSelf}"><input type="hidden" name="status" value="${form.status}"></c:if>
                             <span class="invalid-feedback"><c:out value="${errors.status}"/></span>
                         </div>
+                    </div>
+                </section>
+
+                <%-- Chức năng được phép dùng: chỉ cho vai trò Nhân viên. admin.js ẩn/hiện khối này khi đổi #role.
+                     ADMIN luôn toàn quyền, CUSTOMER không vào khu quản trị: server bỏ qua các ô tick của 2 vai trò này. --%>
+                <section class="set perm-set" id="permSet" data-perm-role="STAFF" ${form.role == 'STAFF' ? '' : 'hidden'}>
+                    <div>
+                        <h3><fmt:message key="userForm.perm.title"/></h3>
+                        <p><fmt:message key="userForm.perm.note"/></p>
+                        <div class="perm-tools">
+                            <button type="button" class="btn sm" data-perm-all><fmt:message key="userForm.perm.selectAll"/></button>
+                            <button type="button" class="btn sm ghost" data-perm-none><fmt:message key="userForm.perm.clearAll"/></button>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="perm-grid ${not empty errors.permissions ? 'is-invalid' : ''}" role="group" aria-label="<fmt:message key='userForm.perm.title'/>">
+                            <c:forEach var="g" items="${permGroups}">
+                                <fieldset class="perm-grp">
+                                    <legend><fmt:message key="${g.labelKey}"/></legend>
+                                    <c:forEach var="p" items="${g.permissions}">
+                                        <label class="perm-ck">
+                                            <input type="checkbox" name="perm" value="${p.code}" ${form.permissionCodes[p.code] ? 'checked' : ''}>
+                                            <span><fmt:message key="${p.labelKey}"/></span>
+                                        </label>
+                                    </c:forEach>
+                                </fieldset>
+                            </c:forEach>
+                        </div>
+                        <span class="invalid-feedback"><c:out value="${errors.permissions}"/></span>
+                        <span class="hint"><span data-perm-count>${fn:length(form.permissions)}</span>/<c:out value="${permTotal}"/>&#32;<fmt:message key="userForm.perm.selected"/> · <fmt:message key="userForm.perm.adminOnlyHint"/></span>
                     </div>
                 </section>
 
