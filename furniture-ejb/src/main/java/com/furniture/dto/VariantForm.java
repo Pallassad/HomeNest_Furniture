@@ -7,10 +7,10 @@
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
 
 //---------------------------- EDIT1 ---------------------------//
-//  Editor			:	Claude
+//  Editor			:	Pham Nhut Gia Huy
 //  Edit date		:	04/12/2026
 //  Content			:	Thay o dimensions bang 3 o dai, ngang, cao (cm)
-//  ChangedSign		:	@claude
+//  ChangedSign		:	@huy
 
 package com.furniture.dto;
 
@@ -81,7 +81,7 @@ public class VariantForm implements Serializable {
 
 	/**
 	 * Số -> chữ cho ô nhập (null giữ nguyên).
-	 * @author Claude
+	 * @author Pham Nhut Gia Huy
 	 * @param n số cần đổi
 	 * @return chữ, hoặc null
 	 */

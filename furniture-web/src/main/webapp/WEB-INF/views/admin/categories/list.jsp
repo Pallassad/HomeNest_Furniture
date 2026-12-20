@@ -1,4 +1,4 @@
-<%-- Danh mục sản phẩm 2 cấp (F2 – Nguyễn Văn Đăng). 04/12 (Claude): tách riêng khỏi thương hiệu / không gian.
+<%-- Danh mục sản phẩm 2 cấp (F2 – Nguyễn Văn Đăng). 04/12 (@huy): tách riêng khỏi thương hiệu / không gian.
      Bảng cây + form thêm; bấm Sửa thì form chuyển sang chế độ sửa (?id=).
      Xóa chỉ ADMIN: danh mục đã có sản phẩm thì EJB chỉ ẩn. --%>
 <!DOCTYPE html>

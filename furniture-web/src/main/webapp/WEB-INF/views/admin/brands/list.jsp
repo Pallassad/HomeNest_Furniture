@@ -1,4 +1,4 @@
-<%-- Thương hiệu (F2 – Nguyễn Văn Đăng). 04/12 (Claude): tách thành trang riêng /admin/brands.
+<%-- Thương hiệu (F2 – Nguyễn Văn Đăng). 04/12 (@huy): tách thành trang riêng /admin/brands.
      Bấm Sửa thì form chuyển sang chế độ sửa (?id=). Xóa chỉ ADMIN; thương hiệu đang dùng thì báo lỗi. --%>
 <!DOCTYPE html>
 <html lang="${lang}">

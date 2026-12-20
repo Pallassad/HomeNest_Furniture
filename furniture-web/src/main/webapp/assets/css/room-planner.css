@@ -1,4 +1,4 @@
-/* Thiết kế phòng 3D (Claude, 04/12) – trang /room-planner.
+/* Thiết kế phòng 3D (Pham Nhut Gia Huy, 04/12) – trang /room-planner.
    Dùng thêm .wrap, .btn, .input, .acc-head có sẵn trong home.css.
    Khung 3D: mọi phần tử đặt tại gốc .rp-stage (transform-origin 0 0),
    vị trí / góc quay do room-planner.js ghi vào style. 1px = 1cm trước khi co giãn. */

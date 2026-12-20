@@ -1,4 +1,4 @@
-/* Thiết kế phòng 3D (Claude, 04/12). Trang /room-planner.
+/* Thiết kế phòng 3D (Pham Nhut Gia Huy, 04/12). Trang /room-planner.
    - Phòng = đa giác mặt sàn (đơn vị cm) + chiều cao. Góc kéo tự do, nên
      tường có thể chéo bất kỳ; bấm đôi lên cạnh để thêm góc, lên góc để xóa.
    - Đồ = khối hộp đúng dài x ngang x cao của biến thể, dán ảnh sản phẩm

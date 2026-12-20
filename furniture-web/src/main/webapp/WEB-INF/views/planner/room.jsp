@@ -1,4 +1,4 @@
-<%-- Thiết kế phòng 3D (Claude, 04/12). Không cần đăng nhập, không lưu lên server:
+<%-- Thiết kế phòng 3D (Pham Nhut Gia Huy, 04/12). Không cần đăng nhập, không lưu lên server:
      room-planner.js lưu phòng + đồ đã đặt vào localStorage của trình duyệt.
      Trái: kích thước phòng, tìm sản phẩm (/room-planner/products), đồ trong phòng.
      Giữa: mặt bằng 2D (SVG) để kéo góc tường / đồ; đồ không ra khỏi phòng, không xuyên qua nhau, nâng lên cao bằng ô Cách mặt sàn. Phải: khung 3D dựng bằng CSS 3D, ảnh sản phẩm dán lên khối hộp đúng kích thước.

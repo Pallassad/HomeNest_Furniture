@@ -1,5 +1,5 @@
 {
-    // Antigravity / VS Code: Ctrl+Shift+P -> "Tasks: Run Task"
+    // VS Code: Ctrl+Shift+P -> "Tasks: Run Task"
     // Cần đặt biến môi trường GLASSFISH_HOME (VD: C:\glassfish7)
     "version": "2.0.0",
     "tasks": [

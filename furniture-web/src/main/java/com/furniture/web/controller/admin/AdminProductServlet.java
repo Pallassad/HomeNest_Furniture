@@ -18,10 +18,10 @@
 //  Content			:	Luu anh qua UploadService dung chung (bo UploadUtil)
 //  ChangedSign		:	@huy
 //---------------------------- EDIT3 ---------------------------//
-//  Editor			:	Claude
+//  Editor			:	Pham Nhut Gia Huy
 //  Edit date		:	04/12/2026
 //  Content			:	Bien the: doc 3 o dai, ngang, cao thay cho dimensions
-//  ChangedSign		:	@claude
+//  ChangedSign		:	@huy
 
 package com.furniture.web.controller.admin;
 

@@ -11,10 +11,10 @@
 //  Content			:	isSafeUrl dung chung; xoa file anh tai len khi xoa anh
 //  ChangedSign		:	@huy
 //---------------------------- EDIT2 ---------------------------//
-//  Editor			:	Claude
+//  Editor			:	Pham Nhut Gia Huy
 //  Edit date		:	04/12/2026
 //  Content			:	Bien the: kich thuoc tach dai / ngang / cao (cm)
-//  ChangedSign		:	@claude
+//  ChangedSign		:	@huy
 //---------------------------- EDIT3 ---------------------------//
 //  Editor			:	Nguyen Ngoc Tuong Vy
 //  Edit date		:	09/12/2026
@@ -536,11 +536,11 @@ public class ProductService implements ProductServiceLocal {
 		p.getSpaces().addAll(spaces);
 	}
 
-	// @claude
+	// @huy
 	/**
 	 * Đọc 1 cạnh kích thước (cm). Bỏ trống được; có nhập thì phải là số
 	 * nguyên từ 1 đến MAX_SIZE_CM, sai thì ghi lỗi vào đúng ô.
-	 * @author Claude
+	 * @author Pham Nhut Gia Huy
 	 * @param text chữ người dùng nhập (đã cắt khoảng trắng)
 	 * @param field tên ô: length | width | height
 	 * @param errors nơi ghi lỗi

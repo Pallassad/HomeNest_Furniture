@@ -1,6 +1,6 @@
 <%-- Đầu trang khách. Mục có class js-coming-soon là nút mẫu, bấm sẽ báo "đang phát triển".
      03/12 (Đăng): Sản phẩm, Tìm kiếm trỏ về trang /products.
-     04/12 (Claude): thêm mục Thiết kế phòng 3D (/room-planner).
+     04/12 (@huy): thêm mục Thiết kế phòng 3D (/room-planner).
      07/12 (Đăng): thêm mục Vòng quay may mắn (/events, phải đăng nhập).
      08/12 (@nhat): thêm Thuê nội thất (/rentals) và Thuê nội thất của tôi.
      10/12 (@huy): mục Không gian thành menu xổ (navSpaces do ShopNavFilter nạp).

@@ -13,11 +13,11 @@
 //  ChangedSign		:	@nvdang
 
 //---------------------------- EDIT2 ---------------------------//
-//  Editor			:	Claude
+//  Editor			:	Pham Nhut Gia Huy
 //  Edit date		:	04/12/2026
 //  Content			:	Tach cot dimensions thanh length_cm, width_cm,
 //						height_cm (dung cho khong gian 3D)
-//  ChangedSign		:	@claude
+//  ChangedSign		:	@huy
 
 package com.furniture.entity;
 
@@ -61,7 +61,7 @@ public class ProductVariant implements Serializable {
 	@Column(name = "material", length = 100)
 	private String material;
 
-	// @claude: kích thước (cm) tách 3 cột để dựng mô hình 3D
+	// @huy: kích thước (cm) tách 3 cột để dựng mô hình 3D
 	@Column(name = "length_cm")
 	private Integer lengthCm;
 
@@ -151,10 +151,10 @@ public class ProductVariant implements Serializable {
 		return "ACTIVE".equals(status);
 	}
 
-	// @claude: ghép lại chuỗi kích thước cho JSP như trước khi tách cột
+	// @huy: ghép lại chuỗi kích thước cho JSP như trước khi tách cột
 	/**
 	 * Kích thước dạng chữ: "200 x 90 x 85 cm", bỏ qua cạnh chưa nhập.
-	 * @author Claude
+	 * @author Pham Nhut Gia Huy
 	 * @return chuỗi kích thước, null nếu chưa nhập cạnh nào
 	 */
 	public String getDimensions() {

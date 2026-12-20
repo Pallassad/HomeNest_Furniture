@@ -39,7 +39,7 @@
         <%-- F2 Sản phẩm, combo · F3 Nhà cung cấp · F4 Nhập kho (Đăng). 03/12: Sản phẩm, Danh mục, Nhà cung cấp, Phiếu nhập đã có trang thật; Combo vẫn là nút mẫu. --%>
         <div class="grp"><fmt:message key="nav.catalog"/></div>
         <a class="nav-a ${activeMenu == 'products' ? 'on' : ''}" href="${ctx}/admin/products" title="<fmt:message key='common.products'/>"><svg class="ic"><use href="#i-package"/></svg><span><fmt:message key="common.products"/></span></a>
-        <%-- 04/12 (Claude): tách Danh mục & không gian thành 3 mục riêng --%>
+        <%-- 04/12 (@huy): tách Danh mục & không gian thành 3 mục riêng --%>
         <a class="nav-a ${activeMenu == 'categories' ? 'on' : ''}" href="${ctx}/admin/categories" title="<fmt:message key='catalog.categories'/>"><svg class="ic"><use href="#i-folder-tree"/></svg><span><fmt:message key="catalog.categories"/></span></a>
         <a class="nav-a ${activeMenu == 'brands' ? 'on' : ''}" href="${ctx}/admin/brands" title="<fmt:message key='catalog.brands'/>"><svg class="ic"><use href="#i-tag"/></svg><span><fmt:message key="catalog.brands"/></span></a>
         <a class="nav-a ${activeMenu == 'spaces' ? 'on' : ''}" href="${ctx}/admin/spaces" title="<fmt:message key='catalog.spaces'/>"><svg class="ic"><use href="#i-sofa"/></svg><span><fmt:message key="catalog.spaces"/></span></a>

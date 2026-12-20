@@ -178,7 +178,7 @@
                                     <input type="text" id="material" name="material" maxlength="100" class="inp ${not empty vErrors.attrs ? 'is-invalid' : ''}" value="<c:out value='${variantForm.material}'/>">
                                     <span class="invalid-feedback"><c:out value="${vErrors.attrs}"/></span>
                                 </div>
-                                <%-- 04/12 (Claude): kích thước tách 3 ô dài / ngang / cao (cm) cho không gian 3D --%>
+                                <%-- 04/12 (@huy): kích thước tách 3 ô dài / ngang / cao (cm) cho không gian 3D --%>
                                 <c:forEach var="dim" items="${['length','width','height']}">
                                 <div class="fld">
                                     <label for="${dim}"><fmt:message key="product.variant.${dim}"/></label>

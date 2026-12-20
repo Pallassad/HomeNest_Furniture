@@ -7,11 +7,11 @@
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
 
 //---------------------------- EDIT1 ---------------------------//
-//  Editor			:	Claude
+//  Editor			:	Pham Nhut Gia Huy
 //  Edit date		:	04/12/2026
 //  Content			:	Tach 3 trang rieng: /admin/categories,
 //						/admin/brands, /admin/spaces
-//  ChangedSign		:	@claude
+//  ChangedSign		:	@huy
 //---------------------------- EDIT2 ---------------------------//
 //  Editor			:	Pham Nhut Gia Huy
 //  Edit date		:	10/12/2026
@@ -59,7 +59,7 @@ import java.util.Objects;
 public class AdminCategoryServlet extends AbstractAdminServlet {
 
 	private static final long serialVersionUID = 1L;
-	// @claude: đường dẫn trang -> loại bản ghi
+	// @huy: đường dẫn trang -> loại bản ghi
 	private static final Map<String, String> TYPES = Map.of(
 			"/admin/categories", "category",
 			"/admin/brands", "brand",
@@ -275,7 +275,7 @@ public class AdminCategoryServlet extends AbstractAdminServlet {
 	 */
 	private void show(HttpServletRequest req, HttpServletResponse resp,
 			String type) throws ServletException, IOException {
-		// @claude: "/admin/brands" -> "brands" (tên menu = tên thư mục JSP)
+		// @huy: "/admin/brands" -> "brands" (tên menu = tên thư mục JSP)
 		String page = req.getServletPath().substring(7);
 
 		switch (type) {

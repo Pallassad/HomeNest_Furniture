@@ -1,4 +1,4 @@
-<%-- Không gian (F2 – Nguyễn Văn Đăng). 04/12 (Claude): tách thành trang riêng /admin/spaces.
+<%-- Không gian (F2 – Nguyễn Văn Đăng). 04/12 (@huy): tách thành trang riêng /admin/spaces.
      Bấm Sửa thì form chuyển sang chế độ sửa (?id=). Xóa chỉ ADMIN; không gian đang dùng thì báo lỗi.
      10/12 (@huy): tải ảnh từ máy, tô sáng dòng vừa lưu (?saved=), sửa nhãn ô ảnh. --%>
 <!DOCTYPE html>

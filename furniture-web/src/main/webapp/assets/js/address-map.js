@@ -1,7 +1,7 @@
 /* address-map.js — Bản đồ MINH HỌA địa chỉ (Leaflet 1.9.4 tự host + Nominatim của OpenStreetMap).
    Không lưu tọa độ, không sửa CSDL. Tìm không ra hoặc mất mạng thì tự ẩn, form vẫn lưu bình thường.
 
-   Cách dùng (xem docs/Claude_0911_TrangCaNhan.md):
+   Cách dùng:
      <div class="addr-map-box" data-map-box hidden>
          <div class="addr-map" data-address-map data-address="12 Lý Thái Tổ, Phường Hoàn Kiếm, Thành phố Hà Nội"></div>
          <p class="hint" data-map-note></p>

@@ -3,7 +3,7 @@
 //  Purpose			:	Trang thiet ke phong 3D cho khach va API tim san
 //						pham kem kich thuoc de dat vao phong
 //  Create date		:	04/12/2026
-//  Author			:	Claude
+//  Author			:	Pham Nhut Gia Huy
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
 
@@ -37,7 +37,7 @@ import java.io.IOException;
  *  GET /room-planner                    trang thiết kế
  *  GET /room-planner/products?q=&page=  JSON sản phẩm đang bán kèm kích
  *                                       thước từng biến thể (cm)
- * @author Claude
+ * @author Pham Nhut Gia Huy
  */
 @WebServlet(name = "RoomPlannerServlet", urlPatterns = {"/room-planner",
 	"/room-planner/products"})
@@ -53,7 +53,7 @@ public class RoomPlannerServlet extends HttpServlet {
 
 	/**
 	 * Mở trang hoặc trả JSON sản phẩm theo đường dẫn.
-	 * @author Claude
+	 * @author Pham Nhut Gia Huy
 	 * @param req request hiện tại
 	 * @param resp response
 	 */
@@ -70,7 +70,7 @@ public class RoomPlannerServlet extends HttpServlet {
 	/**
 	 * Tìm sản phẩm đang bán (dùng lại ProductService.browse nên chỉ có
 	 * sản phẩm khách được thấy) và trả JSON.
-	 * @author Claude
+	 * @author Pham Nhut Gia Huy
 	 * @param req request hiện tại
 	 * @param resp response
 	 */
@@ -97,7 +97,7 @@ public class RoomPlannerServlet extends HttpServlet {
 
 	/**
 	 * 1 sản phẩm: tên, link, ảnh, các biến thể đang bán kèm kích thước.
-	 * @author Claude
+	 * @author Pham Nhut Gia Huy
 	 * @param req request hiện tại (lấy context path)
 	 * @param p sản phẩm
 	 * @return đối tượng JSON
@@ -136,7 +136,7 @@ public class RoomPlannerServlet extends HttpServlet {
 	/**
 	 * Ghi 1 cạnh kích thước; chưa nhập thì ghi null để JS dùng cỡ ước
 	 * lượng.
-	 * @author Claude
+	 * @author Pham Nhut Gia Huy
 	 * @param o đối tượng JSON đang dựng
 	 * @param key tên khóa
 	 * @param cm kích thước (cm) hoặc null
