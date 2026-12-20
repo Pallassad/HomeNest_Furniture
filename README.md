@@ -2,7 +2,7 @@
 
 Đồ án nhóm 6 – CUSC Mekong Delta Aptech.
 
-Phần đã làm và phần còn lại của từng người: xem **`CLAUDE.md` mục 1 (Tiến độ)** và **mục 5 (Việc còn lại)**.
+Phần đã làm và việc còn lại của từng người: xem **`HomeNest_Spec.md` mục 3 (Hiện trạng) và mục 11 (Việc còn lại)**. Trước khi nộp bài: xem **mục 10** bên dưới.
 Chức năng nào chưa làm thì nút bấm hiện thông báo "đang phát triển".
 
 | Công nghệ | Phiên bản |
@@ -119,7 +119,7 @@ Có 2 bộ giao diện tách riêng, **không dùng Bootstrap**, không cần In
 </body>
 </html>
 ```
-Chữ hiển thị KHÔNG viết thẳng vào JSP: thêm khóa (`products.title`, `products.intro`...) vào cả `messages_vi.properties` và `messages_en.properties` – xem **Claude.md › Đa ngôn ngữ**.
+Chữ hiển thị KHÔNG viết thẳng vào JSP: thêm khóa (`products.title`, `products.intro`...) vào cả `messages_vi.properties` và `messages_en.properties` – xem **mục 8 (Đa ngôn ngữ)**.
 Servlet đặt `req.setAttribute("activeMenu", "products")`. Trong `_sidebar.jspf`, đổi nút `js-coming-soon` của mục đó thành `<a class="nav-a ${activeMenu == 'products' ? 'on' : ''}" href="${ctx}/admin/products">`. Ô tìm nhanh Ctrl+K tự nhận link mới.
 
 Các thành phần có sẵn trong `admin.css`: `.btn` (`.pri`, `.ghost`, `.sm`, `.danger`), `.card`, `.kpi`, `.tabs`/`.tab`, `.toolbar`, `.tbl`, `.st.good|warning|critical|info` (chấm trạng thái), `.tag` (`.dark`, `.blue`), `.pop` (menu bật lên, mở bằng `data-pop="id"`), nút submit có `data-confirm="Tiêu đề|Mô tả"` sẽ hỏi lại trước khi gửi, `.set` + `.form` + `.fld` + `.inp` (form).
@@ -190,13 +190,13 @@ Chưa đặt key thì trang tư vấn vẫn chạy ở chế độ **dự phòng
    -Dhomenest.ai.baseUrl=https://generativelanguage.googleapis.com/v1beta/openai/
    -Dhomenest.ai.model=gemini-3.1-flash-lite
    ```
-   `-Dhomenest.ai.mock=true` chỉ để thử giao diện, không gọi AI thật. **Không bật khi demo hoặc nộp bài** (xem ⚠️ đầu `CLAUDE.md`). Đổi sang nhà cung cấp khác: đổi `baseUrl`, `model` và key; nhà cung cấp phải theo chuẩn OpenAI Chat Completions.
+   `-Dhomenest.ai.mock=true` chỉ để thử giao diện, không gọi AI thật. **Không bật khi demo hoặc nộp bài** (xem mục 10). Đổi sang nhà cung cấp khác: đổi `baseUrl`, `model` và key; nhà cung cấp phải theo chuẩn OpenAI Chat Completions.
 4. Kiểm tra: mở `/account/advisor/new`. Không còn dòng "Trợ lý AI tạm ngừng" là đã gọi được AI. `server.log` có dòng `AI config: ... key: đã đặt` (log không bao giờ ghi key).
 5. Giới hạn: 5 phiên / ngày / khách, 20 câu / phiên, 500 ký tự / câu, 300 câu trả lời AI / ngày toàn hệ thống. Hết lượt thì chuyển sang gợi ý theo bộ lọc.
 6. Gói miễn phí của Google dùng nội dung trò chuyện để cải tiến sản phẩm của Google, nên **chỉ nhập dữ liệu demo**, không nhập thông tin thật của khách.
-7. Lỗi `PKIX path building failed` / `SSLHandshakeException`: xem `CLAUDE.md` mục 5.3.
+7. Lỗi `PKIX path building failed` / `SSLHandshakeException` khi gọi AI: xem mục 9.
 
-### 2.5 Antigravity
+### 2.5 VS Code (không bắt buộc)
 Cài các extension: **Extension Pack for Java**, **Maven for Java**.
 Project đã có sẵn các task trong `.vscode/tasks.json`. Mở bằng `Ctrl+Shift+P → Tasks: Run Task`:
 - `1. Build (mvn clean package)`
@@ -296,7 +296,7 @@ Mở **http://localhost:8080/furniture**
 3. Servlet → `furniture-web/.../controller/admin/`, đặt `urlPatterns = "/admin/<tên>/*"`.
 4. JSP → `WEB-INF/views/admin/<tên>/`, dùng `_sidebar.jspf` và `_topbar.jspf` như `users/list.jsp`.
 5. Trong `_sidebar.jspf`, đổi `<button class="js-coming-soon">` của mục đó thành `<a href="${ctx}/admin/<tên>">`.
-6. Mọi chữ hiển thị (JSP, flash message, lỗi) lấy từ `src/main/resources/i18n/messages_vi|en.properties` – xem **Claude.md**.
+6. Mọi chữ hiển thị (JSP, flash message, lỗi) lấy từ `src/main/resources/i18n/messages_vi|en.properties` – xem **mục 8**.
 
 ## 6. Lỗi thường gặp
 
@@ -315,3 +315,226 @@ Mở **http://localhost:8080/furniture**
 | Ô VNPAY bị khóa, ghi *Cửa hàng chưa bật thanh toán VNPAY* | Chưa thêm 2 JVM option VNPAY hoặc chưa khởi động lại GlassFish (mục 2.3) |
 | VNPAY báo *Sai chữ ký* / *Invalid signature* | `hashSecret` sai hoặc thừa dấu cách khi dán vào JVM option |
 | Đã chép code mới nhưng web vẫn chạy bản cũ | Build project cha rồi Run lại **EAR**, không chỉ deploy riêng phần web |
+
+## 7. Quy tắc viết code (bắt buộc cho mọi thành viên)
+
+**Code phải ngắn gọn, không dài dòng lan man.** Chức năng vẫn phải đầy đủ, nhưng viết theo cách ngắn và dễ đọc nhất có thể.
+
+- **Không chép lại đoạn code đã có.** Thấy đoạn giống nhau từ 2 chỗ trở lên thì tách thành hàm dùng chung. Trước khi viết hàm mới, xem các hàm sẵn có:
+
+| Cần làm | Dùng hàm có sẵn |
+| --- | --- |
+| Kiểm tra chuỗi rỗng, cắt khoảng trắng | `TextUtil.isBlank(s)`, `TextUtil.trimToNull(s)` |
+| Kiểm tra email | `TextUtil.isEmail(s)` |
+| Tìm kiếm LIKE (thoát `%`, `_`) | `TextUtil.likePattern(kw)` + `LIKE :kw ESCAPE '\'` |
+| Số điện thoại khách | `PhoneUtil.normalize(s)`, `PhoneUtil.isValid(s)` |
+| Phân trang | `PageResult.fetch(countQuery, listQuery, params, page, size)` |
+| Lỗi cho đúng 1 ô nhập | `throw BusinessException.field("price", "error.price.negative");` |
+| Hiện lại form khi có lỗi (Servlet) | `I18n.showErrors(req, e);` |
+| Tạo slug từ tiêu đề (bỏ dấu) | `TextUtil.slugify(title, maxLength)` |
+| Kiểm tra link ảnh / link bấm (chặn `javascript:`) | `TextUtil.isSafeUrl(url, allowLocal)` |
+| Lọc HTML người dùng soạn (chống XSS) | `HtmlUtil.clean(html)`, `HtmlUtil.hasContent(html)` |
+| Phần đường dẫn sau `/admin/xxx/*` | `WebUtils.action(req)` |
+| Form có ảnh tải lên (lưu ảnh, xóa ảnh cũ / ảnh rác) | `Uploads.save(req, uploadService, "ô file", "thư mục", ảnhCũ, url -> ...)`; nhiều file một lần: `uploadService.save("thư mục", in)` (xem `AdminProductServlet.saveImage`) |
+| Slug không trùng trong bảng | `CatalogUtil.uniqueSlug(em, "Product", tên, độDàiCột, idĐangSửa)` |
+| Đọc tiền / số nguyên người dùng nhập | `CatalogUtil.parseMoney(s)`, `CatalogUtil.parseInt(s)` |
+| Giá trị thuộc tập cho phép (an toàn với `null`) | `CatalogUtil.isOneOf(set, value)` |
+| Lớp cha cho servlet quản trị (điều hướng, chạy thao tác + flash) | `AbstractAdminServlet` |
+
+- **Không tạo đối tượng thừa** chỉ để gọi một hàm kiểm tra (VD tạo `UserForm` chỉ để kiểm tra mật khẩu): sửa hàm để nhận thẳng tham số.
+- **Hai hàm gần giống nhau** (VD xóa / đặt mặc định) thì gộp thành 1 hàm có tham số `boolean`.
+- **Chú thích ít mà đúng chỗ:** chỉ ghi khi giải thích *vì sao* (lý do bảo mật, lỗi của thư viện...). Không ghi chú lặp lại điều code hoặc khóa i18n đã nói rõ (VD không viết `// Vui lòng nhập email.` phía trên `"error.email.required"`).
+- Vẫn tuân thủ chuẩn CUSC (tóm tắt ngay bên dưới).
+
+### Tóm tắt tiêu chuẩn lập trình Java CUSC (WEB1210_07.13 v1.1)
+
+**1. Tổ chức file**
+- Mỗi file `.java` chỉ có 1 public class / interface, đặt đầu tiên. File không quá **2000 dòng**.
+- Thứ tự trong file: chú thích đầu file → `package` → `import` → class.
+- Thứ tự trong class: Javadoc class → khai báo class → hằng số (`static final`) → biến `static` → biến instance → constructor → các method (nhóm theo chức năng) → getter/setter → inner class. Mỗi nhóm xếp theo `public` → `protected` → mặc định → `private`.
+
+**2. Chú thích đầu file (bắt buộc)**
+```java
+//---------------------------- MAIN ----------------------------//
+//  Filename		:	AppointmentService.java
+//  Purpose			:	Nghiep vu dat lich showroom / khao sat tai nha
+//  Create date		:	02/12/2026
+//  Author			:	Pham Nhut Gia Huy
+//  Version			:	1.0
+//  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	<người sửa>          (thêm khi sửa file của người khác)
+//  Edit date		:	<ngày sửa>
+//  Content			:	<nội dung sửa>
+//  ChangedSign		:	@ten (đánh dấu chỗ code bị đổi)
+```
+
+**3. Trình bày**
+- Dòng ≤ **80 ký tự**. Thụt lề bằng **Tab**, mỗi cấp 1 Tab.
+- `{` ở **cuối dòng**, `}` ở **dòng riêng**.
+- Ngắt dòng: sau dấu phẩy, trước toán tử. Dòng tiếp theo thụt **2 Tab**. Không ngắt giữa cặp `( )` nếu tránh được.
+
+**4. Chú thích**
+- **Javadoc `/** */` cho mọi class và method**: mô tả mục đích + `@author`, `@param` (đủ từng tham số), `@return` (nếu không phải `void`). Có thể thêm `@throws`, `@see`. Getter/setter đơn giản được phép bỏ qua (code mẫu của chuẩn cũng vậy).
+- *"Quá nhiều chú thích sẽ làm giảm chất lượng code"*: chỉ chú thích chỗ khó hiểu. Không đóng khung chú thích bằng ký tự đặc biệt. Không dùng `//` liên tục để viết đoạn văn (chỉ dùng để tạm tắt code).
+
+**5. Khai báo**
+- Mỗi dòng **1 biến**: `int level;` `int size;` (không viết `int level, size;`).
+- Mảng: `int[] a` (không viết `int a[]`).
+- Khởi tạo biến ngay khi khai báo nếu được. Khai báo ở **đầu block** (riêng biến đếm vòng `for` được khai báo trong `for`).
+- Không đặt biến cùng tên che biến ở cấp ngoài.
+
+**6. Câu lệnh**
+- **Luôn có `{ }`**, kể cả `if` / `for` / `while` chỉ có 1 lệnh.
+- Mỗi dòng **1 câu lệnh**.
+- `switch` **luôn có `default`** (kèm `break`). Case cố ý rơi xuống case sau thì ghi `/* falls through */`.
+- `return` không bọc ngoặc trừ khi giúp dễ đọc hơn.
+- Vòng `for` không dùng quá 3 biến trong phần khởi tạo / cập nhật.
+
+**7. Khoảng trắng**
+- 2 dòng trống giữa các phần lớn của file (sau `import`, giữa các class); 1 dòng trống giữa các method và trước khối chú thích.
+- Có dấu cách: sau từ khóa (`if (`, `while (`), sau dấu phẩy, hai bên toán tử (trừ `.`, `++`, `--`), sau ép kiểu `(int) x`.
+
+**8. Đặt tên**
+- Tên **có nghĩa**, nói rõ mục đích; dài **≤ 20 ký tự**; tránh viết tắt, tránh tên gần giống nhau.
+- **Dấu gạch dưới chỉ dùng cho hằng số** (`MAX_PER_SLOT`). Class: `PascalCase`; method / biến: `camelCase`.
+- Tên file không có khoảng trắng. (Quy ước `Dm…` / `DM_DS….xhtml` trong chuẩn dành cho dự án JSF; project này dùng JSP nên giữ cách đặt tên `XxxService`, `XxxServlet`, `xxx.jsp` hiện tại.)
+
+
+## 8. Đa ngôn ngữ VI | EN
+
+### Cách hoạt động
+
+```
+Trình duyệt ──► LocaleFilter (chạy đầu tiên)
+                 │ đọc cookie "lang" (vi|en), không có -> "vi"
+                 │ request.setAttribute("lang", "vi")
+                 │ + đặt locale cho thư viện JSTL <fmt:...>
+                 ▼
+             CsrfFilter ─► AuthFilter ─► Servlet ─► JSP
+                                          │          │
+                         I18n.t(req,"khóa")          <fmt:message key="khóa"/>
+                                          ▼          ▼
+                         i18n/messages_vi.properties  hoặc  messages_en.properties
+
+Bấm "EN" ─► GET /lang?l=en&back=/admin/users?page=2
+            LanguageServlet: lưu cookie lang=en (1 năm) ─► redirect về trang cũ
+```
+
+- **Lưu bằng cookie, không dùng session**, nên đăng xuất xong vẫn giữ ngôn ngữ đã chọn.
+- `back` chỉ nhận đường dẫn nội bộ (`WebUtils.isSafeRedirect`) để chặn lỗ hổng Open Redirect.
+- Trang hiện ra sau POST trong khu admin (ví dụ form báo lỗi ở `/admin/users/create`) không mở lại bằng GET được. Với những trang này, nút ngôn ngữ quay về `crumbHref` (ví dụ `/admin/users`).
+- Bản tiếng Việt dùng file `messages_vi.properties`. Không có file gốc `messages.properties`, nên mỗi chữ chỉ phải viết ở **2 file**.
+
+#### Đặt tên khóa
+
+`<khu vực>.<tên>`: ví dụ `common.users`, `nav.payments`, `dash.title`, `users.confirm.delete.msg`, `error.email.taken`.
+
+| Tiền tố | Dùng cho |
+| --- | --- |
+| `common.*` | chữ dùng ở nhiều trang (Hủy, Đăng nhập, Người dùng…) |
+| `header.*`, `footer.*`, `home.*`, `login.*`, `register.*` | trang khách |
+| `nav.*`, `topbar.*`, `admin.*`, `dash.*`, `users.*`, `userForm.*` | khu quản trị |
+| `role.*`, `status.*` | enum `Role`, `UserStatus` (`.short` = nhãn gọn trong bảng) |
+| `error.*` | trang lỗi + lỗi nghiệp vụ EJB ném ra |
+| `flash.*` | thông báo sau thao tác (Servlet) |
+| `js.*` | chữ trong `admin.js` / `home.js` |
+
+Module mới nên dùng tiền tố riêng, ví dụ `products.*`, `orders.*`, `posts.*`, để các thành viên không đụng khóa của nhau.
+
+---
+
+### Thêm chữ mới – làm thế nào?
+
+**Bước 1: thêm khóa vào CẢ HAI file** `furniture-web/src/main/resources/i18n/`.
+
+```properties
+# messages_vi.properties
+products.title=Sản phẩm · Quản trị HomeNest
+products.deleted=Đã xóa sản phẩm {0}.
+
+# messages_en.properties
+products.title=Products · HomeNest Admin
+products.deleted=Deleted product {0}.
+```
+
+**Bước 2: dùng khóa trong code.** Mỗi trường hợp viết như sau:
+
+| Trường hợp | Viết như sau |
+| --- | --- |
+| Chữ thường trong JSP | `<h1><fmt:message key="common.products"/></h1>` |
+| Trong thuộc tính HTML | `placeholder="<fmt:message key='products.search'/>"` (bên trong dùng nháy **đơn**) |
+| Có tham số `{0}` | `<fmt:message key="users.resultCount"><fmt:param value="${result.total}"/></fmt:message>` |
+| Gán vào biến | `<fmt:message key="common.products" var="crumb"/>` (thay cho `<c:set var="crumb" value="Sản phẩm"/>`) |
+| Khóa đổi theo điều kiện | `<fmt:message key="${isEdit ? 'userForm.saveChanges' : 'common.createAccount'}"/>` |
+| Enum | `<fmt:message key="role.${u.role}"/>` (không dùng `${u.role.label}` nữa) |
+| Flash trong Servlet | `WebUtils.flash(req, "success", I18n.t(req, "products.deleted", p.getName()));` |
+| Lỗi nghiệp vụ trong EJB | `throw new BusinessException("error.product.outOfStock");` |
+| Lỗi theo ô nhập (EJB) | `errors.put("price", "error.price.negative");` |
+| Hiện lỗi EJB ở Servlet | `req.setAttribute("error", I18n.message(req, e));` · `req.setAttribute("errors", I18n.fieldErrors(req, e));` |
+| Chữ trong JS | thêm `data-xxx="<fmt:message key='js.xxx'/>"` vào `<div id="i18n">` trong `_scripts.jspf`, trong JS gọi `t('xxx')` |
+
+**Ví dụ đầy đủ: Servlet xóa sản phẩm**
+
+```java
+try {
+    productService.delete(id);
+    WebUtils.flash(req, "success", I18n.t(req, "products.deleted", name));
+} catch (BusinessException e) {
+    WebUtils.flash(req, "danger", I18n.message(req, e));   // e.getMessage() là KHÓA, I18n dịch ra chữ
+}
+```
+
+#### Lưu ý khi viết file `.properties`
+
+1. **Thiếu khóa thì không làm sập trang:**
+   - JSP hiện `???products.title???`, nhìn thấy ngay để sửa.
+   - `I18n.t()` hiện nguyên chuỗi truyền vào, nên code cũ còn ném câu tiếng Việt vẫn chạy.
+2. **Câu có `{0}`** được xử lý bằng `MessageFormat`, nên dấu nháy đơn `'` phải viết 2 lần: `''`. Tốt nhất là tránh dùng `'`. Tiếng Anh viết `cannot`, `do not`, hoặc dùng nháy cong `’`.
+3. **Không dùng dấu `"`** trong nội dung, vì chữ được in thẳng vào thuộc tính HTML (`title="..."`, `data-confirm="..."`).
+4. **Dấu `&`** trong chữ HTML viết là `&amp;` (ví dụ `Kho &amp; phiếu nhập`).
+5. File lưu bằng **UTF-8**. Java 11+ đọc `.properties` theo UTF-8. Nếu NetBeans hiện sai dấu khi mở file, kiểm tra **Project Properties › Sources › Encoding = UTF-8**.
+6. **Thêm khóa mới thì thêm vào cả 2 file**, đúng cùng tên khóa.
+
+
+## 9. Lưu ý kỹ thuật (đọc trước khi sửa code)
+
+- **`BusinessException` có `rollback = true`.** EJB gọi EJB khác mà bên kia ném lỗi thì transaction bị đánh dấu hủy, kể cả khi bên gọi đã `catch`. Hàm chỉ đọc mà cần bắt lỗi để hiện lên trang (ví dụ `OrderService.summarize`, `RentalService.preview`) phải đặt `@TransactionAttribute(TransactionAttributeType.SUPPORTS)`, nếu không trang báo lỗi 500.
+- **Nội dung HTML người dùng soạn (bài viết...) phải lọc ở cả 2 đầu:** `HtmlUtil.clean` lúc lưu (`PostService`) và lúc hiển thị (`PostServlet`, form sửa bài trong `AdminPostServlet`). Lý do: dữ liệu có thể bị chèn thẳng vào CSDL, và Quill 2.0.3 (bản mới nhất) vẫn thuộc advisory XSS GHSA-v3m3-f69x-jf25, chưa có bản vá. In HTML thô (`${body}`) chỉ với chuỗi đã qua `HtmlUtil.clean`; chữ thường in bằng `<c:out>`.
+- **`<fmt:message>` không tự thoát ký tự cho `<fmt:param>`.** Tham số là chữ người dùng / nhân viên nhập (tên, tiêu đề, mã, email, username, ghi chú...) phải viết `<fmt:param value="${fn:escapeXml(x.name)}"/>` (hoặc `<fmt:param><c:out value="${...}"/></fmt:param>`); số, ngày, enum thì giữ nguyên. Không bọc thì chữ có `"` hoặc `<` phá thuộc tính HTML (`aria-label`, `data-confirm`), gây XSS. Đã rà toàn bộ `views/` ngày 10/12.
+- **Không đặt bí mật bằng JVM option:** GlassFish ghi giá trị JVM options vào `server.log` khi sửa lúc đang chạy. Bí mật (key AI...) đặt bằng biến môi trường (VD `HOMENEST_AI_KEY`). Khi đọc `server.log` không in các dòng chứa `jvm-options` hoặc `Property homenest`; chỉ grep `AI config` / `HomeNest 500` / `SEVERE` của ứng dụng.
+- **Gọi HTTPS ra ngoài (AI...) có thể lỗi `SSLHandshakeException` / `PKIX path building failed`** vì kho chứng chỉ JDK của GlassFish thiếu chứng chỉ gốc (hoặc máy qua proxy / antivirus chèn chứng chỉ). `AiClient` tạo `SSLContext` riêng tin cả kho JDK (`cacerts`) lẫn kho Windows (`Windows-ROOT`, chỉ khi chạy trên Windows); không sửa cấu hình GlassFish, không tắt kiểm chứng chỉ.
+- **Xóa / sửa hàng loạt bằng JPQL không cập nhật cache của EclipseLink.** Sau `DELETE` / `UPDATE` hàng loạt gọi `em.getEntityManagerFactory().getCache().evict(TenEntity.class)` (xem `ShippingService.moveProvinces`).
+- **Nút tính lại (GET) nằm trong form POST** thì token `_csrf` bị đưa lên URL. `checkout.js`, `rental.js` tắt ô `_csrf` trước khi gửi GET.
+- **So sánh `BigDecimal` trong EL** bằng `== 0` sai khi số có phần thập phân (`0.00`). Dùng `${x.signum() == 0}`.
+- **`data-confirm`:** trang khách dùng `confirm()` của trình duyệt, trang quản trị dùng hộp riêng trong `admin.js` (nút xác nhận lấy chữ từ `data-confirm-ok`). Test tự động phải bấm nút trong hộp đó.
+- **Đổi tên CSDL cũ để giữ lại rồi chạy `FurnitureShop.sql` sẽ hỏng:** tên file vật lý (`FurnitureShop.mdf`) không đổi theo tên CSDL, nên `CREATE DATABASE` báo lỗi "already exists"; SSMS vẫn chạy tiếp các batch sau ở CSDL đang chọn (thường là `master`) và **tạo 44 bảng vào `master`**. Muốn giữ CSDL cũ: tạo trước CSDL `FurnitureShop` với tên file khác, rồi chỉ chạy `FurnitureShop.sql` từ dòng `USE [FurnitureShop]` trở xuống (mục 2.1).
+- **Query có tham số tùy chọn:** không `setParameter` cho tham số không có trong câu JPQL (EclipseLink báo lỗi). Xem `RentalService.listRentable`.
+- **Làm tròn điểm sao:** `fmt:formatNumber` (JSTL) không có thuộc tính `roundingMode`. Làm tròn xuống bằng cách cắt phần thập phân của chuỗi số bằng `fn:substringBefore`, không cộng 0.5.
+
+- **Dữ liệu trong CSDL không tự song ngữ.** Họ tên, tên sản phẩm, bài viết vẫn giữ nguyên như đã nhập. Ví dụ tài khoản Admin có họ tên là "Quản trị viên", nên bản tiếng Anh hiện "Hello, Quản trị viên". Muốn song ngữ dữ liệu phải thêm cột (`name_en`…), đây là việc lớn và không bắt buộc cho đồ án.
+- Ngày giờ vẫn hiển thị `dd/MM/yyyy HH:mm` ở cả 2 ngôn ngữ (`User.getCreatedAtText()`).
+- Enum `Role` / `UserStatus` vẫn giữ `label` tiếng Việt cho code Java cũ, nhưng JSP đã dùng khóa `role.*` / `status.*`.
+- Sản phẩm, giá, bài viết trên trang chủ là **dữ liệu mẫu** để trong file properties (`home.*`). Khi có module Sản phẩm / Bài viết, thay bằng `<c:forEach>` lấy từ CSDL rồi xóa các khóa đó.
+- Nhãn task VS Code (`.vscode/tasks.json`) và README vẫn viết tiếng Việt (tài liệu nội bộ của nhóm).
+- **Khách vãng lai** đặt lịch không nhận được email báo thay đổi, vì bảng `appointments` không lưu email. Họ chỉ nhận email lúc đặt.
+- Lịch PENDING đã quá giờ hẹn chưa được tự xử lý (chưa có nhãn "Quá hạn").
+- Ô Tìm kiếm chuyển sang trang `/products`.
+- Khoảng 20 dòng trong code F2–F4 còn dài hơn 80 ký tự (chuẩn CUSC), Đăng nên sửa khi làm tiếp.
+- **Thiết kế phòng 3D:** chỉ lưu 1 phòng trên mỗi trình duyệt, chưa lưu vào tài khoản, chưa xuất / chia sẻ được; chưa có cửa đi / cửa sổ; chưa có trọng lực (đồ nâng lên vẫn lơ lửng, không tự rơi xuống mặt đồ bên dưới khi kéo ra chỗ trống); va chạm kiểm theo khối hộp nên đồ có chân / gầm (bàn, ghế) cũng không cho đồ khác lọt vào gầm; khối 3D là hộp chữ nhật (đồ tròn cũng là hộp). Khung 3D dùng CSS 3D nên hơn khoảng 100 món sẽ chậm. Chưa có nút "Đặt thử trong phòng 3D" ở trang chi tiết sản phẩm (đã có sẵn `data-length|width|height` để làm).
+- **Mật khẩu `sa` cũ (`123456`) vẫn nằm trong lịch sử Git** của repo public. Cần đổi mật khẩu `sa` trên SQL Server.
+- **Trình soạn bài viết (Quill 2.0.3, tự host `assets/vendor/quill/`):** advisory GHSA-v3m3-f69x-jf25 (XSS ở phần xuất HTML) chưa có bản vá, nên phòng thủ chính là `HtmlUtil.clean` ở server. Không hỗ trợ bảng (`<table>`): bài cũ có bảng được mở bằng ô HTML thường. Không có nút căn lề. Dán từ Word để lại thẻ `<p></p>` rỗng chỗ ảnh bị bỏ. Ảnh trong bài chèn bằng nút tải ảnh (`/admin/posts/upload-image`) hoặc link.
+- **`admin.js` tách `data-confirm` bằng dấu `|`:** tên chứa `|` làm hỏng tiêu đề hộp xác nhận (chưa sửa).
+- **`error.catalog.inUse` dùng chung:** xóa không gian đang có bài dùng hiện câu "đang được sản phẩm sử dụng", kể cả khi chỉ bài viết dùng. Ô *Không gian văn phòng* trên trang chủ dẫn tới không gian văn phòng đầu tiên A–Z (ví dụ Phòng họp), không phải cả nhóm.
+- **Dòng > 80 ký tự:** còn khoảng 4–8 dòng mỗi file Java liên quan F10, chưa phân biệt dòng cũ / mới.
+- **Ảnh tải lên** lưu ở `C:\Users\<tên>\homenest-uploads` (đổi bằng biến môi trường `HOMENEST_UPLOAD_DIR`), không nằm trong Git. Máy khác chạy project sẽ không có ảnh đã tải ở máy mình.
+- **Form có ảnh gửi multipart** nên token CSRF được gửi kèm trên URL (`?_csrf=`), vì `CsrfFilter` đọc tham số trước khi servlet nhận multipart. Không đặt giới hạn trong `@MultipartConfig` (vượt giới hạn thì lỗi 500 ở filter); `UploadService` tự chặn ảnh > 5 MB.
+- **Ghép code thành viên:** không chép đè cả thư mục; làm trên nhánh riêng và tạo Pull Request. Tồn kho chỉ đổi qua `ProductCatalog.adjustStock`. Code theo chuẩn CUSC (tab, dòng ≤ 80 ký tự, header MAIN, Javadoc).
+
+---
+
+## 10. Trước khi nộp bài / demo chính thức
+
+1. Đổi `EventServiceLocal.UNLIMITED_SPINS` từ `true` về **`false`** (`furniture-ejb/src/main/java/com/furniture/service/EventServiceLocal.java`), rồi Clean and Build lại. Đang để `true` cho dễ thử: khách quay vòng quay may mắn không giới hạn, trang `/events` hiện dải "Chế độ thử".
+2. Kiểm `-Dhomenest.ai.mock` **không** có trong JVM Options của GlassFish trên máy demo (chế độ thử giả lập AI, không gọi AI thật). Có thì xóa rồi khởi động lại GlassFish.
+3. Đổi mật khẩu `sa` trên SQL Server (mật khẩu cũ còn trong lịch sử Git).

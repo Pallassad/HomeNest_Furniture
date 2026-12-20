@@ -2,19 +2,19 @@
 
 > File này tổng hợp **đề tài, 12 chức năng, luồng xử lý, CSDL, quy ước code và việc còn lại** của đồ án HomeNest.
 > Đọc file này trước khi viết code cho bất kỳ chức năng nào.
-> Cách cài đặt và chạy: `README.md`. Nhật ký thay đổi và cách dùng đa ngôn ngữ VI | EN: `docs/NhatKy.md` (nhật ký) và `CLAUDE.md` (cách dùng đa ngôn ngữ).
-> Cập nhật: 02/12/2026.
+> Cách cài đặt, chạy, quy tắc viết code và cách dùng đa ngôn ngữ VI | EN: `README.md`.
+> Cập nhật: 20/12/2026.
 
 ---
 
-## 0. Ghi chú cho Claude Code
+## 0. Lưu ý chung khi viết code
 
-- Code chạy trên **Windows + NetBeans + GlassFish 7**. Môi trường của Claude Code có thể không tải được Maven Central, nên `mvn` có thể không chạy được. Khi đó, kiểm tra bằng cách đọc kỹ code, rồi nhờ người dùng **Clean and Build** trong NetBeans.
+- Code chạy trên **Windows + NetBeans + GlassFish 7**. Sửa xong thì **Clean and Build** trong NetBeans rồi chạy thử.
 - **Repo GitHub là Public** (`Pallassad/HomeNest_Furniture`):
   - Không ghi mật khẩu CSDL, API key hay mật khẩu SMTP vào bất kỳ file nào được commit.
   - Mật khẩu thật chỉ nằm trong `furniture-ejb/src/main/setup/glassfish-resources.xml` (đã có trong `.gitignore`) và trong cấu hình GlassFish.
 - Mọi file Java phải theo **chuẩn code CUSC** (mục 9). Viết code mới theo đúng mẫu của `UserService` và `AdminUserServlet`.
-- Mọi chữ hiển thị phải đi qua **i18n VI | EN** (cách làm ở `Claude.md` mục 3–4). Không viết cứng chữ tiếng Việt trong JSP hay Servlet.
+- Mọi chữ hiển thị phải đi qua **i18n VI | EN** (cách làm ở `README.md` mục 8). Không viết cứng chữ tiếng Việt trong JSP hay Servlet.
 - Không tự đổi phân công giữa các thành viên, không thêm hay bớt chức năng bắt buộc. Những việc này nhóm đang bàn (mục 12).
 
 ---
@@ -86,25 +86,27 @@ Thứ tự filter: `LocaleFilter` → `CsrfFilter` → `AuthFilter`.
 
 ---
 
-## 3. Hiện trạng code (kiểm tra ngày 02/12/2026)
+## 3. Hiện trạng code (20/12/2026)
 
-| Hạng mục | Trạng thái |
+| Chức năng | Trạng thái |
 | --- | --- |
-| CSDL 44 bảng (`FurnitureShop.sql`) | ✅ Xong |
-| Entity + Facade cho 32 bảng | ✅ Xong |
-| Entity cho `showrooms`, `appointments`, `warranty_claims` | ❌ **Chưa có** |
-| Trường `warrantyMonths` trong `Product.java` (cột `products.warranty_months`) | ❌ **Chưa có** |
-| Đăng nhập / đăng ký / đăng xuất (BCrypt, CSRF, chống Session Fixation và Open Redirect) | ✅ Xong |
-| Quản lý tài khoản trong admin (tìm, lọc, phân trang, thêm/sửa/xóa, khóa/mở khóa) | ✅ Xong (`UserService`, `AdminUserServlet`) |
-| `AuthFilter`: chặn khách vào `/admin`, chặn STAFF vào `/admin/users` | ✅ Xong |
-| Dashboard admin | ✅ Có khung (`AdminDashboardServlet`, dùng `UserService.stats()` và `latest()`) |
-| Đa ngôn ngữ VI / EN | ✅ Xong |
-| Mọi chức năng còn lại (F2–F12, phần còn thiếu của F1) | ⏳ Chưa làm. Menu đang là nút mẫu `js-coming-soon` |
-| Tài khoản mẫu | `Admin`/`Admin123` (ADMIN), `User`/`User123` (CUSTOMER). **Chưa có tài khoản STAFF mẫu** |
+| CSDL 44 bảng (`database/FurnitureShop.sql`) + dữ liệu mẫu, 3 tài khoản mẫu (`database/SeedData.sql`) | ✅ |
+| Entity + Facade cho toàn bộ bảng; đa ngôn ngữ VI / EN | ✅ |
+| **F1** Đăng nhập / đăng ký, quản lý người dùng, trang cá nhân (hồ sơ, đổi mật khẩu, sổ địa chỉ + bản đồ), quên mật khẩu qua email | ✅ |
+| **F2** Sản phẩm (biến thể, ảnh, không gian), danh mục 2 cấp, thương hiệu, không gian; trang khách `/products`, `/products/{slug}` | ✅ |
+| **F2** Combo theo không gian | ⏳ Chưa làm (Đăng) |
+| **F3** Nhà cung cấp · **F4** Phiếu nhập (lập, duyệt, hủy, in) | ✅ |
+| **F5** Mã giảm giá · **F6** Giỏ hàng, thanh toán COD / VNPAY sandbox, đơn hàng, danh sách yêu thích · **F7** Vùng giao hàng | ✅ |
+| **F8** Tư vấn nội thất AI (`/account/advisor`, `/admin/ai-sessions`, gợi ý dự phòng khi AI lỗi) | ✅ |
+| **F9** Báo giá B2B (`/quotes/new`, `/account/quotes`, `/admin/quotes`, chuyển thành đơn) | ✅ |
+| **F10** Bài viết (gắn không gian + sản phẩm), banner, đánh giá sản phẩm | ✅ |
+| **F11** Showroom, đặt lịch, xác nhận / đổi giờ / hoàn tất / hủy, email báo khách | ✅ |
+| **F12** Bảo hành & lắp đặt (`/account/warranty`, `/admin/warranty`) | ✅ |
+| **F13** Thu cũ đổi mới (AI phân loại, khung giá, mã `THUCU`, kho đồ cũ) | ✅ |
+| Dashboard admin (doanh thu, đơn, khách mới, xuất CSV) | ✅ Phần chính |
+| Ngoài đặc tả: thiết kế phòng 3D `/room-planner`, vòng quay may mắn `/events`, cho thuê nội thất `/rentals` | ✅ (cho thuê: nhóm cần chốt giữ hay bỏ) |
 
-**Service EJB đang có:** chỉ có `UserService` / `UserServiceLocal`, với các method `authenticate`, `register`, `create`, `findById`, `search`, `update`, `toggleLock`, `delete`, `stats`, `latest`.
-
-**Lưu ý:** thư mục `furniture-ejb/src/main/java/com/furniture/Claude outputs/` chứa file xlsx và drawio. Đây là tài liệu, không phải code. Nên chuyển ra ngoài cây `src` (ví dụ `docs/`).
+Tài khoản mẫu: `Admin`/`Admin123` · `Staff`/`Staff123` · `User`/`User123`.
 
 ---
 
@@ -396,33 +398,24 @@ Quy ước chung của bảng:
 
 ---
 
-## 11. Việc cần làm (ưu tiên từ trên xuống)
+## 11. Việc còn lại
 
-1. Thêm entity `Showroom`, `Appointment`, `WarrantyClaim` và Facade tương ứng. Thêm trường `warrantyMonths` vào `Product.java`.
-2. Thêm 1 tài khoản **STAFF** mẫu vào `FurnitureShop.sql` (mật khẩu băm BCrypt `$2a$10$…`), để demo phân quyền.
-3. Chuyển thư mục `Claude outputs/` ra khỏi `furniture-ejb/src/main/java`.
-4. Từng nhóm tạo interface `@Local` theo mục 6 (có thể để thân method trống) để các nhóm khác code song song.
-5. **F1:** quên mật khẩu, hồ sơ và địa chỉ, `MailService`.
-6. Các chức năng F2–F12 theo mục 5.
-7. Dashboard: thay số liệu mẫu bằng doanh thu và số đơn thật khi F6 xong.
-
-**Lỗi môi trường đang tồn tại:** GlassFish báo `Login failed for user 'sa'`.
-- Đăng nhập bằng SSMS vào server `PALLAS` thì được, nhưng NetBeans kết nối qua `localhost:1433` thì lỗi.
-- Nghi do một trong các nguyên nhân:
-  - cổng 1433 thuộc một instance SQL Server khác;
-  - TCP/IP chưa được bật;
-  - chưa bật chế độ đăng nhập Mixed Mode.
-- Cách kiểm tra: `SELECT @@SERVICENAME, SERVERPROPERTY('IsIntegratedSecurityOnly'); EXEC xp_readerrorlog 0,1,N'Login failed';`
+1. **F2 Combo theo không gian** (Đăng): quản trị combo, trang khách, nút *Thêm vào giỏ* gọi `CartService.addItems`.
+2. Vòng quay phát mã cá nhân dùng 1 lần qua `CouponService.issuePersonal(userId, "LUCKY", ...)` thay cho mã dùng chung.
+3. Dashboard: doanh thu theo không gian, yêu cầu bảo hành quá hạn, thống kê kho đồ cũ.
+4. Giao diện mới: đổi bố cục các trang còn lại (hồ sơ, lịch hẹn, tư vấn, bài viết, báo giá, bảo hành, thu cũ, phòng 3D, khu quản trị).
+5. Sửa các dòng dài hơn 80 ký tự còn sót (chuẩn CUSC).
+6. Trước khi nộp bài: làm đủ các bước ở `README.md` mục 10.
 
 ---
 
 ## 12. Quyết định còn mở (cần nhóm chốt)
 
 - [ ] **Phân công:** Đăng đề xuất đổi cụm (lấy Mã giảm giá, hoặc lấy Sản phẩm + Đơn hàng + Thanh toán). Đề xuất của trưởng nhóm: **giữ nguyên**, vì F5, F6 và F7 chạy chung một transaction đặt hàng. Mini game/event săn mã của Đăng chỉ gọi `CouponService` để phát mã. Chưa chốt.
-- [ ] **F2 có làm 3D không**, và làm tới mức nào (xem combo 3D / kéo thả sắp xếp phòng).
+- [x] **F2 có làm 3D không** (đã có trang thiết kế phòng 3D `/room-planner`), và làm tới mức nào (xem combo 3D / kéo thả sắp xếp phòng).
 - [ ] **Khách chưa đăng nhập có được đặt hàng không?** Trang đăng nhập ghi "đặt hàng được không cần tài khoản", nhưng `orders.user_id` và `cart_items.user_id` đều NOT NULL. Đề xuất: bắt đăng nhập khi thanh toán và sửa lại câu chữ trên trang.
-- [ ] **Hạn bảo hành bị đổi ngược:** nếu Admin sửa `warranty_months` sau khi đã bán, hạn bảo hành của đơn cũ cũng đổi theo. Đề xuất: thêm cột `warranty_months` vào `order_items` để chụp lại lúc mua.
-- [ ] **AI cho F8:** dùng nhà cung cấp nào, ai giữ API key, giới hạn chi phí khi demo.
+- [x] **Hạn bảo hành bị đổi ngược:** (đã làm: `order_items.warranty_months` chụp lúc mua) nếu Admin sửa `warranty_months` sau khi đã bán, hạn bảo hành của đơn cũ cũng đổi theo. Đề xuất: thêm cột `warranty_months` vào `order_items` để chụp lại lúc mua.
+- [x] **AI cho F8:** dùng Gemini qua chuẩn OpenAI Chat Completions, key đặt bằng biến môi trường `HOMENEST_AI_KEY` (`README.md` mục 2.4), có giới hạn lượt dùng.
 - [ ] **VNPAY sandbox:** đăng ký tài khoản merchant thử nghiệm sớm.
 - [ ] **Email:** dùng chung 1 `MailService` và 1 tài khoản SMTP.
 
@@ -433,4 +426,3 @@ Quy ước chung của bảng:
 - Hồ sơ biểu mẫu `Docx_HomeNest_Nhom6.docx`: đã có Form 02A (CRS, 30 use case) và Form 06 (ER + mô tả 35 bảng).
 - Sơ đồ use case: `UseCase_HomeNest_VI.drawio.xml`, `UseCase_HomeNest_EN.drawio.xml` (mở bằng app.diagrams.net).
 - Bảng phân công: `PhanCong_HomeNest_Nhom6.xlsx`.
-- Bản thống kê chức năng (Claude Docs): https://claude.ai/artifact/3waeraF9dG4s8gyXSLkthe
