@@ -15,14 +15,11 @@ import static com.furniture.util.TextUtil.trimToNull;
 
 
 /**
- * Dữ liệu từ form Đặt lịch hẹn (/appointments/new). Khách vãng lai
- * cũng đặt được.
+ * Dữ liệu từ form Đặt lịch hẹn (/appointments/new).
  *
  * Không có userId: người đặt luôn lấy từ session (chống IDOR).
  * Ngày và giờ giữ dạng chuỗi ("yyyy-MM-dd", "HH:mm") như trình duyệt
  * gửi lên; EJB mới đọc để báo lỗi đúng ô.
- * Email KHÔNG lưu vào bảng appointments (bảng không có cột này), chỉ
- * dùng để gửi email xác nhận cho khách vãng lai.
  * @author Nhom 6
  */
 public class AppointmentForm implements Serializable {
@@ -34,7 +31,6 @@ public class AppointmentForm implements Serializable {
 	private String visitAddress;
 	private String contactName;
 	private String phone;
-	private String email;
 	private String spaceGroup;
 	private String date;
 	private String time;
@@ -53,7 +49,6 @@ public class AppointmentForm implements Serializable {
 		if (phone != null) {
 			phone = phone.replaceAll("[\\s.\\-]", "");
 		}
-		email = trimToNull(email);
 		spaceGroup = trimToNull(spaceGroup);
 		date = trimToNull(date);
 		time = trimToNull(time);
@@ -100,14 +95,6 @@ public class AppointmentForm implements Serializable {
 
 	public void setPhone(String phone) {
 		this.phone = phone;
-	}
-
-	public String getEmail() {
-		return email;
-	}
-
-	public void setEmail(String email) {
-		this.email = email;
 	}
 
 	public String getSpaceGroup() {

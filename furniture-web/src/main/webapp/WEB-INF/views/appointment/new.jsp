@@ -1,4 +1,4 @@
-<%-- Đặt lịch hẹn (F11, UC11): xem tại showroom hoặc khảo sát tại nhà. Khách vãng lai cũng đặt được.
+<%-- Đặt lịch hẹn (F11, UC11): xem tại showroom hoặc khảo sát tại nhà. Chỉ khách hàng đã đăng nhập (AuthFilter).
      Không có JS: hiện đủ cả 2 phần (showroom / địa chỉ), server kiểm tra lại mọi thứ.
      Có JS (appointment.js): ẩn phần không dùng, ẩn giờ ngoài giờ mở cửa của showroom đang chọn,
      chọn địa chỉ trong sổ địa chỉ thì điền vào ô địa chỉ. --%>
@@ -101,20 +101,9 @@
                     <span class="hint"><fmt:message key="account.phoneHint"/></span>
                 </div>
 
-                <c:choose>
-                    <c:when test="${empty sessionScope.currentUser}">
-                        <div class="field full">
-                            <label for="email"><fmt:message key="appt.email"/></label>
-                            <input type="email" id="email" name="email" maxlength="255" autocomplete="email"
-                                   class="input ${not empty errors.email ? 'is-invalid' : ''}" value="<c:out value='${form.email}'/>">
-                            <span class="invalid-feedback"><c:out value="${errors.email}"/></span>
-                            <span class="hint"><fmt:message key="appt.emailHint"/></span>
-                        </div>
-                    </c:when>
-                    <c:when test="${not empty accountEmail}">
-                        <p class="field full hint"><fmt:message key="appt.emailAccount"><fmt:param value="${fn:escapeXml(accountEmail)}"/></fmt:message></p>
-                    </c:when>
-                </c:choose>
+                <c:if test="${not empty accountEmail}">
+                    <p class="field full hint"><fmt:message key="appt.emailAccount"><fmt:param value="${fn:escapeXml(accountEmail)}"/></fmt:message></p>
+                </c:if>
 
                 <div class="field">
                     <label for="spaceGroup"><fmt:message key="appt.spaceGroup"/></label>
@@ -148,14 +137,7 @@
                 <li><fmt:message key="appt.aside.step2"/></li>
                 <li><fmt:message key="appt.aside.step3"/></li>
             </ol>
-            <c:choose>
-                <c:when test="${empty sessionScope.currentUser}">
-                    <p class="grey small"><fmt:message key="appt.aside.guest"/>&#32;<a class="u" href="${ctx}/login?next=/appointments/new"><fmt:message key="common.signIn"/></a></p>
-                </c:when>
-                <c:otherwise>
-                    <p class="grey small"><a class="u" href="${ctx}/account/appointments"><fmt:message key="appt.aside.mine"/></a></p>
-                </c:otherwise>
-            </c:choose>
+            <p class="grey small"><a class="u" href="${ctx}/account/appointments"><fmt:message key="appt.aside.mine"/></a></p>
         </aside>
     </div>
 </main>
