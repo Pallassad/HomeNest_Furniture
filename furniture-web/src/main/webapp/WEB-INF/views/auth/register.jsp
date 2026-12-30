@@ -9,16 +9,17 @@
 <div class="auth">
     <%@ include file="/WEB-INF/views/auth/_art.jspf" %>
 
+    <c:url var="loginUrl" value="/login"><c:if test="${not empty next}"><c:param name="next" value="${next}"/></c:if></c:url>
     <main class="auth-main">
         <div class="auth-top">
             <a href="${ctx}/" class="logo">Homenest<span></span></a>
             <a href="${ctx}/" class="u"><fmt:message key="common.backStore"/></a>
-            <span class="grey"><fmt:message key="register.alreadyHaveAccount"/>&#32;<a href="${ctx}/login" class="u" style="color:var(--ink)"><fmt:message key="common.signIn"/></a></span>
+            <span class="grey"><fmt:message key="register.alreadyHaveAccount"/>&#32;<a href="${loginUrl}" class="u" style="color:var(--ink)"><fmt:message key="common.signIn"/></a></span>
             <%@ include file="/WEB-INF/views/common/lang-switch.jspf" %>
         </div>
 
         <div class="auth-form wide">
-            <div class="auth-tabs"><a href="${ctx}/login" class=""><fmt:message key="common.signIn"/></a><a href="${ctx}/register" class="on"><fmt:message key="common.signUp"/></a></div>
+            <div class="auth-tabs"><a href="${loginUrl}" class=""><fmt:message key="common.signIn"/></a><a href="${ctx}/register" class="on"><fmt:message key="common.signUp"/></a></div>
             <h1><fmt:message key="common.createAccount"/></h1>
             <p class="lead"><fmt:message key="register.takesAboutMinuteFields"/></p>
 
@@ -26,6 +27,7 @@
 
             <form action="${ctx}/register" method="post" novalidate>
                 <input type="hidden" name="_csrf" value="${sessionScope.csrfToken}">
+                <input type="hidden" name="next" value="<c:out value='${next}'/>">
 
                 <div class="fields">
                     <div class="field">

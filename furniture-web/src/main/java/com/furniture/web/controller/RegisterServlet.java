@@ -28,7 +28,8 @@ import java.io.IOException;
 
 
 /**
- * Khách tự đăng ký tài khoản (luôn là CUSTOMER), đăng ký xong tự đăng nhập.
+ * Khách tự đăng ký tài khoản (luôn là CUSTOMER), đăng ký xong tự đăng
+ * nhập và quay lại trang "next" nếu có.
  * @author Pham Nhut Gia Huy
  */
 @WebServlet(name = "RegisterServlet", urlPatterns = "/register")
@@ -51,6 +52,7 @@ public class RegisterServlet extends HttpServlet {
 			return;
 		}
 		req.setAttribute("form", new UserForm());
+		req.setAttribute("next", req.getParameter("next"));
 		req.getRequestDispatcher("/WEB-INF/views/auth/register.jsp")
 				.forward(req, resp);
 	}
@@ -71,6 +73,8 @@ public class RegisterServlet extends HttpServlet {
 		form.setPhone(req.getParameter("phone"));
 		form.setPassword(req.getParameter("password"));
 		form.setConfirmPassword(req.getParameter("confirmPassword"));
+		String next = req.getParameter("next");
+		req.setAttribute("next", next);
 		// KHÔNG đọc role/status từ request: khách không được tự chọn làm ADMIN
 
 		if (req.getParameter("agree") == null) {
@@ -89,7 +93,8 @@ public class RegisterServlet extends HttpServlet {
 			session.setAttribute(CsrfFilter.TOKEN_ATTR, CsrfFilter.newToken());
 			WebUtils.flash(req, "success", I18n.t(req, "flash.registered",
 					user.getFullName()));
-			resp.sendRedirect(req.getContextPath() + "/");
+			resp.sendRedirect(req.getContextPath()
+					+ (WebUtils.isSafeRedirect(next) ? next : "/"));
 		} catch (BusinessException e) {
 			form.setPassword(null);
 			form.setConfirmPassword(null);

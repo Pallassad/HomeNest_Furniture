@@ -9,16 +9,17 @@
 <div class="auth">
     <%@ include file="/WEB-INF/views/auth/_art.jspf" %>
 
+    <c:url var="registerUrl" value="/register"><c:if test="${not empty next}"><c:param name="next" value="${next}"/></c:if></c:url>
     <main class="auth-main">
         <div class="auth-top">
             <a href="${ctx}/" class="logo">Homenest<span></span></a>
             <a href="${ctx}/" class="u"><fmt:message key="common.backStore"/></a>
-            <span class="grey"><fmt:message key="login.noAccountYet"/>&#32;<a href="${ctx}/register" class="u" style="color:var(--ink)"><fmt:message key="common.signUp"/></a></span>
+            <span class="grey"><fmt:message key="login.noAccountYet"/>&#32;<a href="${registerUrl}" class="u" style="color:var(--ink)"><fmt:message key="common.signUp"/></a></span>
             <%@ include file="/WEB-INF/views/common/lang-switch.jspf" %>
         </div>
 
         <div class="auth-form">
-            <div class="auth-tabs"><a href="${ctx}/login" class="on"><fmt:message key="common.signIn"/></a><a href="${ctx}/register" class=""><fmt:message key="common.signUp"/></a></div>
+            <div class="auth-tabs"><a href="${ctx}/login" class="on"><fmt:message key="common.signIn"/></a><a href="${registerUrl}" class=""><fmt:message key="common.signUp"/></a></div>
             <h1><fmt:message key="common.signIn"/></h1>
             <p class="lead"><fmt:message key="login.bothCustomersStoreStaff"/></p>
 

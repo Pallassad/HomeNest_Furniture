@@ -35,7 +35,7 @@ public interface AppointmentServiceLocal {
 	int MAX_DAYS_AHEAD = 60;
 
 	/**
-	 * Đặt lịch hẹn (UC11). Khách vãng lai cũng đặt được.
+	 * Đặt lịch hẹn (UC11). Web chỉ cho CUSTOMER đã đăng nhập.
 	 * @author Nhom 6
 	 * @param form dữ liệu form
 	 * @param userIdOrNull mã khách lấy từ SESSION, null nếu chưa đăng

@@ -52,7 +52,8 @@ Giảng viên hướng dẫn: Lê Thị Minh Loan.
 | – | Thêm: thiết kế phòng 3D, vòng quay may mắn, cho thuê nội thất | `/room-planner`, `/events`, `/rentals` | ✅ |
 
 Vai trò: `CUSTOMER`, `STAFF`, `ADMIN` (Admin có mọi quyền của Staff). Khách chưa
-đăng nhập vẫn xem hàng, gửi yêu cầu báo giá và đặt lịch showroom được.
+đăng nhập vẫn xem hàng được; đặt lịch showroom và gửi yêu cầu báo giá phải đăng
+nhập tài khoản khách hàng.
 Staff chỉ dùng được các chức năng quản trị Admin đã cấp (xem
 [Phân quyền chức năng](#phân-quyền-chức-năng-cho-staff)).
 

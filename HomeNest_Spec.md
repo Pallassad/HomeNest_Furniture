@@ -112,7 +112,7 @@ Tài khoản mẫu: `Admin`/`Admin123` · `Staff`/`Staff123` · `User`/`User123`
 
 ## 4. Vai trò và phân quyền
 
-Chỉ có **3 vai trò** (`users.role`): `CUSTOMER`, `STAFF`, `ADMIN`. **Admin kế thừa mọi quyền của Staff.** Khách chưa đăng nhập (guest) xem được hàng, gửi được yêu cầu báo giá B2B và đặt lịch showroom.
+Chỉ có **3 vai trò** (`users.role`): `CUSTOMER`, `STAFF`, `ADMIN`. **Admin kế thừa mọi quyền của Staff.** Khách chưa đăng nhập (guest) chỉ xem hàng. Gửi yêu cầu báo giá B2B và đặt lịch showroom phải đăng nhập vai trò `CUSTOMER`.
 
 | Chức năng | Khách hàng | Nhân viên (STAFF) | Admin (thêm) |
 | --- | --- | --- | --- |
@@ -158,7 +158,7 @@ Mã use case (UC01–UC30) khớp với Form 02A và sơ đồ use case.
 
 #### F11 Showroom · bảng `showrooms`, `appointments`
 - Admin quản lý showroom: tên, tỉnh, địa chỉ, giờ mở/đóng, link bản đồ, trạng thái. **UC29**
-- Khách (hoặc guest) đặt lịch, **UC11**:
+- Khách đã đăng nhập đặt lịch, **UC11**:
   - `type=SHOWROOM` thì bắt buộc có `showroom_id`.
   - `type=HOME_VISIT` thì bắt buộc có `visit_address`.
   - Lịch mới có status `PENDING` và một mã lịch hẹn mới.
@@ -228,7 +228,7 @@ Mã use case (UC01–UC30) khớp với Form 02A và sơ đồ use case.
 ### Nhóm 4 – Vy
 
 #### F9 Báo giá B2B · bảng `quote_requests`, `quote_items`
-- Gửi yêu cầu (guest cũng được, khi đó `user_id` để NULL): tên công ty, người liên hệ, điện thoại, email, nhóm không gian, diện tích, ngân sách, yêu cầu chi tiết. Status `NEW`.
+- Khách đã đăng nhập gửi yêu cầu (`user_id` chỉ NULL khi nhân viên lập hộ ở `/admin/quotes/new`): tên công ty, người liên hệ, điện thoại, email, nhóm không gian, diện tích, ngân sách, yêu cầu chi tiết. Status `NEW`.
 - Staff lập báo giá: các dòng (biến thể, số lượng, đơn giá báo, có thể thấp hơn giá lẻ), `quoted_total`, `valid_until`. Status `QUOTED`.
 - Khách đồng ý (`ACCEPTED`) hoặc từ chối (`REJECTED`). Quá `valid_until` thì `EXPIRED`.
 - Staff chuyển thành đơn: `OrderService.createFromQuote`. Status `CONVERTED` và ghi `order_id`.

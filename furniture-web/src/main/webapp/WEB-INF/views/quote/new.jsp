@@ -1,4 +1,4 @@
-<%-- Gửi yêu cầu báo giá doanh nghiệp (F9 – Nguyễn Ngọc Tường Vy). Khách vãng lai gửi được; đã đăng nhập thì điền sẵn họ tên, email, SĐT.
+<%-- Gửi yêu cầu báo giá doanh nghiệp (F9 – Nguyễn Ngọc Tường Vy). Chỉ khách hàng đã đăng nhập (AuthFilter); điền sẵn họ tên, email, SĐT.
      Ô website là bẫy chống spam (ẩn bằng CSS), người thật không nhìn thấy. --%>
 <!DOCTYPE html>
 <html lang="${lang}">
@@ -40,9 +40,7 @@
                 <li><fmt:message key="quotes.aside.step2"/></li>
                 <li><fmt:message key="quotes.aside.step3"/></li>
             </ol>
-            <c:if test="${not empty sessionScope.currentUser}">
-                <p class="grey small"><a class="u" href="${ctx}/account/quotes"><fmt:message key="quotes.mine.nav"/></a></p>
-            </c:if>
+            <p class="grey small"><a class="u" href="${ctx}/account/quotes"><fmt:message key="quotes.mine.nav"/></a></p>
         </aside>
     </div>
 </main>

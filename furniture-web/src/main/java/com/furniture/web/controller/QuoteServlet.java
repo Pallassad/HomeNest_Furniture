@@ -1,11 +1,16 @@
 //---------------------------- MAIN ----------------------------//
 //  Filename		:	QuoteServlet.java
 //  Purpose			:	Khach gui yeu cau bao gia B2B, xem va tra loi bao
-//						gia bang link co token (F9, khach vang lai dung duoc)
+//						gia bang link co token (F9)
 //  Create date		:	13/12/2026
 //  Author			:	Nguyen Ngoc Tuong Vy
 //  Version			:	1.0
 //  Copyright		:	HomeNest - CUSC Mekong Delta Aptech, Nhom 6
+//---------------------------- EDIT1 ---------------------------//
+//  Editor			:	Pham Nhut Gia Huy
+//  Edit date		:	30/12/2026
+//  Content			:	Gui yeu cau bao gia bat buoc dang nhap CUSTOMER
+//  ChangedSign		:	@huy
 
 package com.furniture.web.controller;
 
@@ -36,7 +41,8 @@ import java.nio.charset.StandardCharsets;
 
 
 /**
- * Báo giá doanh nghiệp cho khách (không cần đăng nhập).
+ * Báo giá doanh nghiệp cho khách. /quotes/new chỉ CUSTOMER (AuthFilter
+ * chặn); link token xem / trả lời không cần đăng nhập.
  *
  *  GET  /quotes/new                  form gửi yêu cầu
  *  POST /quotes/new                  gửi yêu cầu
@@ -76,8 +82,9 @@ public class QuoteServlet extends HttpServlet {
 		switch (WebUtils.action(req)) {
 			case "/new" -> {
 				QuoteForm form = new QuoteForm();
-				SessionUser me = WebUtils.currentUser(req);
-				User u = me == null ? null : userService.findById(me.getId());
+				// @huy
+				User u = userService.findById(
+						WebUtils.currentUser(req).getId());
 				if (u != null) {
 					form.setContactName(u.getFullName());
 					form.setEmail(u.getEmail());
@@ -146,13 +153,11 @@ public class QuoteServlet extends HttpServlet {
 				return;
 			}
 			try {
-				QuoteRequest q = quoteService.submit(form,
-						me == null ? null : me.getId());
+				QuoteRequest q = quoteService.submit(form, me.getId());
 				session.setAttribute(LAST_AT, System.currentTimeMillis());
 				QuoteMail.received(req, mailService, q);
 				code = q.getCode();
-				next = me == null ? NEW
-						: "/account/quotes/view?id=" + q.getId();
+				next = "/account/quotes/view?id=" + q.getId();
 			} catch (BusinessException e) {
 				I18n.showErrors(req, e);
 				show(req, resp, form);

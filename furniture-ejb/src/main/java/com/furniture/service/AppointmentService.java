@@ -17,6 +17,12 @@
 //  Edit date		:	13/12/2026
 //  Content			:	Xoa ghi chu TODO cu cua requestQuote (F9 da lam)
 //  ChangedSign		:	@huy
+//---------------------------- EDIT3 ---------------------------//
+//  Editor			:	Pham Nhut Gia Huy
+//  Edit date		:	30/12/2026
+//  Content			:	Bo kiem tra email khach vang lai (dat lich bat buoc
+//						dang nhap)
+//  ChangedSign		:	@huy
 
 package com.furniture.service;
 
@@ -450,9 +456,6 @@ public class AppointmentService implements AppointmentServiceLocal {
 			errors.put("phone", "error.phone.required");
 		} else if (!PhoneUtil.isValid(form.getPhone())) {
 			errors.put("phone", "error.phone.format");
-		}
-		if (form.getEmail() != null && !TextUtil.isEmail(form.getEmail())) {
-			errors.put("email", "error.email.format");
 		}
 	}
 

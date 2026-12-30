@@ -55,6 +55,9 @@
         <url-pattern>/cart/*</url-pattern>
         <url-pattern>/checkout</url-pattern>
         <url-pattern>/checkout/*</url-pattern>
+        <!-- @huy: đặt lịch (F11), gửi yêu cầu báo giá (F9): chỉ CUSTOMER -->
+        <url-pattern>/appointments/new</url-pattern>
+        <url-pattern>/quotes/new</url-pattern>
     </filter-mapping>
 
     <!-- Mọi JSP dùng UTF-8 và tự nạp thư viện thẻ JSTL -->

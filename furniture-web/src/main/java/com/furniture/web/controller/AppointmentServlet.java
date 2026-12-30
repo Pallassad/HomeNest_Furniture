@@ -1,7 +1,7 @@
 //---------------------------- MAIN ----------------------------//
 //  Filename		:	AppointmentServlet.java
 //  Purpose			:	Dat lich hen xem showroom / khao sat tai nha
-//						(F11, UC11), khach vang lai cung dat duoc
+//						(F11, UC11), chi khach hang da dang nhap
 //  Create date		:	02/12/2026
 //  Author			:	Pham Nhut Gia Huy
 //  Version			:	1.0
@@ -40,13 +40,12 @@ import java.util.List;
 /**
  * GET/POST /appointments/new: đặt lịch hẹn (UC11).
  *
- *  - Không cần đăng nhập. Đã đăng nhập thì điền sẵn họ tên, số điện
- *    thoại và gắn lịch vào tài khoản (mã người dùng lấy từ SESSION).
+ *  - Chỉ CUSTOMER (AuthFilter chặn). Điền sẵn họ tên, số điện thoại,
+ *    lịch gắn vào tài khoản (mã người dùng lấy từ SESSION).
  *  - ?showroomId=..: chọn sẵn showroom (nút "Đặt lịch" ở /showrooms).
  *  - ?type=HOME_VISIT: chọn sẵn khảo sát tại nhà.
- *  - Đặt xong: gửi email xác nhận (nếu có email), redirect (PRG):
- *    khách đã đăng nhập về /account/appointments, khách vãng lai về
- *    lại trang này kèm thông báo có mã lịch.
+ *  - Đặt xong: gửi email xác nhận, redirect (PRG) về
+ *    /account/appointments.
  * @author Pham Nhut Gia Huy
  */
 @WebServlet(name = "AppointmentServlet", urlPatterns = "/appointments/new")
@@ -74,7 +73,7 @@ public class AppointmentServlet extends HttpServlet {
 	private MailServiceLocal mailService;
 
 	/**
-	 * Hiện form đặt lịch, điền sẵn thông tin nếu đã đăng nhập.
+	 * Hiện form đặt lịch, điền sẵn thông tin của khách.
 	 * @author Pham Nhut Gia Huy
 	 * @param req request hiện tại
 	 * @param resp response trả về trình duyệt
@@ -87,13 +86,10 @@ public class AppointmentServlet extends HttpServlet {
 		form.setType(Appointment.TYPE_HOME_VISIT.equals(
 				req.getParameter("type")) ? Appointment.TYPE_HOME_VISIT
 				: Appointment.TYPE_SHOWROOM);
-		SessionUser me = WebUtils.currentUser(req);
-		if (me != null) {
-			User u = userService.findById(me.getId());
-			if (u != null) {
-				form.setContactName(u.getFullName());
-				form.setPhone(u.getPhone());
-			}
+		User u = userService.findById(WebUtils.currentUser(req).getId());
+		if (u != null) {
+			form.setContactName(u.getFullName());
+			form.setPhone(u.getPhone());
 		}
 		show(req, resp, form);
 	}
@@ -109,15 +105,13 @@ public class AppointmentServlet extends HttpServlet {
 			throws ServletException, IOException {
 		SessionUser me = WebUtils.currentUser(req);
 		AppointmentForm form = readForm(req);
-		Long userId = me == null ? null : me.getId();
 		try {
-			Appointment a = appointmentService.book(form, userId);
-			sendConfirmation(req, a, me == null ? form.getEmail()
-					: accountEmail(me));
+			Appointment a = appointmentService.book(form, me.getId());
+			sendConfirmation(req, a, accountEmail(me));
 			WebUtils.flash(req, "success",
 					I18n.t(req, "appt.flash.booked", a.getCode()));
-			resp.sendRedirect(req.getContextPath() + (me == null
-					? "/appointments/new" : "/account/appointments"));
+			resp.sendRedirect(req.getContextPath()
+					+ "/account/appointments");
 		} catch (BusinessException e) {
 			req.setAttribute("errors", I18n.fieldErrors(req, e));
 			if (!e.hasFieldErrors()) {
@@ -147,11 +141,9 @@ public class AppointmentServlet extends HttpServlet {
 		req.setAttribute("maxDate", today.plusDays(
 				AppointmentServiceLocal.MAX_DAYS_AHEAD).toString());
 		req.setAttribute("maxPerSlot", AppointmentServiceLocal.MAX_PER_SLOT);
-		if (me != null) {
-			req.setAttribute("savedAddresses",
-					addressService.listByUser(me.getId()));
-			req.setAttribute("accountEmail", accountEmail(me));
-		}
+		req.setAttribute("savedAddresses",
+				addressService.listByUser(me.getId()));
+		req.setAttribute("accountEmail", accountEmail(me));
 		req.getRequestDispatcher(VIEW).forward(req, resp);
 	}
 
@@ -168,7 +160,6 @@ public class AppointmentServlet extends HttpServlet {
 		f.setVisitAddress(req.getParameter("visitAddress"));
 		f.setContactName(req.getParameter("contactName"));
 		f.setPhone(req.getParameter("phone"));
-		f.setEmail(req.getParameter("email"));
 		f.setSpaceGroup(req.getParameter("spaceGroup"));
 		f.setDate(req.getParameter("date"));
 		f.setTime(req.getParameter("time"));
